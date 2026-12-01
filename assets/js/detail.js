@@ -4,7 +4,12 @@
   const id = document.body.dataset.id, i = P.findIndex(p => p.id === id), p = P[i];
   const root = document.getElementById("report");
   const prev = P[i - 1], next = P[i + 1];
-  const sec = (title, html) => `<section class="dsec rv"><div class="wrap dgrid"><h2>${title}</h2><div class="txt">${html}</div></div></section>`;
+  const STORY = { "01": "The opening whistle", "02": "The goal that changes everything", "03": "Before the gates open", "04": "The protest", "05": "The view from the directors\u2019 box", "06": "Full time" };
+  const done = !!(S["p" + +id] && (S["p" + +id].results || S["p" + +id].data)) && !(id === "01" && !(S.p1 && S.p1.results));
+  // a scene of the film: minute on the clock, label, heading, body
+  const scene = (min, label, title, html, wide) => `<section class="scene" data-min="${min}"><div class="ghost" aria-hidden="true">${min}</div>
+    <div class="wrap ${wide ? "" : "scene-grid"}"><div class="scene-head rv"><div class="kicker">${min} · ${label}</div><h2>${title}</h2></div><div class="scene-body rv">${html}</div></div></section>`;
+  try { const w = new Set(JSON.parse(localStorage.getItem("fj-watched") || "[]")); w.add(id); localStorage.setItem("fj-watched", JSON.stringify([...w])); } catch (e) {}
 
   const RESULTS = {
     "01": () => S.p1 && S.p1.results ? "" : `<div class="note">The test set of ${n(S.p1 && S.p1.n_test)} comments is being labelled blind by me. Until those labels are in, no system has a score, including my own AI-drafted labels. A provisional run against the drafted labels is used only to check that the pipeline works, and it is not reported.</div>`,
@@ -15,29 +20,69 @@
     "06": () => p6Results(),
   };
 
+  const resHTML = RESULTS[id]();
+  const limits = `<ul class="l"><li>The data is synthetic, so the effect sizes are chosen, not discovered. The point is the method, not the numbers.</li><li>A real release also needs a data protection impact assessment, a data-sharing agreement and ethical approval.</li><li>Differential privacy would add formal guarantees on top of suppression; it is a natural next step.</li></ul>`;
+  const ending = id === "06"
+    ? scene("90'", "Full time", "Findings", p6Findings()) + scene("90+'", "Post-match", "Limits", limits)
+    : scene("90'", done ? "Full time" : "Still in play", done ? "Final whistle" : "No final whistle yet",
+        `<p>${done ? "The results above are final for this match." : "This match is still being played. Nothing on this page is a finding until the analysis has run, and the page will update itself when it does."}</p>`);
+  const nextCard = next
+    ? `<a class="nu" href="${next.slug}.html"><span class="kicker">Next match · ${next.id}</span><b>${next.title}</b><span class="arrow">Walk out →</span></a>`
+    : `<a class="nu" href="../index.html#season"><span class="kicker">Season over</span><b>Back to the fixtures</b><span class="arrow">→</span></a>`;
   root.innerHTML = `
-    <header class="detail-hero">
-      <div class="bignum" aria-hidden="true">${p.id}</div>
-      <div class="wrap">
-        <a class="back" href="../index.html#match-${p.id}">← The Season</a>
-        <div class="kicker" style="margin-top:22px">Match ${p.id} · ${p.short}</div>
-        <h1>${p.title}</h1>
-        <div class="meta">${pill(p.id)}<span class="pill wait">${p.sub}</span></div>
+    <div class="mclock" aria-live="off">⏱ <b id="mclock">PRE-MATCH</b><span id="mlabel">The tunnel</span></div>
+    <section class="walkout" id="walkout" aria-label="Match ${p.id} introduction">
+      <div class="stage">
+        <div class="tun l" aria-hidden="true"></div><div class="tun r" aria-hidden="true"></div>
+        <div class="lamps" id="lamps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="exit" id="exit" aria-hidden="true"></div>
+        <div class="walk-txt" id="walktxt">
+          <a class="back" href="../index.html#season">← The Season</a>
+          <div class="kicker">Match ${p.id} · ${STORY[id]}</div>
+          <h1>${p.title}</h1>
+          <div class="meta">${pill(p.id)}</div>
+          <div class="scroll-cue">Scroll to walk out ↓</div>
+        </div>
+        <div class="whiteout" id="whiteout" aria-hidden="true"></div>
       </div>
-    </header>
-    ${sec("The question", `<p class="q">${p.q}</p><p>${p.desc}</p>`)}
-    <section class="dsec"><div class="wrap"><div class="panel rv vis" id="vis"></div><div id="extra"></div></div></section>
-    ${sec("Method", `<ol>${p.method.map(m => `<li>${m}</li>`).join("")}</ol>`)}
-    ${RESULTS[id]() ? sec(S["p" + +id] && (S["p" + +id].results || S["p" + +id].data) ? "Results" : "Where it stands", RESULTS[id]()) : ""}
-    ${id === "06" ? sec("Findings", p6Findings()) + sec("Limits", `<ul class="l"><li>The data is synthetic, so the effect sizes are chosen, not discovered. The point is the method, not the numbers.</li><li>A real release also needs a data protection impact assessment, a data-sharing agreement and ethical approval.</li><li>Differential privacy would add formal guarantees on top of suppression; it is a natural next step.</li></ul>`) : ""}
-    ${sec("Tools", `<div class="tech" style="margin-top:0">${p.tech.map(t => `<span>${t}</span>`).join("")}</div><p>Code lives in my research repository and will be published alongside the results.</p>`)}
-    <div class="wrap pager">${prev ? `<a href="${prev.slug}.html">← Match ${prev.id}: ${prev.short}</a>` : "<span></span>"}${next ? `<a href="${next.slug}.html">Match ${next.id}: ${next.short} →</a>` : `<a href="../index.html#season">Back to the season →</a>`}</div>`;
+    </section>
+    ${scene("0'", "Kick-off", "The question", `<p class="q">${p.q}</p><div class="txt"><p>${p.desc}</p></div>`)}
+    ${scene("15'", "First half", "How it was played", `<ol class="plays">${p.method.map(m => `<li>${m}</li>`).join("")}</ol>`)}
+    <section class="scene" data-min="45'"><div class="ghost" aria-hidden="true">HT</div><div class="wrap"><div class="scene-head rv"><div class="kicker">45' · Half-time</div><h2>${id === "05" ? "The dashboard" : "The match in data"}</h2></div><div class="panel rv vis" id="vis"></div></div></section>
+    ${resHTML ? scene("70'", "Second half", done ? "The result" : "Where it stands", resHTML) : ""}
+    ${ending}
+    <section class="scene post" data-min="FT"><div class="wrap">
+      <div class="kicker rv">After the match</div>
+      <div class="tech rv">${p.tech.map(t => `<span>${t}</span>`).join("")}</div>
+      <p class="chart-cap rv" style="margin-top:12px">Code lives in my research repository and will be published alongside the results.</p>
+      <div class="next-up rv">${nextCard}<a class="nu ghosty" href="../index.html#matchday"><span class="kicker">Back to the pitch</span><b>Play the opening game</b><span class="arrow">⚽</span></a></div>
+      ${prev ? `<p style="margin-top:18px"><a class="more" href="${prev.slug}.html">← Previous: Match ${prev.id} · ${prev.short}</a></p>` : ""}
+    </div></section>`;
 
   if (id === "05") renderDashboard(document.getElementById("vis"));
   else VIS[id](document.getElementById("vis"), true);
   if (id === "06") p6Charts();
   if (id === "02" && S.p2 && S.p2.results) bindExplorer();
-  document.querySelectorAll(".rv").forEach(e => e.classList.add("in"));
+
+  // reveal scenes, run the clock, play the tunnel
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -10% 0px" });
+  document.querySelectorAll(".rv").forEach(e => io.observe(e));
+  const wo = document.getElementById("walkout"), lamps = [...document.querySelectorAll("#lamps i")];
+  const clockEl = document.getElementById("mclock"), lab = document.getElementById("mlabel"), scenes = [...document.querySelectorAll(".scene")];
+  function onScroll() {
+    const r = wo.getBoundingClientRect(), pr = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+    if (!reduce) {
+      lamps.forEach((l, k) => { const z = (k / lamps.length + pr * 1.3) % 1; l.style.transform = `translate(-50%, ${4 + z * z * 30}vh) scale(${.25 + z * z * 5})`; l.style.opacity = Math.min(1, z * 1.8); });
+      document.getElementById("exit").style.transform = `translate(-50%,-50%) scale(${1 + pr * pr * 12})`;
+      document.getElementById("walktxt").style.opacity = Math.max(0, 1 - Math.max(0, pr - .35) * 2.2);
+      document.getElementById("whiteout").style.opacity = Math.min(.55, Math.max(0, (pr - .8) * 3));
+    }
+    let cur = null; scenes.forEach(sc => { if (sc.getBoundingClientRect().top < innerHeight * .45) cur = sc; });
+    if (cur) { clockEl.textContent = cur.dataset.min; const k = cur.querySelector(".kicker"); lab.textContent = k ? k.textContent.split("·").pop().trim() : ""; }
+    else { clockEl.textContent = "PRE-MATCH"; lab.textContent = "The tunnel"; }
+  }
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
   /* ---------- Match 06 extras ---------- */
   function p6Results() {

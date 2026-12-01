@@ -1,48 +1,16 @@
 /* Home page: scoreboard, fixtures, six match reports, the 4-3-3 analytics lab. */
 (function () {
   const { P, S, STATUS, pill, VIS, n } = window.Season;
-  const pad = v => String(v).padStart(2, "0");
-  const ft = Object.values(STATUS).filter(s => s[0] === "ft").length;
-  document.getElementById("sb-ft").textContent = pad(ft);
-  document.getElementById("sb-live").textContent = pad(6 - ft);
-  const tt = (S.counts || {}).total_texts;
-  document.getElementById("sb-texts").innerHTML = tt ? (tt >= 1000 ? Math.floor(tt / 1000) + "<small>K+</small>" : n(tt)) : "—";
-  document.getElementById("gen").textContent = S.generated || "";
+  let seen = []; try { seen = JSON.parse(localStorage.getItem("fj-watched") || "[]"); } catch (e) {}
+  const gen = document.getElementById("gen"); if (gen) gen.textContent = S.generated || "";
 
   // fixtures
   document.getElementById("fixtures").innerHTML = P.map(p => `
     <a class="fx" href="matches/${p.slug}.html">
       <span class="md">MATCH<b>${p.id}</b></span>
-      <span class="t">${p.title}<small>${p.sub}</small></span>
+      <span class="t">${p.title}${seen.includes(p.id) ? '<span class="seen">✓ WATCHED</span>' : ""}<small>${p.sub}</small></span>
       ${pill(p.id)}<span class="go" aria-hidden="true">→</span>
     </a>`).join("");
-
-  // reports
-  const host = document.getElementById("reports");
-  P.forEach((p, i) => {
-    const sec = document.createElement("section");
-    sec.className = "report" + (i % 2 ? " turf" : "");
-    sec.id = "match-" + p.id;
-    sec.setAttribute("aria-label", "Match " + p.id + ": " + p.title);
-    sec.innerHTML = `
-      <div class="wrap">
-        <div class="report-head rv">
-          <div class="num" aria-hidden="true">${p.id}</div>
-          <div><div class="kicker">Match ${p.id} · ${p.short}</div><h3>${p.title}</h3><div class="meta">${pill(p.id)}</div></div>
-        </div>
-        <div class="report-body ${i % 2 ? "flip" : ""}">
-          <div class="rv" ${i % 2 ? 'style="order:2"' : ""}>
-            <p class="q">${p.q}</p>
-            <div class="txt"><p>${p.desc}</p></div>
-            <div class="tech">${p.tech.map(t => `<span>${t}</span>`).join("")}</div>
-            <a class="more" href="matches/${p.slug}.html">${p.id === "06" ? "Read the full-time report" : p.id === "05" ? "Open the dashboard" : "Full match report"} →</a>
-          </div>
-          <div class="panel rv vis" data-id="${p.id}"></div>
-        </div>
-      </div>`;
-    host.appendChild(sec);
-    VIS[p.id](sec.querySelector(".vis"), false);
-  });
 
   // analytics lab: 4-3-3
   const T = [

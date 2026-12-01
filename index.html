@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
-  <a class="skip" href="#season">Skip to the projects</a>
+  <a class="skip" href="#season">Skip the game and go to the projects</a>
 
   <header class="nav">
     <div class="wrap">
@@ -36,36 +36,26 @@
   </header>
 
   <main>
-    <!-- ══════════ MATCHDAY ══════════ -->
-    <section class="hero" id="matchday" aria-label="Introduction">
-      <div class="sky"></div>
-      <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><b></b><b></b><b></b></div>
-      <svg class="pitch-3d" viewBox="0 0 105 68" aria-hidden="true">
-        <defs><pattern id="mow" width="21" height="68" patternUnits="userSpaceOnUse"><rect width="10.5" height="68" fill="#0f3b24"/><rect x="10.5" width="10.5" height="68" fill="#123f27"/></pattern></defs>
-        <rect class="turf" width="105" height="68"/>
-        <rect class="pl" x="1" y="1" width="103" height="66"/>
-        <line class="pl" x1="52.5" y1="1" x2="52.5" y2="67"/>
-        <circle class="pl" cx="52.5" cy="34" r="9.15"/>
-        <rect class="pl" x="1" y="13.85" width="16.5" height="40.3"/><rect class="pl" x="87.5" y="13.85" width="16.5" height="40.3"/>
-        <rect class="pl" x="1" y="24.85" width="5.5" height="18.3"/><rect class="pl" x="98.5" y="24.85" width="5.5" height="18.3"/>
-        <path class="pl" d="M17.5 26.7a9.15 9.15 0 0 1 0 14.6"/><path class="pl" d="M87.5 26.7a9.15 9.15 0 0 0 0 14.6"/>
-      </svg>
-      <div class="wrap hero-inner">
-        <div class="kicker rise" style="animation-delay:.2s">Matchday · Season 2026 · Independent research</div>
-        <h1 class="display rise" style="animation-delay:.32s"><span>Reading the game</span><span class="l2">beyond the pitch.</span></h1>
-        <div class="who rise" style="animation-delay:.46s"><b>Md Fayek Mubarrat Jamee</b><span>FOOTBALL ANALYTICS | DATA &amp; RESEARCH | TECHNOLOGY</span></div>
-        <p class="about rise" style="animation-delay:.56s">I explore football through data: what supporters say, how they feel while the ball is in play, how mood relates to attendance and pricing, and how fan data can be used without exposing the people behind it.</p>
-        <div class="cta rise" style="animation-delay:.66s">
-          <a class="btn lime" href="#season">View the season →</a>
-          <a class="btn" href="matches/06-privacy-safe-linking.html">Full-time report: Match 06</a>
-        </div>
-        <dl class="board rise" style="animation-delay:.78s" aria-label="Season scoreboard">
-          <div><dt>Matches</dt><dd id="sb-m">06</dd></div>
-          <div><dt>Full time</dt><dd id="sb-ft">01</dd></div>
-          <div><dt>In play</dt><dd id="sb-live">05</dd></div>
-          <div><dt>Supporter texts</dt><dd id="sb-texts">—</dd></div>
-        </dl>
+    <!-- ══════════ MATCHDAY: the opening game ══════════ -->
+    <section class="game" id="matchday" aria-label="Opening game: pass to your teammates to unlock the six matches">
+      <canvas id="pitch" aria-label="Football pitch. Tap a numbered teammate to pass; tap the goal to shoot."></canvas>
+      <div class="g-hud" aria-live="off"><span class="t">FJ</span><span class="sc" id="g-score">0</span><small>GOALS</small><span class="cl" id="g-clock">0'</span><small><b id="g-unl">0/6</b> UNLOCKED</small></div>
+      <div class="g-title">
+        <div class="kicker">Matchday · Season 2026 · Independent research</div>
+        <h1 class="display">Reading the game<span>beyond the pitch.</span></h1>
+        <p class="g-who"><b>Md Fayek Mubarrat Jamee</b> · Football analytics | Data &amp; research | Technology</p>
+        <p class="g-how">Six teammates, six matches. <b>Tap a teammate to pass</b> and unlock their match. Beat the defenders, get into the final third, then <b>tap the goal to shoot</b>.</p>
       </div>
+      <div class="g-card" id="g-card" role="dialog" aria-live="polite" aria-label="Unlocked match">
+        <button class="x" aria-label="Close" onclick="gameCloseCard()">✕</button>
+        <div class="k" id="gc-k"></div><h2 id="gc-h"></h2><p id="gc-p"></p><span id="gc-s" class="pill"></span>
+        <a class="btn lime" id="gc-a" href="#">Watch the match →</a>
+      </div>
+      <div class="g-goal" id="g-goal" aria-hidden="true">GOAL!</div>
+      <div class="g-pick"><span>Or pick a match</span>
+        <button data-pick="0">01</button><button data-pick="1">02</button><button data-pick="2">03</button><button data-pick="3">04</button><button data-pick="4">05</button><button data-pick="5">06</button>
+        <a href="#season">Skip the game ↓</a></div>
+      <div class="g-ticker"><b id="g-min">KO</b><span id="g-say">Kick-off. You have the ball. Six teammates, six matches, one season.</span></div>
     </section>
 
     <!-- ══════════ THE SEASON ══════════ -->
@@ -79,8 +69,6 @@
         <div class="fixtures rv" id="fixtures"></div>
       </div>
     </section>
-
-    <div id="reports"></div>
 
     <!-- ══════════ ANALYTICS LAB ══════════ -->
     <section class="block stripes" id="lab">
@@ -178,5 +166,6 @@
   <script src="assets/js/season.js"></script>
   <script src="assets/js/main.js"></script>
   <script src="assets/js/home.js"></script>
+  <script src="assets/js/game.js"></script>
 </body>
 </html>
