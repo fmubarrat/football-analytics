@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fayek Jamee · Football Analytics</title>
+  <meta name="description" content="Independent football analytics research by Md Fayek Mubarrat Jamee: supporter sentiment, match emotion, attendance, ticket pricing and privacy-safe fan data.">
+  <meta property="og:title" content="Reading the game beyond the pitch · Fayek Jamee">
+  <meta property="og:description" content="Six football analytics projects on supporter sentiment, match emotion, attendance, ticket pricing and privacy-safe fan data.">
+  <meta name="theme-color" content="#040806">
+  <link rel="icon" href="assets/img/crest.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+  <a class="skip" href="#season">Skip to the projects</a>
+
+  <header class="nav">
+    <div class="wrap">
+      <a class="crest-link" href="#matchday" aria-label="Fayek Jamee, football analytics, home">
+        <img class="crest" src="assets/img/crest.svg" alt="">
+        <span><b>Fayek Jamee</b><small>FOOTBALL ANALYTICS</small></span>
+      </a>
+      <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">☰</button>
+      <nav class="nav-links" id="nav-links" aria-label="Main">
+        <a href="#matchday">Matchday</a>
+        <a href="#season">The Season</a>
+        <a href="#lab">Analytics Lab</a>
+        <a href="#method">Methodology</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ══════════ MATCHDAY ══════════ -->
+    <section class="hero" id="matchday" aria-label="Introduction">
+      <div class="sky"></div>
+      <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><b></b><b></b><b></b></div>
+      <svg class="pitch-3d" viewBox="0 0 105 68" aria-hidden="true">
+        <defs><pattern id="mow" width="21" height="68" patternUnits="userSpaceOnUse"><rect width="10.5" height="68" fill="#0f3b24"/><rect x="10.5" width="10.5" height="68" fill="#123f27"/></pattern></defs>
+        <rect class="turf" width="105" height="68"/>
+        <rect class="pl" x="1" y="1" width="103" height="66"/>
+        <line class="pl" x1="52.5" y1="1" x2="52.5" y2="67"/>
+        <circle class="pl" cx="52.5" cy="34" r="9.15"/>
+        <rect class="pl" x="1" y="13.85" width="16.5" height="40.3"/><rect class="pl" x="87.5" y="13.85" width="16.5" height="40.3"/>
+        <rect class="pl" x="1" y="24.85" width="5.5" height="18.3"/><rect class="pl" x="98.5" y="24.85" width="5.5" height="18.3"/>
+        <path class="pl" d="M17.5 26.7a9.15 9.15 0 0 1 0 14.6"/><path class="pl" d="M87.5 26.7a9.15 9.15 0 0 0 0 14.6"/>
+      </svg>
+      <div class="wrap hero-inner">
+        <div class="kicker rise" style="animation-delay:.2s">Matchday · Season 2026 · Independent research</div>
+        <h1 class="display rise" style="animation-delay:.32s"><span>Reading the game</span><span class="l2">beyond the pitch.</span></h1>
+        <div class="who rise" style="animation-delay:.46s"><b>Md Fayek Mubarrat Jamee</b><span>FOOTBALL ANALYTICS | DATA &amp; RESEARCH | TECHNOLOGY</span></div>
+        <p class="about rise" style="animation-delay:.56s">I explore football through data: what supporters say, how they feel while the ball is in play, how mood relates to attendance and pricing, and how fan data can be used without exposing the people behind it.</p>
+        <div class="cta rise" style="animation-delay:.66s">
+          <a class="btn lime" href="#season">View the season →</a>
+          <a class="btn" href="matches/06-privacy-safe-linking.html">Full-time report: Match 06</a>
+        </div>
+        <dl class="board rise" style="animation-delay:.78s" aria-label="Season scoreboard">
+          <div><dt>Matches</dt><dd id="sb-m">06</dd></div>
+          <div><dt>Full time</dt><dd id="sb-ft">01</dd></div>
+          <div><dt>In play</dt><dd id="sb-live">05</dd></div>
+          <div><dt>Supporter texts</dt><dd id="sb-texts">—</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ══════════ THE SEASON ══════════ -->
+    <section class="block turf" id="season">
+      <div class="wrap">
+        <div class="rv">
+          <div class="kicker">The Season · six fixtures</div>
+          <h2 class="sec">Six matches, <em>one question:</em><br>what are supporters telling us?</h2>
+          <p class="lede">Each project tests one part of a larger research programme on supporter sentiment and behaviour. One is at full time; five are still in play, and their pages say exactly what is done and what is not.</p>
+        </div>
+        <div class="fixtures rv" id="fixtures"></div>
+      </div>
+    </section>
+
+    <div id="reports"></div>
+
+    <!-- ══════════ ANALYTICS LAB ══════════ -->
+    <section class="block stripes" id="lab">
+      <div class="wrap">
+        <div class="rv">
+          <div class="kicker">The Analytics Lab</div>
+          <h2 class="sec">A research team <em>in a 4-3-3</em></h2>
+          <p class="lede">Eleven research themes, set out like a starting eleven. Defence is the data and its protection, midfield turns language into signal, and the attack asks what that signal means for clubs. Select a player to see the theme and the matches it plays in.</p>
+        </div>
+        <div class="lab rv">
+          <svg class="formation" id="formation" viewBox="0 0 680 440" role="group" aria-label="Formation of research themes"></svg>
+          <div class="lab-card" id="lab-card" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ METHODOLOGY ══════════ -->
+    <section class="block" id="method">
+      <div class="wrap">
+        <div class="rv">
+          <div class="kicker">Methodology · the tactics board</div>
+          <h2 class="sec">Six phases <em>of play</em></h2>
+          <p class="lede">Every project follows the same build-up, from collecting public discussion to presenting something a club could use. These are the tools actually used in the six projects.</p>
+        </div>
+        <div class="board-tac rv">
+          <div class="phases">
+            <div class="phase"><h3>Collect</h3><p>Public supporter discussion and match records.</p><ul><li>Arctic Shift Reddit archive</li><li>15 subreddits</li><li>Wikipedia API</li></ul></div>
+            <div class="phase"><h3>Clean</h3><p>Usernames never requested; links, bots and deleted text removed.</p><ul><li>Python</li><li>pandas</li><li>Resumable collectors</li></ul></div>
+            <div class="phase"><h3>Model</h3><p>Sentiment, emotion, topic and sarcasm, then a football-tuned model.</p><ul><li>Twitter-RoBERTa</li><li>GoEmotions</li><li>DeBERTa-v3</li><li>DistilRoBERTa</li><li>VADER</li></ul></div>
+            <div class="phase"><h3>Analyse</h3><p>Designs that separate signal from match-day noise.</p><ul><li>Event studies</li><li>Structural time series</li><li>Fixed effects</li><li>Bootstrap CIs</li></ul></div>
+            <div class="phase"><h3>Protect</h3><p>Link by match and segment, never by person.</p><ul><li>HMAC-SHA256</li><li>k-anonymity audit</li><li>Cell suppression</li></ul></div>
+            <div class="phase"><h3>Communicate</h3><p>Charts and tools a non-specialist can read in a minute.</p><ul><li>SVG charts</li><li>Dashboard</li><li>Match reports</li></ul></div>
+          </div>
+        </div>
+        <div class="principles rv">
+          <div><b>Human-checked</b><p>AI-drafted labels are disclosed, and every model is scored against labels written by a person.</p></div>
+          <div><b>Careful claims</b><p>Associations are not reported as causes, and nothing appears here before the analysis behind it has run.</p></div>
+          <div><b>Privacy first</b><p>No usernames are stored, raw text is not republished, and linkage is designed at segment level.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ ABOUT ══════════ -->
+    <section class="block turf" id="about">
+      <div class="wrap">
+        <div class="rv">
+          <div class="kicker">The Profile</div>
+          <h2 class="sec">Behind <em>the analysis</em></h2>
+        </div>
+        <div class="profile rv">
+          <div class="card-player">
+            <div class="top"><div class="mono-big">FJ</div><div class="pos">INDEPENDENT FOOTBALL ANALYTICS RESEARCHER</div></div>
+            <div class="nm"><b>Md Fayek Mubarrat Jamee</b><span>Dhaka, Bangladesh</span></div>
+            <dl>
+              <div><dt>Industry</dt><dd>7+ years</dd></div>
+              <div><dt>Current</dt><dd>EY</dd></div>
+              <div><dt>Matches</dt><dd>6 projects</dd></div>
+              <div><dt>Focus</dt><dd>Fans &amp; data</dd></div>
+            </dl>
+          </div>
+          <div class="prof-txt">
+            <p><b>I study football from the stands outward.</b> My research looks at supporter sentiment, emotion during matches, attendance and pricing, and the privacy questions that come with linking fan data.</p>
+            <p>Before football analytics, I built data systems. I am a Senior Technology Consultant at EY and have spent more than seven years on data pipelines, back-end systems and decision-support tools. That background shapes how I work: reproducible collectors, honest evaluation, and outputs built for the people who have to use them.</p>
+            <p>My first football project analysed 599 matches of StatsBomb event data with a tracking pipeline for broadcast video. My undergraduate thesis classified misinformation in online text, which is where my interest in how people write online began.</p>
+            <p style="margin-top:22px"><a class="more" href="https://fmubarrat.github.io/portfolio/" target="_blank" rel="noopener">Explore my broader technology portfolio →</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ CONTACT ══════════ -->
+    <section class="closing" id="contact">
+      <div class="wrap">
+        <div class="kicker">Final whistle</div>
+        <h2 class="display rv">The game has<span>more to tell.</span></h2>
+        <p class="lede rv" style="margin:20px auto 0">Research collaborations, supervision conversations, or questions about the data: I would be glad to hear from you.</p>
+        <div class="links rv">
+          <a class="btn lime" href="mailto:fmubarrat@gmail.com">fmubarrat@gmail.com</a>
+          <a class="btn" href="https://github.com/fmubarrat" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn" href="https://www.linkedin.com/in/md-fayek-mubarrat-jamee/" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>© 2026 Md Fayek Mubarrat Jamee · Independent football analytics research. Not affiliated with the Premier League, the EFL or any club; club names are used descriptively.</span>
+      <span>Data updated <span id="gen"></span></span>
+    </div>
+  </footer>
+
+  <script src="data/season.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/season.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/home.js"></script>
+</body>
+</html>

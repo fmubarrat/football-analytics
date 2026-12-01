@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 76" role="img" aria-label="FJ crest">
+  <path d="M34 2 L64 10 V36 C64 56 50 68 34 74 C18 68 4 56 4 36 V10 Z" fill="#0a1d12" stroke="#c8ff3a" stroke-width="2.5"/>
+  <path d="M34 8 L58 14.5 V36 C58 52 47 62 34 67.5 C21 62 10 52 10 36 V14.5 Z" fill="none" stroke="rgba(242,246,241,.25)" stroke-width="1"/>
+  <line x1="10" y1="40" x2="58" y2="40" stroke="rgba(242,246,241,.25)" stroke-width="1"/>
+  <circle cx="34" cy="40" r="9" fill="none" stroke="rgba(242,246,241,.25)" stroke-width="1"/>
+  <text x="34" y="37" text-anchor="middle" font-family="Big Shoulders Display, Arial Narrow, sans-serif" font-weight="900" font-size="24" fill="#f2f6f1" letter-spacing="1">FJ</text>
+  <text x="34" y="56" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.5" fill="#c8ff3a" letter-spacing="1.5">MMXXVI</text>
+</svg>

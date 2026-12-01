@@ -1,0 +1,169 @@
+/* Match report pages. The page's <body data-id="NN"> picks the project; content comes from season.js. */
+(function () {
+  const { P, S, pill, VIS, n, esc, await_, fmtDate } = window.Season;
+  const id = document.body.dataset.id, i = P.findIndex(p => p.id === id), p = P[i];
+  const root = document.getElementById("report");
+  const prev = P[i - 1], next = P[i + 1];
+  const sec = (title, html) => `<section class="dsec rv"><div class="wrap dgrid"><h2>${title}</h2><div class="txt">${html}</div></div></section>`;
+
+  const RESULTS = {
+    "01": () => S.p1 && S.p1.results ? "" : `<div class="note">The test set of ${n(S.p1 && S.p1.n_test)} comments is being labelled blind by me. Until those labels are in, no system has a score, including my own AI-drafted labels. A provisional run against the drafted labels is used only to check that the pipeline works, and it is not reported.</div>`,
+    "02": () => S.p2 && S.p2.results ? matchExplorer() : `<div class="note">All ${n(S.counts.leeds_live_threads)} live match threads are downloaded. Scoring every comment for sentiment and emotion is queued; the emotion traces and the goal-response study will appear here when it finishes.</div>`,
+    "03": () => S.p3 && S.p3.results ? p3Results() : `<div class="note">Pre-match samples are collected for all 13 clubs, but coverage is uneven: smaller subreddits such as Hull City and Middlesbrough yield few comments, so their matches may fall below the minimum sample and be dropped. The hypotheses above are what the analysis will test; none of them is a finding.</div>`,
+    "04": () => S.p4 && S.p4.results ? p4Results() : `<div class="note">The dated events come straight from r/reddevils post titles. The size and duration of the reaction will be estimated once the ${n(S.counts.reddevils_daily)} sampled comments are scored.</div>`,
+    "05": () => "",
+    "06": () => p6Results(),
+  };
+
+  root.innerHTML = `
+    <header class="detail-hero">
+      <div class="bignum" aria-hidden="true">${p.id}</div>
+      <div class="wrap">
+        <a class="back" href="../index.html#match-${p.id}">← The Season</a>
+        <div class="kicker" style="margin-top:22px">Match ${p.id} · ${p.short}</div>
+        <h1>${p.title}</h1>
+        <div class="meta">${pill(p.id)}<span class="pill wait">${p.sub}</span></div>
+      </div>
+    </header>
+    ${sec("The question", `<p class="q">${p.q}</p><p>${p.desc}</p>`)}
+    <section class="dsec"><div class="wrap"><div class="panel rv vis" id="vis"></div><div id="extra"></div></div></section>
+    ${sec("Method", `<ol>${p.method.map(m => `<li>${m}</li>`).join("")}</ol>`)}
+    ${RESULTS[id]() ? sec(S["p" + +id] && (S["p" + +id].results || S["p" + +id].data) ? "Results" : "Where it stands", RESULTS[id]()) : ""}
+    ${id === "06" ? sec("Findings", p6Findings()) + sec("Limits", `<ul class="l"><li>The data is synthetic, so the effect sizes are chosen, not discovered. The point is the method, not the numbers.</li><li>A real release also needs a data protection impact assessment, a data-sharing agreement and ethical approval.</li><li>Differential privacy would add formal guarantees on top of suppression; it is a natural next step.</li></ul>`) : ""}
+    ${sec("Tools", `<div class="tech" style="margin-top:0">${p.tech.map(t => `<span>${t}</span>`).join("")}</div><p>Code lives in my research repository and will be published alongside the results.</p>`)}
+    <div class="wrap pager">${prev ? `<a href="${prev.slug}.html">← Match ${prev.id}: ${prev.short}</a>` : "<span></span>"}${next ? `<a href="${next.slug}.html">Match ${next.id}: ${next.short} →</a>` : `<a href="../index.html#season">Back to the season →</a>`}</div>`;
+
+  if (id === "05") renderDashboard(document.getElementById("vis"));
+  else VIS[id](document.getElementById("vis"), true);
+  if (id === "06") p6Charts();
+  if (id === "02" && S.p2 && S.p2.results) bindExplorer();
+  document.querySelectorAll(".rv").forEach(e => e.classList.add("in"));
+
+  /* ---------- Match 06 extras ---------- */
+  function p6Results() {
+    return `<div class="panel" style="margin-top:4px"><h4>How identifiable is each release?</h4><p class="chart-cap">Share of the 20,000 synthetic supporters who are unique, or in a group under five, on the listed fields.</p><div id="c-risk"></div></div>
+      <div class="panel" style="margin-top:14px"><h4>Supporter mood and attendance by segment</h4><p class="chart-cap">Released aggregates only. Match-by-match buyers follow the mood series; season-ticket holders hardly move.</p><div id="c-rates"></div></div>
+      <div class="panel" style="margin-top:14px"><h4>Does aggregation lose the signal?</h4><p class="chart-cap">Effect of a one-standard-deviation change in mood on the log-odds of attending, by segment.</p><div id="c-eff"></div></div>`;
+  }
+  function p6Findings() {
+    const r = S.p6.results, lv = Object.keys(r.risk), L = r.effects["Local match-by-match"], ST = r.effects["Season ticket"];
+    return `<p><b>Raw ticketing data is identifying.</b> Every synthetic supporter is unique on exact age, gender, full postcode and seat block, and after coarsening to age band and postcode district about ${Math.round(r.risk[lv[1]].unique_pct)}% are still unique. Individual records should never leave the club, even without names.</p>
+      <p><b>Segment-level linkage keeps the signal.</b> For local match-by-match buyers, the estimate from released aggregates is ${L.aggregate_estimate.toFixed(3)} against ${L.individual_estimate.toFixed(3)} from individual records. Match-by-match buyers are about ${Math.round(L.aggregate_estimate / ST.aggregate_estimate)} times more sensitive to mood than season-ticket holders.</p>
+      <p><b>Suppression costs little at this grain.</b> No match × segment cell fell below 10. At segment × postcode district × age band, ${Math.round(r.pct_cells_suppressed_segment_x_district_x_age)}% of cells would be suppressed, which shows where the line should be drawn.</p>
+      <p>Both routes slightly underestimate the value used to generate the data because individual tastes vary. That is a property of the model, the same in both, not a cost of aggregation.</p>`;
+  }
+  function p6Charts() {
+    const r = S.p6.results, lv = Object.keys(r.risk), pct = v => Math.round(v) + "%";
+    Charts.bars(document.getElementById("c-risk"), { cats: ["Exact age, gender, postcode, block", "Age band, gender, district, block", "Age band, postcode district", "Segment only (released)"],
+      horizontal: true, labelWidth: 230, max: 100, valueFormat: pct,
+      series: [{ name: "Unique (k = 1)", v: lv.map(l => r.risk[l].unique_pct), color: "var(--lime)" }, { name: "In a group under 5", v: lv.map(l => r.risk[l].k_lt5_pct), color: "#5fa37a" }] });
+    const segs = Object.keys(r.rates);
+    Charts.line(document.getElementById("c-rates"), { x: r.mood.map((_, k) => k + 1), yMin: 0, yMax: 1, yFormat: v => Math.round(v * 100) + "%", xFormat: v => "Match " + v,
+      xTicks: [1, 5, 10, 15, 20, 23], tipFormat: v => (v * 100).toFixed(1) + "%",
+      series: segs.map((s, k) => ({ name: s, y: r.rates[s], color: ["var(--lime)", "#5fd0ff", "var(--amber)"][k] }))
+        .concat([{ name: "Supporter mood (scaled)", y: r.mood.map(v => .55 + v * .08), color: "var(--muted)", dash: "4 4", width: 1.5 }]) });
+    Charts.bars(document.getElementById("c-eff"), { cats: segs, horizontal: true, labelWidth: 190, valueFormat: v => v.toFixed(2),
+      series: [{ name: "Value used to generate the data", v: segs.map(s => r.effects[s].true_beta), color: "var(--muted)" },
+               { name: "From individual records", v: segs.map(s => r.effects[s].individual_estimate), color: "#5fa37a" },
+               { name: "From released aggregates", v: segs.map(s => r.effects[s].aggregate_estimate), color: "var(--lime)" }] });
+  }
+
+  /* ---------- Match 02 results: per-match explorer ---------- */
+  function matchExplorer() {
+    const r = S.p2.results;
+    return `<div class="facts" style="margin-top:0"><div><b>${n(r.n_matches)}</b><span>matches with a usable live thread</span></div><div><b>${n(r.n_comments)}</b><span>comments placed on the match clock</span></div>
+      <div><b>${n(r.goal_counts.for)} / ${n(r.goal_counts.against)}</b><span>goals scored / conceded in the study</span></div></div>
+      <div class="panel" style="margin-top:14px"><h4>One match, minute by minute</h4><select id="mx" style="background:#030604;color:var(--chalk);border:1px solid var(--line-2);padding:8px;border-radius:4px;font:inherit;max-width:100%">
+      ${r.matches.map((m, k) => `<option value="${k}">${fmtDate(m.date)} · ${m.home ? "v" : "at"} ${esc(m.opponent)} · ${esc(m.score)}</option>`).join("")}</select><div id="mx-c" style="margin-top:12px"></div></div>`;
+  }
+  function bindExplorer() {
+    const r = S.p2.results, sel = document.getElementById("mx");
+    const draw = () => {
+      const m = r.matches[+sel.value], t = m.timeline.t;
+      Charts.line(document.getElementById("mx-c"), { x: t, height: 280, xTicks: [0, 20, 40, 60, 80, 100, 120], xFormat: v => v + "'",
+        bands: [{ x0: 46, x1: 62, label: "HT" }], marks: m.goals.map(g => ({ x: g.t, label: g.side === "for" ? "⚽ Leeds" : "⚽ opp", color: g.side === "for" ? "var(--lime)" : "var(--red)" })),
+        series: [{ name: "Net sentiment", y: m.timeline.net, color: "var(--chalk)" }, { name: "Joy + excitement", y: m.timeline.pos_emo, color: "var(--lime)", width: 1.5 },
+                 { name: "Anger + annoyance + disappointment", y: m.timeline.neg_emo, color: "var(--red)", width: 1.5 }],
+        yFormat: v => v.toFixed(1), tipFormat: v => v.toFixed(2) });
+    };
+    sel.addEventListener("change", draw); draw();
+  }
+  function p3Results() {
+    const r = S.p3.results, c = r.coef;
+    const rows = Object.entries(c).filter(([k]) => k.endsWith("_z"));
+    return `<div class="facts" style="margin-top:0"><div><b>${n(r.n_matches)}</b><span>home matches, ${r.n_clubs} clubs</span></div><div><b>${r.wald_p.toFixed(3)}</b><span>joint test of sentiment terms (p)</span></div>
+      <div><b>${r.corr_sent_form.toFixed(2)}</b><span>correlation of sentiment with recent form</span></div></div>
+      <div class="panel" style="margin-top:14px"><h4>Forecast error, leave one club out (mean absolute error, %)</h4><div id="p3-abl"></div></div>
+      <div class="panel" style="margin-top:14px"><h4>Sentiment coefficients (log attendance per SD, 95% CI)</h4><table class="bench"><thead><tr><th>Feature</th><th style="text-align:center">Estimate</th><th style="text-align:center">95% CI</th><th style="text-align:center">p</th></tr></thead>
+      <tbody>${rows.map(([k, v]) => `<tr><td class="sys">${k.replace("_z", "").replace("_", " ")}</td><td class="v">${v.b.toFixed(4)}</td><td class="v">[${v.lo.toFixed(4)}, ${v.hi.toFixed(4)}]</td><td class="v">${v.p.toFixed(3)}</td></tr>`).join("")}</tbody></table></div>`;
+  }
+  function p4Results() {
+    const e = S.p4.results.events.E1;
+    return `<div class="facts" style="margin-top:0"><div><b>${(e.pre_mean * 100).toFixed(2)}%</b><span>pricing share, six weeks before</span></div><div><b>${(e.post_week1_mean * 100).toFixed(2)}%</b><span>first week after</span></div>
+      <div><b>×${e.relative_week1.toFixed(1)}</b><span>vs the model's forecast</span></div></div><div class="panel" style="margin-top:14px"><h4>Daily share of pricing comments vs forecast</h4><div id="p4-c"></div></div>`;
+  }
+  if (id === "03" && S.p3 && S.p3.results) {
+    const a = S.p3.results.ablation, k = Object.keys(a);
+    Charts.bars(document.getElementById("p3-abl"), { cats: k, horizontal: true, labelWidth: 150, valueFormat: v => v.toFixed(2),
+      series: [{ name: "Club average only", v: k.map(m => a[m].mae_mean_only * 100), color: "var(--muted)" }, { name: "Baseline features", v: k.map(m => a[m].mae_base * 100), color: "#5fa37a" },
+               { name: "Baseline + sentiment", v: k.map(m => a[m].mae_full * 100), color: "var(--lime)" }] });
+  }
+  if (id === "04" && S.p4 && S.p4.results) {
+    const e = S.p4.results.events.E1, x = e.dates.map((_, k) => k), t0 = e.forecast.findIndex(v => v != null);
+    Charts.line(document.getElementById("p4-c"), { x, height: 280, yMin: 0, xFormat: k => fmtDate(e.dates[k]).replace(/ \d{4}$/, ""), xTicks: [0, 14, 28, t0, t0 + 14, x.length - 1],
+      marks: [{ x: t0, label: "£66 statement" }], yFormat: v => (v * 100).toFixed(0) + "%", tipFormat: v => (v * 100).toFixed(2) + "%",
+      series: [{ name: "Observed", y: e.observed, color: "var(--lime)" }, { name: "Forecast without the event", y: e.forecast, color: "var(--chalk)", dash: "5 4" },
+               { name: "", y: e.lo, color: "var(--muted)", width: 1, noTip: true }, { name: "", y: e.hi, color: "var(--muted)", width: 1, noTip: true }] });
+  }
+
+  /* ---------- Match 05: the dashboard ---------- */
+  function renderDashboard(el) {
+    const D = S.p5 && S.p5.data;
+    if (!D) {
+      VIS["05"](el, true);
+      el.insertAdjacentHTML("beforeend", `<div class="note">This is the dashboard's layout with no data behind it. It will switch on automatically when the football topic model from Match 01 has scored the Leeds United sample. Nothing shown here is a result.</div>`);
+      return;
+    }
+    const W = D.weekly, nW = W.week.length;
+    const TOP = { performance: "Team performance", players: "Players", manager: "Manager & tactics", club: "Owners & club", tickets: "Tickets & matchday", transfers: "Transfers", officials: "Referees & opponents" };
+    el.innerHTML = `<h4>Club Pulse · Leeds United 2023/24 replay · ${n(D.n_comments)} sampled comments</h4>
+      <div class="dash-ctrl"><button id="play" aria-label="Play replay">▶</button><input type="range" id="wk" min="0" max="${nW - 1}" value="${nW - 1}" aria-label="Select week"><span class="wk" id="wkl"></span><button class="ghost" id="latest">Latest</button></div>
+      <div class="tiles"><div><div class="l">Mood</div><div class="v" id="t1"></div><div class="d" id="t1d"></div></div><div><div class="l">Negative</div><div class="v" id="t2"></div><div class="d" id="t2d"></div></div>
+        <div><div class="l">Top concern</div><div class="v txt" id="t3"></div><div class="d" id="t3d"></div></div><div><div class="l">Model confidence</div><div class="v" id="t4"></div><div class="d" id="t4d"></div></div></div>
+      <div class="dash-grid"><div class="panel"><h4>Mood over the season</h4><div id="cm"></div></div><div class="panel"><h4>Alerts</h4><div class="alerts" id="al"></div></div></div>
+      <div class="dash-grid"><div class="panel"><h4>Topics this week · colour = how negative</h4><div id="ct"></div></div><div class="panel"><h4>Model monitoring · unsure predictions</h4><div id="cd"></div></div></div>
+      <p class="chart-cap" style="margin-top:12px">Independent prototype, not affiliated with Leeds United. Example comments are short extracts from public posts, shown without usernames.</p>`;
+    const sl = el.querySelector("#wk"), day0 = new Date(D.daily.date[0]), di = s => Math.round((new Date(s) - day0) / 864e5);
+    const res = { W: "var(--lime)", D: "var(--amber)", L: "var(--red)" };
+    const negCol = v => `hsl(${Math.round(100 - 100 * Math.max(0, Math.min(1, (v - .2) / .4)))} 85% 55%)`;
+    const draw = () => {
+      const i = +sl.value, end = new Date(new Date(W.week[i]).getTime() + 6 * 864e5), m = Math.round(W.net[i] * 100), dm = i ? m - Math.round(W.net[i - 1] * 100) : 0;
+      el.querySelector("#wkl").textContent = "Week of " + fmtDate(W.week[i]);
+      el.querySelector("#t1").textContent = (m > 0 ? "+" : "") + m;
+      const d1 = el.querySelector("#t1d"); d1.textContent = i ? (dm >= 0 ? "▲ " : "▼ ") + Math.abs(dm) + " vs last week" : ""; d1.className = "d " + (dm >= 0 ? "up" : "down");
+      el.querySelector("#t2").textContent = Math.round(W.neg[i] * 100) + "%";
+      const sc = Object.keys(TOP).map(t => [t, (W.topics[t][i] || 0) * (W.topic_neg[t][i] || 0)]).sort((a, b) => b[1] - a[1]);
+      el.querySelector("#t3").textContent = TOP[sc[0][0]]; el.querySelector("#t3d").textContent = Math.round((W.topic_neg[sc[0][0]][i] || 0) * 100) + "% of it negative";
+      el.querySelector("#t4").textContent = Math.round((1 - W.low_conf[i]) * 100) + "%"; el.querySelector("#t4d").textContent = n(W.n[i]) + " comments this week";
+      const pts = D.matches.filter(mt => D.daily.date.includes(mt.date)).map(mt => ({ x: di(mt.date), y: (D.daily.mood7[D.daily.date.indexOf(mt.date)] || 0) * 100, color: res[mt.result] || "var(--muted)", title: `${fmtDate(mt.date)} ${mt.home ? "v" : "at"} ${mt.opp} ${mt.score}` }));
+      Charts.line(el.querySelector("#cm"), { x: D.daily.date.map(di), height: 280, legend: false, cursor: di(W.week[i]) + 3, points: pts,
+        series: [{ name: "Mood (7-day)", y: D.daily.mood7.map(v => v == null ? null : v * 100), color: "var(--chalk)" }],
+        xTicks: D.daily.date.filter(d => d.endsWith("-01")).map(di).filter((_, k) => k % 2 === 0), xFormat: v => new Date(day0.getTime() + v * 864e5).toLocaleDateString("en-GB", { month: "short", year: "2-digit" }), yFormat: v => Math.round(v) });
+      const cats = Object.keys(TOP);
+      Charts.bars(el.querySelector("#ct"), { cats: cats.map(c => TOP[c]), horizontal: true, labelWidth: 160, valueFormat: v => Math.round(v * 100) + "%",
+        series: [{ name: "", v: cats.map(c => W.topics[c][i] || 0), colors: cats.map(c => negCol(W.topic_neg[c][i] || 0)) }] });
+      Charts.line(el.querySelector("#cd"), { x: W.week.map((_, k) => k), height: 220, yMin: 0, legend: false, cursor: i, series: [{ name: "Unsure", y: W.low_conf.map(v => v * 100), color: "var(--amber)" }],
+        xTicks: [0, nW - 1], xFormat: k => fmtDate(W.week[k]).replace(/ \d{4}$/, ""), yFormat: v => Math.round(v) + "%" });
+      const al = el.querySelector("#al"), shown = D.alerts.filter(a => new Date(a.date) <= end).reverse();
+      al.innerHTML = shown.length ? "" : '<p class="chart-cap">No alerts yet this season.</p>';
+      shown.forEach((a, k) => { const dv = document.createElement("div"); dv.className = "alert" + (k > 2 ? " old" : "");
+        dv.innerHTML = `<div class="h"><b>${fmtDate(a.date)}</b><span>${Math.round(a.neg * 100)}% negative</span></div><div class="t">${TOP[a.topic] || "Other"}${a.match ? " · " + (a.match.home ? "v " : "at ") + esc(a.match.opp) + " " + esc(a.match.score) : ""}</div>`;
+        a.examples.forEach(x => { const q = document.createElement("q"); q.textContent = x; dv.appendChild(q); }); al.appendChild(dv); });
+    };
+    let tm = null;
+    el.querySelector("#play").addEventListener("click", e => { if (tm) { clearInterval(tm); tm = null; e.target.textContent = "▶"; return; } if (+sl.value >= nW - 1) sl.value = 0; e.target.textContent = "❚❚";
+      tm = setInterval(() => { if (+sl.value >= nW - 1) { clearInterval(tm); tm = null; e.target.textContent = "▶"; return; } sl.value = +sl.value + 1; draw(); }, 600); });
+    el.querySelector("#latest").addEventListener("click", () => { sl.value = nW - 1; draw(); });
+    sl.addEventListener("input", draw); draw();
+  }
+})();
