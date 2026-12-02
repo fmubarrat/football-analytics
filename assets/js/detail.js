@@ -12,7 +12,20 @@
   try { const w = new Set(JSON.parse(localStorage.getItem("fj-watched") || "[]")); w.add(id); localStorage.setItem("fj-watched", JSON.stringify([...w])); } catch (e) {}
 
   const RESULTS = {
-    "01": () => S.p1 && S.p1.results ? "" : `<div class="note">The test set of ${n(S.p1 && S.p1.n_test)} comments is being labelled blind by me. Until those labels are in, no system has a score, including my own AI-drafted labels. A provisional run against the drafted labels is used only to check that the pipeline works, and it is not reported.</div>`,
+    "01": () => S.p1 && S.p1.results ? "" : (() => {
+      const P1 = S.p1 || {}, steps = [
+        [true, `Annotation pool of ${n((P1.n_train || 0) + (P1.n_test || 0))} comments sampled from Leeds United, Manchester United and other club communities, with links, bots and deleted text removed`],
+        [!!P1.ai_labels, `${n(P1.ai_labels)} training labels drafted with an AI assistant, and disclosed as such`],
+        [!!P1.model_trained, "DistilRoBERTa fine-tuned on the drafted labels for sentiment and topic"],
+        [true, "All five systems have made their predictions on the held-out test set"],
+        [true, "Labelling tool built: keyboard-driven, and blind to the drafted labels"],
+        [!!P1.human_labels, `Blind human labels for the ${n(P1.n_test)} test comments`],
+        [false, "Scores with bootstrap 95% intervals, sarcastic vs plain accuracy, and error analysis"]];
+      const k = steps.filter(x => x[0]).length;
+      return `<div class="facts" style="margin-top:0"><div><b>${k} / ${steps.length}</b><span>steps complete</span></div><div><b>${n(P1.n_test)}</b><span>test comments to label blind</span></div><div><b>0</b><span>scores reported until then</span></div></div>
+        <ol class="steps">${steps.map(([d, t]) => `<li class="${d ? "done" : "todo"}"><b>${d ? "✓" : "◷"}</b><span>${t}</span></li>`).join("")}</ol>
+        <p class="chart-cap" style="margin-top:14px">A provisional run against the AI-drafted labels checks that the pipeline works end to end. It is not reported: scoring systems against labels that one of them produced would flatter it. The page fills in its scoreboard as soon as the human labels are in.</p>`;
+    })(),
     "02": () => S.p2 && S.p2.results ? matchExplorer() : `<div class="note">All ${n(S.counts.leeds_live_threads)} live match threads are downloaded. Scoring every comment for sentiment and emotion is queued; the emotion traces and the goal-response study will appear here when it finishes.</div>`,
     "03": () => S.p3 && S.p3.results ? p3Results() : `<div class="note">Pre-match samples are collected for all 13 clubs, but coverage is uneven: smaller subreddits such as Hull City and Middlesbrough yield few comments, so their matches may fall below the minimum sample and be dropped. The hypotheses above are what the analysis will test; none of them is a finding.</div>`,
     "04": () => S.p4 && S.p4.results ? p4Results() : `<div class="note">The dated events come straight from r/reddevils post titles. The size and duration of the reaction will be estimated once the ${n(S.counts.reddevils_daily)} sampled comments are scored.</div>`,
@@ -52,8 +65,7 @@
   const limits = `<ul class="l"><li>The data is synthetic, so the effect sizes are chosen, not discovered. The point is the method, not the numbers.</li><li>A real release also needs a data protection impact assessment, a data-sharing agreement and ethical approval.</li><li>Differential privacy would add formal guarantees on top of suppression; it is a natural next step.</li></ul>`;
   const ending = id === "06"
     ? scene("90'", "Full time", "Findings", p6Findings()) + scene("90+'", "Post-match", "Limits", limits)
-    : scene("90'", done ? "Full time" : "Still in play", done ? "Final whistle" : "No final whistle yet",
-        `<p>${done ? "The results above are final for this match." : "This match is still being played. Nothing on this page is a finding until the analysis has run, and the page will update itself when it does."}</p>`);
+    : done ? scene("90'", "Full time", "Final whistle", `<p>The results above are final for this match.</p>`) : "";
   const nextCard = next
     ? `<a class="nu" href="${next.slug}.html"><span class="kicker">Next match · ${next.id}</span><b>${next.title}</b><span class="arrow">Walk out →</span></a>`
     : `<a class="nu" href="../index.html#season"><span class="kicker">Season over</span><b>Back to the fixtures</b><span class="arrow">→</span></a>`;
@@ -98,7 +110,7 @@
   const r2 = S.p2 && S.p2.results, r3 = S.p3 && S.p3.results, r4 = S.p4 && S.p4.results, r6 = S.p6 && S.p6.results;
   const SAY = {
     "01": { "0'": "Can general sentiment tools read supporter sarcasm?", "15'": "Five systems, one blind human-labelled test set",
-            "45'": "The benchmark board", "70'": "Where it stands: the test labels are still being made", "90'": "No final whistle yet" },
+            "45'": "The benchmark board", "70'": "Pipeline built; blind test labels come next" },
     "02": { "0'": "How fast does mood swing when a goal goes in?", "15'": "Every comment placed on the match clock",
             "45'": r2 ? `Average response to ${n(r2.goal_counts.for + r2.goal_counts.against)} goals` : "The goal-response study",
             "70'": r2 ? `Volume peaks ${r2.lag_minutes.for} minutes after a goal; mood moves about ±${Math.max(Math.abs(r2.effect.for.mean), Math.abs(r2.effect.against.mean)).toFixed(1)}` : "Scoring in progress",

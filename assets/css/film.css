@@ -82,3 +82,11 @@
 }
 @media (prefers-reduced-motion: reduce) { .scene::before, .scene::after { display: none; } .l3 { transition: none; } }
 .scene-grid > *, .scene-body { min-width: 0; }
+
+.steps { list-style: none; margin-top: 16px; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
+.steps li { display: flex; gap: 14px; align-items: flex-start; padding: 11px 14px; border-top: 1px solid var(--line); color: var(--chalk-2); font-size: .93rem; }
+.steps li:first-child { border-top: 0; }
+.steps li b { flex: 0 0 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: .78rem; }
+.steps li.done b { background: var(--lime); color: #071006; }
+.steps li.todo b { border: 1px solid var(--amber); color: var(--amber); }
+.steps li.todo span { color: var(--chalk); }
