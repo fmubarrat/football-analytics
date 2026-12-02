@@ -39,7 +39,7 @@
     const g = el("g", {}, svg);
     (o.bands || []).forEach(b => {
       el("rect", { x: X(b.x0), y: m.t, width: Math.max(1, X(b.x1) - X(b.x0)), height: ih, class: "band" }, g);
-      if (b.label) txt(g, X(b.x0) + 4, m.t + 12, b.label, { class: "ann" });
+      if (b.label) txt(g, X(b.x0) + 4, b.bottom ? m.t + ih - 6 : m.t + 12, b.label, { class: "ann" });
     });
     nice(lo, hi, o.yTicks || 4).forEach(v => {
       el("line", { x1: m.l, x2: m.l + iw, y1: Y(v), y2: Y(v), class: v === 0 ? "zero" : "grid" }, g);

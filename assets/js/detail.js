@@ -118,15 +118,20 @@
     const r = S.p2.results;
     return `<div class="facts" style="margin-top:0"><div><b>${n(r.n_matches)}</b><span>matches with a usable live thread</span></div><div><b>${n(r.n_comments)}</b><span>comments placed on the match clock</span></div>
       <div><b>${n(r.goal_counts.for)} / ${n(r.goal_counts.against)}</b><span>goals scored / conceded in the study</span></div></div>
+      <div class="txt" style="margin-top:18px">
+      <p><b>The thread reacts within minutes.</b> Comment volume peaks about ${r.lag_minutes.for} minutes after a goal, at about ${r.study.for.vol.mean[12 + r.lag_minutes.for].toFixed(1)} times the match's average rate after a Leeds goal.</p>
+      <p><b>Scoring and conceding move the mood by about the same amount.</b> In the five minutes after a Leeds goal, net sentiment sits ${r.effect.for.mean.toFixed(2)} above its pre-goal level; after a goal conceded it sits ${Math.abs(r.effect.against.mean).toFixed(2)} below (net sentiment runs from −1 to +1).</p>
+      <p><b>The last fifteen minutes follow the result.</b> Net sentiment ends at ${r.end_of_match_by_result.W.mean.toFixed(2)} in wins (${r.end_of_match_by_result.W.count} matches), ${r.end_of_match_by_result.D.mean.toFixed(2)} in draws (${r.end_of_match_by_result.D.count}) and ${r.end_of_match_by_result.L.mean.toFixed(2)} in defeats (${r.end_of_match_by_result.L.count}). Even wins end slightly below zero: live threads are a critical place.</p>
+      <p class="chart-cap">Sentiment and emotion come from off-the-shelf models (Twitter-RoBERTa, GoEmotions) without football fine-tuning, so read levels with care; the changes around goals are the more reliable part.</p></div>
       <div class="panel" style="margin-top:14px"><h4>One match, minute by minute</h4><select id="mx" style="background:#030604;color:var(--chalk);border:1px solid var(--line-2);padding:8px;border-radius:4px;font:inherit;max-width:100%">
-      ${r.matches.map((m, k) => `<option value="${k}">${fmtDate(m.date)} · ${m.home ? "v" : "at"} ${esc(m.opponent)} · ${esc(m.score)}</option>`).join("")}</select><div id="mx-c" style="margin-top:12px"></div></div>`;
+      ${r.matches.map((m, k) => `<option value="${k}">${fmtDate(m.date)} · ${m.home ? "v" : "at"} ${esc(m.opponent)} · ${esc(m.result || "")} ${esc(m.home ? m.score : String(m.score).split("-").reverse().join("-"))}</option>`).join("")}</select><div id="mx-c" style="margin-top:12px"></div></div>`;
   }
   function bindExplorer() {
     const r = S.p2.results, sel = document.getElementById("mx");
     const draw = () => {
       const m = r.matches[+sel.value], t = m.timeline.t;
-      Charts.line(document.getElementById("mx-c"), { x: t, height: 280, xTicks: [0, 20, 40, 60, 80, 100, 120], xFormat: v => v + "'",
-        bands: [{ x0: 46, x1: 62, label: "HT" }], marks: m.goals.map(g => ({ x: g.t, label: g.side === "for" ? "⚽ Leeds" : "⚽ opp", color: g.side === "for" ? "var(--lime)" : "var(--red)" })),
+      Charts.line(document.getElementById("mx-c"), { x: t, height: 280, xTicks: [0, 15, 30, 45, 78, 93, 108], xFormat: v => (v <= 50 ? Math.round(v) : Math.round(v - 18)) + "'",
+        bands: [{ x0: 46, x1: 62, label: "HT", bottom: true }], marks: m.goals.map(g => ({ x: g.t, label: g.side === "for" ? "⚽ Leeds" : "⚽ opp", color: g.side === "for" ? "var(--lime)" : "var(--red)" })),
         series: [{ name: "Net sentiment", y: m.timeline.net, color: "var(--chalk)" }, { name: "Joy + excitement", y: m.timeline.pos_emo, color: "var(--lime)", width: 1.5 },
                  { name: "Anger + annoyance + disappointment", y: m.timeline.neg_emo, color: "var(--red)", width: 1.5 }],
         yFormat: v => v.toFixed(1), tipFormat: v => v.toFixed(2) });
@@ -143,9 +148,15 @@
       <tbody>${rows.map(([k, v]) => `<tr><td class="sys">${k.replace("_z", "").replace("_", " ")}</td><td class="v">${v.b.toFixed(4)}</td><td class="v">[${v.lo.toFixed(4)}, ${v.hi.toFixed(4)}]</td><td class="v">${v.p.toFixed(3)}</td></tr>`).join("")}</tbody></table></div>`;
   }
   function p4Results() {
-    const e = S.p4.results.events.E1;
-    return `<div class="facts" style="margin-top:0"><div><b>${(e.pre_mean * 100).toFixed(2)}%</b><span>pricing share, six weeks before</span></div><div><b>${(e.post_week1_mean * 100).toFixed(2)}%</b><span>first week after</span></div>
-      <div><b>×${e.relative_week1.toFixed(1)}</b><span>vs the model's forecast</span></div></div><div class="panel" style="margin-top:14px"><h4>Daily share of pricing comments vs forecast</h4><div id="p4-c"></div></div>`;
+    const R = S.p4.results, e = R.events.E1, e2 = R.events.E2, T = R.tone, pc = v => (v * 100).toFixed(1) + "%", ci = c => `${c[0].toFixed(2)} to ${c[1].toFixed(2)}`;
+    return `<div class="facts" style="margin-top:0"><div><b>${(e.pre_mean * 100).toFixed(1)}%</b><span>of comments about pricing, six weeks before</span></div><div><b>${(e.post_week1_mean * 100).toFixed(1)}%</b><span>in the first week after</span></div>
+      <div><b>×${e.relative_week1.toFixed(1)}</b><span>vs the model's forecast without the event</span></div></div>
+      <div class="panel" style="margin-top:14px"><h4>Daily share of pricing comments vs forecast</h4><div id="p4-c"></div></div>
+      <div class="txt" style="margin-top:18px">
+      <p><b>Attention jumped, anger did not.</b> After the £66 statement, talk about pricing ran at about ${e.relative_week1.toFixed(1)} times the forecast in the first week (cumulative excess ${ci(e.excess_ci)} share-days, an interval clear of zero). The average anger score across the whole forum did not rise with it: ×${e.anger.relative_week1.toFixed(2)} of forecast, with an interval that includes zero.</p>
+      <p><b>The second event was weaker.</b> When 2025/26 season-ticket prices were confirmed, pricing talk ran at ×${e2.relative_week1.toFixed(1)} of forecast, but the interval (${ci(e2.excess_ci)}) includes zero, so I do not count it as a clear effect.</p>
+      <p><b>Pricing comments are more negative.</b> ${pc(T.pricing.neg)} of the ${n(T.pricing.n)} pricing comments read as negative, against ${pc(T.other.neg)} of the other ${n(T.other.n)}.</p>
+      <p class="chart-cap">r/reddevils, ${n(R.n_comments)} sampled comments over ${R.n_days} days. A comment counts as "pricing" if it matches a fixed keyword rule (ticket, price, season ticket, £66, protest, afford and similar), set before looking at the results. The news broke late on 26 November and the after period starts on 27 November, so the first evening of reaction counts in the baseline; that makes the estimate conservative. Comment share is a measure of attention online, not of how many supporters were affected.</p></div>`;
   }
   if (id === "03" && S.p3 && S.p3.results) {
     const a = S.p3.results.ablation, k = Object.keys(a);
@@ -156,9 +167,9 @@
   if (id === "04" && S.p4 && S.p4.results) {
     const e = S.p4.results.events.E1, x = e.dates.map((_, k) => k), t0 = e.forecast.findIndex(v => v != null);
     Charts.line(document.getElementById("p4-c"), { x, height: 280, yMin: 0, xFormat: k => fmtDate(e.dates[k]).replace(/ \d{4}$/, ""), xTicks: [0, 14, 28, t0, t0 + 14, x.length - 1],
-      marks: [{ x: t0, label: "£66 statement" }], yFormat: v => (v * 100).toFixed(0) + "%", tipFormat: v => (v * 100).toFixed(2) + "%",
+      marks: [{ x: t0, label: "After period starts" }], yFormat: v => (v * 100).toFixed(0) + "%", tipFormat: v => (v * 100).toFixed(2) + "%",
       series: [{ name: "Observed", y: e.observed, color: "var(--lime)" }, { name: "Forecast without the event", y: e.forecast, color: "var(--chalk)", dash: "5 4" },
-               { name: "", y: e.lo, color: "var(--muted)", width: 1, noTip: true }, { name: "", y: e.hi, color: "var(--muted)", width: 1, noTip: true }] });
+               { name: "", y: e.lo.map(v => v == null ? null : Math.max(0, v)), color: "var(--muted)", width: 1, noTip: true }, { name: "", y: e.hi, color: "var(--muted)", width: 1, noTip: true }] });
   }
 
   /* ---------- Match 05: the dashboard ---------- */
@@ -177,7 +188,7 @@
         <div><div class="l">Top concern</div><div class="v txt" id="t3"></div><div class="d" id="t3d"></div></div><div><div class="l">Model confidence</div><div class="v" id="t4"></div><div class="d" id="t4d"></div></div></div>
       <div class="dash-grid"><div class="panel"><h4>Mood over the season</h4><div id="cm"></div></div><div class="panel"><h4>Alerts</h4><div class="alerts" id="al"></div></div></div>
       <div class="dash-grid"><div class="panel"><h4>Topics this week · colour = how negative</h4><div id="ct"></div></div><div class="panel"><h4>Model monitoring · unsure predictions</h4><div id="cd"></div></div></div>
-      <p class="chart-cap" style="margin-top:12px">Independent prototype, not affiliated with Leeds United. Example comments are short extracts from public posts, shown without usernames.</p>`;
+      <p class="chart-cap" style="margin-top:12px">Independent prototype, not affiliated with Leeds United. No comment text is published here, only aggregates. Topics come from the football topic model in Match 01, which was trained on AI-drafted labels and is still awaiting human validation, so read the topic split as provisional.</p>`;
     const sl = el.querySelector("#wk"), day0 = new Date(D.daily.date[0]), di = s => Math.round((new Date(s) - day0) / 864e5);
     const res = { W: "var(--lime)", D: "var(--amber)", L: "var(--red)" };
     const negCol = v => `hsl(${Math.round(100 - 100 * Math.max(0, Math.min(1, (v - .2) / .4)))} 85% 55%)`;
@@ -202,8 +213,8 @@
       const al = el.querySelector("#al"), shown = D.alerts.filter(a => new Date(a.date) <= end).reverse();
       al.innerHTML = shown.length ? "" : '<p class="chart-cap">No alerts yet this season.</p>';
       shown.forEach((a, k) => { const dv = document.createElement("div"); dv.className = "alert" + (k > 2 ? " old" : "");
-        dv.innerHTML = `<div class="h"><b>${fmtDate(a.date)}</b><span>${Math.round(a.neg * 100)}% negative</span></div><div class="t">${TOP[a.topic] || "Other"}${a.match ? " · " + (a.match.home ? "v " : "at ") + esc(a.match.opp) + " " + esc(a.match.score) : ""}</div>`;
-        a.examples.forEach(x => { const q = document.createElement("q"); q.textContent = x; dv.appendChild(q); }); al.appendChild(dv); });
+        dv.innerHTML = `<div class="h"><b>${fmtDate(a.date)}</b><span>${Math.round(a.neg * 100)}% negative</span></div><div class="t">Main topic: ${TOP[a.topic] || "Other"}${a.match ? `<br>Nearest match: ${a.match.home ? "v" : "at"} ${esc(a.match.opp)}, ${fmtDate(a.match.date).replace(/ \d{4}$/, "")}: ${esc(a.match.result || "")} ${esc(a.match.home ? a.match.score : String(a.match.score).split("-").reverse().join("-"))}` : ""}</div>`;
+        al.appendChild(dv); });
     };
     let tm = null;
     el.querySelector("#play").addEventListener("click", e => { if (tm) { clearInterval(tm); tm = null; e.target.textContent = "▶"; return; } if (+sl.value >= nW - 1) sl.value = 0; e.target.textContent = "❚❚";

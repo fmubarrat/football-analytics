@@ -23,7 +23,7 @@
 
 .scene { position: relative; padding: 110px 0; border-top: 1px solid var(--line); overflow: hidden; }
 .scene:nth-of-type(odd) { background: var(--turf); }
-.scene .ghost { position: absolute; right: -1vw; top: 50%; transform: translateY(-50%); font-family: var(--f-display); font-weight: 900; font-size: 30vw; line-height: .8;
+.scene > .ghost { position: absolute; right: -1vw; top: 50%; transform: translateY(-50%); font-family: var(--f-display); font-weight: 900; font-size: 30vw; line-height: .8;
   color: transparent; -webkit-text-stroke: 1px rgba(232,245,236,.07); pointer-events: none; }
 .scene-grid { display: grid; grid-template-columns: 320px 1fr; gap: 48px; align-items: start; position: relative; }
 @media (max-width: 860px) { .scene-grid { grid-template-columns: 1fr; gap: 16px; } .scene { padding: 80px 0; } }

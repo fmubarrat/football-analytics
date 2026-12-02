@@ -103,6 +103,9 @@ S["p4"] = dict(events=sorted(ev, key=lambda e: e["date"]), results=load(os.path.
 
 # ---- P5 dashboard and P6 privacy
 S["p5"] = dict(data=load(os.path.join(OUTS, "p5", "p5_data.json")))
+if S["p5"]["data"]:  # verbatim comments stay local: exact quotes can be searched back to their authors
+    for a in S["p5"]["data"].get("alerts", []):
+        a.pop("examples", None)
 S["p6"] = dict(results=load(os.path.join(OUTS, "p6", "p6_results.json")))
 
 os.makedirs(os.path.join(SITE, "data"), exist_ok=True)
