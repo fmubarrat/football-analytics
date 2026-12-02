@@ -111,14 +111,14 @@
   }
   window.gameCloseCard = () => $("g-card").classList.remove("show");
   cv.addEventListener("pointerdown", e => {
-    if (ball.t < 1) return;
     const r = cv.getBoundingClientRect(), [x, y] = inv(e.clientX - r.left, e.clientY - r.top);
+    if (Math.hypot(me.x - x, me.y - y) < (vert ? 5.5 : 4.5) && window.FJCard) { window.FJCard.open(); return; }   // FJ is me: open my player card
+    if (ball.t < 1) return;
     if (x > 91 && y > 20 && y < 44) {
       const src = holder >= 0 ? mates[holder] : me;
       if (src.x < 60) { say("Too far out. Work it into the final third first (past the dashed line)."); return; }
       ball.fx = ball.x; ball.fy = ball.y; ball.tx = 101; ball.ty = Math.max(28, Math.min(36, y)); ball.t = 0; ball.shot = true; holder = -1; gameCloseCard(); say("He shoots..."); return;
     }
-    if (Math.hypot(me.x - x, me.y - y) < (vert ? 5 : 4) && window.FJCard) { window.FJCard.open(); return; }
     let best = null, bd = vert ? 8 : 6;
     mates.forEach(m => { const d = Math.hypot(m.x - x, m.y - y); if (d < bd && m.id !== holder) { bd = d; best = m; } });
     if (best) { gameCloseCard(); pass(best); }

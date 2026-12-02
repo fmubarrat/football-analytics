@@ -6,8 +6,8 @@
   const kfmt = v => v >= 1000 ? Math.round(v / 1000) + "K" : String(v);
   const n = v => Number(v).toLocaleString("en-GB");
   const up = location.pathname.indexOf("/matches/") >= 0 ? "../" : "";
-  const stats = [[ids.length || 6, "STD", "studies"], [ft, "FT", "with results"], [kfmt(C.total_texts || 0), "TXT", "texts collected"],
-                 [C.subreddits || 15, "CLB", "fan communities"], [1, "PUB", "paper published"], [2, "TLK", "talks and posters"]];
+  const stats = [[ids.length || 6, "Studies"], [ft, "Finished"], [kfmt(C.total_texts || 0), "Comments &amp; posts"],
+                 [C.subreddits || 15, "Fan communities"], [1, "Paper published"], [2, "Talks"]];
 
   // one headline per study, from the results where they exist
   const r2 = S.p2 && S.p2.results, r3 = S.p3 && S.p3.results, r4 = S.p4 && S.p4.results, d5 = S.p5 && S.p5.data, r6 = S.p6 && S.p6.results;
@@ -30,12 +30,12 @@
     <button class="pc-x" type="button" aria-label="Close card">✕</button>
     <div class="pcard">
       <div class="pc-top">
-        <div class="pc-rt"><b>${ids.length || 6}</b><span>MATCHES</span><i>RES</i><em>BAN</em></div>
+        <div class="pc-rt"><b>${ids.length || 6}</b><span>Matches</span><em>Bangladesh</em></div>
         <img src="${up}assets/img/fj.jpg" alt="Portrait of Md Fayek Mubarrat Jamee" width="520" height="412">
       </div>
       <div class="pc-name"><b>FAYEK JAMEE</b><span>Md Fayek Mubarrat Jamee</span></div>
       <div class="pc-pos">Analytics · NLP · Data</div>
-      <dl class="pc-stats">${stats.map(([v, a, t]) => `<div title="${t}"><dd>${v}</dd><dt>${a}</dt></div>`).join("")}</dl>
+      <dl class="pc-stats">${stats.map(([v, a]) => `<div><dd>${v}</dd><dt>${a}</dt></div>`).join("")}</dl>
       <div class="pc-foot"><span>Club</span><b>EY · Dhaka</b><span>Status</span><b class="lime">Open to MSc / PhD 2027</b></div>
       <div class="pc-links">
         <a href="https://fmubarrat.github.io/portfolio/" target="_blank" rel="noopener">Portfolio</a>
@@ -43,7 +43,6 @@
         <a href="https://www.linkedin.com/in/md-fayek-mubarrat-jamee/" target="_blank" rel="noopener">LinkedIn</a>
         <a href="mailto:fmubarrat@gmail.com">Email</a>
       </div>
-      <p class="pc-key">STD studies · FT with results · TXT texts collected · CLB fan communities · PUB published · TLK talks</p>
     </div>
     <div class="sreport">
       <div class="sr-head"><span class="kicker">Scouting report</span><h3>Reads the game from the stands outward</h3>
@@ -59,7 +58,7 @@
         ["2022 – 2024", "<b>Senior Software Engineer</b>, EY. High-performance Java Spring Boot back ends, optimised SQL pipelines for large-scale data, API specifications."],
         ["2019 – 2022", "<b>Software Developer</b>, Southtech Group, Dhaka. Core business applications in Java and Spring MVC."]]))}
       ${sec("Academy", rows([
-        ["2015 – 2019", "<b>B.Sc. Information &amp; Communication Engineering</b>, Bangladesh University of Professionals. CGPA 3.31 / 4.00."],
+        ["2015 – 2019", "<b>B.Sc. Information &amp; Communication Engineering</b>, Bangladesh University of Professionals."],
         ["Thesis", "A Comparative Analysis of Machine Learning Classifiers for Detecting Fake News: text classification of online news."]]))}
       ${sec("Previous seasons", rows([
         ["Football", "<b>Messi spatiotemporal analysis</b>: 599 matches of StatsBomb event data; YOLO + ByteTrack player tracking with camera-motion correction; 52 unit tests."],
