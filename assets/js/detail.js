@@ -20,6 +20,34 @@
     "06": () => p6Results(),
   };
 
+  const C = S.counts || {};
+  const FACTS = {
+    "01": [["Data", `${n(S.p1 && S.p1.n_train)} training and ${n(S.p1 && S.p1.n_test)} test comments from ${n(C.subreddits)} club subreddits`],
+           ["Method", "Five systems compared on sentiment, topic and sarcasm"],
+           ["Evaluation", "Macro-F1 with bootstrap 95% intervals against blind human labels"],
+           ["Club use", "Knowing whether a sentiment tool can be trusted on football language before acting on it"]],
+    "02": [["Data", `${n(C.leeds_thread_comments)} comments from ${n(C.leeds_live_threads)} live Leeds United match threads, 2023/24, with goal minutes`],
+           ["Method", "Comments placed on the match clock; event windows of 12 minutes either side of each goal"],
+           ["Evaluation", "Bootstrap 95% intervals across goals"],
+           ["Club use", "Reading how supporters react to goals and results, and when to communicate after a match"]],
+    "03": [["Data", `${n(C.prematch)} pre-match comments from 13 Championship clubs, plus official attendances`],
+           ["Method", "Fixed effects with club-clustered errors; leave-one-club-out ridge and gradient boosting"],
+           ["Evaluation", "Out-of-sample forecast error with bootstrap 95% intervals"],
+           ["Club use", "Deciding whether online mood is worth tracking for demand forecasts"]],
+    "04": [["Data", `Sampled r/reddevils comments, Oct 2024 to Apr 2025, and ${n(S.p4 && S.p4.events && S.p4.events.length)} dated events`],
+           ["Method", "Structural time-series forecast of what would have happened without the event, with match-day controls"],
+           ["Evaluation", "Simulated intervals on the cumulative excess; a second event as a check"],
+           ["Club use", "Measuring how loud a pricing decision is online, for how long, and whether it turns into anger"]],
+    "05": [["Data", `${n(C.leeds_daily)} sampled Leeds United comments across the 2023/24 season`],
+           ["Method", "Weekly sentiment and topic aggregates; alerts when the negative share is 2 SD above normal"],
+           ["Evaluation", "Model-confidence monitor; the topic model still awaits human validation"],
+           ["Club use", "A weekly supporter-mood briefing for a communications or supporter-liaison team"]],
+    "06": [["Data", "Synthetic supporter, ticketing and survey records; no real people"],
+           ["Method", "HMAC-SHA256 pseudonyms, linkage by match and segment, k-anonymity audit, small-cell suppression"],
+           ["Evaluation", "Re-identification risk and effect estimates before and after protection"],
+           ["Club use", "A template for sharing fan data with researchers without exposing individuals"]],
+  };
+  const factsBox = `<dl class="mfacts">${FACTS[id].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}<div><dt>Status</dt><dd>${window.Season.STATUS[id][1]}</dd></div></dl>`;
   const resHTML = RESULTS[id]();
   const limits = `<ul class="l"><li>The data is synthetic, so the effect sizes are chosen, not discovered. The point is the method, not the numbers.</li><li>A real release also needs a data protection impact assessment, a data-sharing agreement and ethical approval.</li><li>Differential privacy would add formal guarantees on top of suppression; it is a natural next step.</li></ul>`;
   const ending = id === "06"
@@ -46,7 +74,7 @@
         <div class="whiteout" id="whiteout" aria-hidden="true"></div>
       </div>
     </section>
-    ${scene("0'", "Kick-off", "The question", `<p class="q">${p.q}</p><div class="txt"><p>${p.desc}</p></div>`)}
+    ${scene("0'", "Kick-off", "The question", `<p class="q">${p.q}</p><div class="txt"><p>${p.desc}</p></div>${factsBox}`)}
     ${scene("15'", "First half", "How it was played", `<ol class="plays">${p.method.map(m => `<li>${m}</li>`).join("")}</ol>`)}
     <section class="scene" data-min="45'"><div class="ghost" aria-hidden="true">HT</div><div class="wrap"><div class="scene-head rv"><div class="kicker">45' · Half-time</div><h2>${id === "05" ? "The dashboard" : "The match in data"}</h2></div><div class="panel rv vis" id="vis"></div></div></section>
     ${resHTML ? scene("70'", "Second half", done ? "The result" : "Where it stands", resHTML) : ""}

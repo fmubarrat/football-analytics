@@ -4,6 +4,10 @@
   let seen = []; try { seen = JSON.parse(localStorage.getItem("fj-watched") || "[]"); } catch (e) {}
   const gen = document.getElementById("gen"); if (gen) gen.textContent = S.generated || "";
 
+  // how many matches have results, from the data itself
+  { const ids = Object.keys(STATUS), ft = ids.filter(k => STATUS[k][0] === "ft").length, w = ["None", "One", "Two", "Three", "Four", "Five", "Six"];
+    const el = document.getElementById("season-state");
+    if (el) el.textContent = `${w[ft]} ${ft === 1 ? "has" : "have"} results; ${w[ids.length - ft].toLowerCase()} ${ids.length - ft === 1 ? "is" : "are"} still in play. Each page says exactly what is done, what was tested and what cannot be claimed yet.`; }
   // fixtures
   document.getElementById("fixtures").innerHTML = P.map(p => `
     <a class="fx" href="matches/${p.slug}.html">

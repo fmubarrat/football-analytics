@@ -24,7 +24,8 @@
     DPR = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; vert = H > W * 1.05;
     cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0);
     const wide = !vert && W >= 1100, mid = !vert && !wide;
-    const top = vert ? 262 : mid ? 250 : 124, bottom = vert ? 100 : 74;
+    const tb = document.querySelector('#matchday .g-title'), tEnd = tb ? tb.getBoundingClientRect().bottom - r.top + 14 : 250;
+    const top = vert || mid ? Math.max(vert ? 200 : 180, tEnd) : 124, bottom = vert ? 100 : mid ? 94 : 74;
     if (vert) { sc = Math.min((W - 24) / 68, (H - top - bottom) / 106); ox = (W - 64 * sc) / 2; oy = top + ((H - top - bottom) - 103 * sc) / 2; }
     else {
       const left = wide ? Math.min(500, W * .34) : 0, avail = W - left - 40;
@@ -117,7 +118,7 @@
   });
   // pause when off-screen
   new IntersectionObserver(es => { running = es[0].isIntersecting; last = performance.now(); }).observe(sec);
-  addEventListener("resize", resize); resize(); updUnlocked();
+  addEventListener("resize", resize); resize(); if (document.fonts) document.fonts.ready.then(resize); updUnlocked();
   // accessible route: the match chips open the same card
   document.querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.pick; mates[i].unlocked = true; updUnlocked(); holder = i; openCard(i); say(`Straight to Match ${PRJ[i].id}: ${PRJ[i].title}.`); }));
   requestAnimationFrame(frame);
