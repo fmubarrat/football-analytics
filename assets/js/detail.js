@@ -117,7 +117,7 @@
     if (m[id] != null) showCall(m[id], false);
     else document.querySelectorAll("#call button").forEach(b => b.addEventListener("click", () => {
       const k = +b.dataset.k, mm = myCalls(); mm[id] = k; try { localStorage.setItem("fj-calls", JSON.stringify(mm)); } catch (e) {}
-      showCall(k, true); })); }  // replay tags only once a match has results
+      showCall(k, true); window.fjEvent && fjEvent(`call-${id}-${CALLS[id].ans == null ? "locked" : k === CALLS[id].ans ? "right" : "wrong"}`); })); }  // replay tags only once a match has results
   if (id === "05") renderDashboard(document.getElementById("vis"));
   else VIS[id](document.getElementById("vis"), true);
   if (id === "06") p6Charts();

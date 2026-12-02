@@ -54,6 +54,7 @@
   btn.addEventListener("click", e => {
     e.stopPropagation(); on = !on; try { localStorage.setItem(KEY, on ? "on" : "off"); } catch (er) {}
     paint();
+    window.fjEvent && fjEvent(on ? "sound-on" : "sound-off");
     if (on) { init(); ambience(.035); setTimeout(() => play("whistle"), 60); } else ambience(0);
   });
   paint(); document.body.appendChild(btn);

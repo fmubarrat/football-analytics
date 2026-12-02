@@ -1,4 +1,5 @@
 /* Navigation, mobile menu, active section, quick scroll reveal. */
+window.fjEvent = name => { try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path: name, title: name, event: true }); } catch (e) {} };
 (function () {
   const btn = document.querySelector(".menu-btn"), links = document.querySelector(".nav-links");
   if (btn && links) {

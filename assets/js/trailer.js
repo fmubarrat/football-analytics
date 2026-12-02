@@ -17,8 +17,9 @@
     svg.appendChild(g);
   });
   let done = false;
-  function end() {
+  function end(e) {
     if (done) return; done = true;
+    window.fjEvent && fjEvent(e ? "trailer-skipped" : "trailer-watched");
     try { sessionStorage.setItem("fj-intro", "1"); } catch (e) {}
     t.classList.add("out"); html.classList.remove("intro-on");
     removeEventListener("keydown", end);
