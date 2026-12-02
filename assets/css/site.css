@@ -513,3 +513,12 @@ html.no-intro .trailer { display: none; }
   padding: 8px 14px; font-family: var(--f-mono); font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
 .tr-skip:hover, .tr-skip:focus-visible { border-color: var(--lime); color: var(--lime); }
 @media (max-width: 700px) { .tr-beams i { width: 60vw; } .tr-beams i:nth-child(2), .tr-beams i:nth-child(3) { display: none; } }
+
+.fx .seen.lk { color: var(--amber); } .fx .seen.no { color: var(--red); }
+
+/* ── sound toggle ── */
+.snd { position: fixed; right: 16px; bottom: 18px; z-index: 55; font: 600 .74rem var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+  background: rgba(3,7,5,.92); border: 1px solid var(--line-2); border-radius: 999px; padding: 8px 13px; cursor: pointer; transition: color .15s, border-color .15s; }
+.snd:hover, .snd.on { color: var(--chalk); border-color: var(--lime); }
+.snd:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+@media (max-width: 600px) { .snd { right: 10px; bottom: auto; top: calc(var(--nav-h) + 8px); padding: 5px 10px; font-size: .64rem; } }

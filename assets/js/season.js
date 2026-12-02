@@ -212,5 +212,41 @@
   }
 
   const VIS = { "01": vBenchmark, "02": vTimeline, "03": vClubs, "04": vTicket, "05": vPulse, "06": vPrivacy };
-  window.Season = { P, S, STATUS, pill, VIS, n, esc, await_, fmtDate };
+  /* "Call it": one prediction per match. The answer is computed from the data, so it is null (locked in) until a result exists. */
+  const inc0 = c => c && c[0] <= 0 && c[1] >= 0;
+  const CALLS = {
+    "01": { q: "Which system will read supporter sentiment best against my blind human labels?",
+            opts: ["VADER", "Twitter-RoBERTa", "Zero-shot NLI", "Fine-tuned DistilRoBERTa"],
+            ans: (() => { const r = S.p1 && S.p1.results && S.p1.results.sentiment; if (!r) return null;
+              const best = Object.keys(r).filter(k => k !== "AI-drafted labels").sort((a, b) => r[b].macro_f1 - r[a].macro_f1)[0];
+              const k = ["VADER", "Twitter-RoBERTa", "Zero-shot", "Fine-tuned"].findIndex(o => best.indexOf(o) === 0); return k < 0 ? null : k; })(),
+            why: () => { const r = S.p1.results.sentiment, b = Object.keys(r).filter(k => k !== "AI-drafted labels").sort((x, y) => r[y].macro_f1 - r[x].macro_f1)[0];
+              return `${b} scored highest, macro-F1 ${r[b].macro_f1.toFixed(2)}.`; } },
+    "02": { q: "After a Leeds goal, how long until the match thread is at its loudest?",
+            opts: ["About 2 minutes", "About 10 minutes", "Not until half-time"],
+            ans: S.p2 && S.p2.results ? (S.p2.results.lag_minutes.for <= 5 ? 0 : S.p2.results.lag_minutes.for <= 15 ? 1 : 2) : null,
+            why: () => { const r = S.p2.results; return `Volume peaks about ${r.lag_minutes.for} minutes after a goal, at ${r.study.for.vol.mean[12 + r.lag_minutes.for].toFixed(1)} times the match's average rate.`; } },
+    "03": { q: "Does pre-match supporter mood help forecast the size of the crowd?",
+            opts: ["Yes, clearly", "A little", "No measurable help"],
+            ans: S.p3 && S.p3.results ? (inc0(S.p3.results.ablation.Ridge.diff_ci) && inc0(S.p3.results.ablation["Gradient boosting"].diff_ci) ? 2 : 1) : null,
+            why: () => "Out of sample, adding sentiment did not reduce forecast error for either model; both intervals include zero. Crowds hardly move, because most seats are season tickets." },
+    "04": { q: "After the £66 ticket statement, what happened on r/reddevils?",
+            opts: ["More talk and more anger", "More talk, anger flat", "Hardly any change"],
+            ans: S.p4 && S.p4.results ? (() => { const e = S.p4.results.events.E1, talk = e.excess_ci[0] > 0, angry = e.anger.excess_ci[0] > 0; return !talk ? 2 : angry ? 0 : 1; })() : null,
+            why: () => { const e = S.p4.results.events.E1; return `Pricing talk ran at ×${e.relative_week1.toFixed(1)} the forecast in the first week; anger was ×${e.anger.relative_week1.toFixed(2)}, with an interval that includes no change.`; } },
+    "05": { q: "How many negative-mood alerts fired across Leeds United's 2023/24 season?",
+            opts: ["About 3", "About 14", "About 40"],
+            ans: S.p5 && S.p5.data ? [3, 14, 40].map(v => Math.abs(v - S.p5.data.alerts.length)).reduce((b, d, k, a) => d < a[b] ? k : b, 0) : null,
+            why: () => `${S.p5.data.alerts.length} alerts across the season, each one a spell when the negative share ran 2 standard deviations above normal. Press play on the dashboard to watch them arrive.` },
+    "06": { q: "Coarsen the records to age band, gender, postcode district and seat block. How many supporters are still unique?",
+            opts: ["Almost none", "About 1 in 5", "More than half"],
+            ans: S.p6 && S.p6.results ? (v => v < 5 ? 0 : v < 40 ? 1 : 2)(Object.values(S.p6.results.risk)[1].unique_pct) : null,
+            why: () => `${Math.round(Object.values(S.p6.results.risk)[1].unique_pct)}% are still unique, and ${Math.round(Object.values(S.p6.results.risk)[1].k_lt5_pct)}% sit in a group smaller than five. Only segment-level releases are safe.` },
+  };
+  const myCalls = () => { try { return JSON.parse(localStorage.getItem("fj-calls") || "{}"); } catch (e) { return {}; } };
+  const callTally = () => { const m = myCalls(), ids = Object.keys(m).filter(k => CALLS[k]);
+    const res = ids.filter(k => CALLS[k].ans != null);
+    return { made: ids.length, decided: res.length, right: res.filter(k => m[k] === CALLS[k].ans).length, locked: ids.length - res.length }; };
+
+  window.Season = { P, S, STATUS, pill, VIS, n, esc, await_, fmtDate, CALLS, myCalls, callTally };
 })();

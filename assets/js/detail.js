@@ -1,6 +1,6 @@
 /* Match report pages. The page's <body data-id="NN"> picks the project; content comes from season.js. */
 (function () {
-  const { P, S, pill, VIS, n, esc, await_, fmtDate } = window.Season;
+  const { P, S, pill, VIS, n, esc, await_, fmtDate, CALLS, myCalls, callTally } = window.Season;
   const id = document.body.dataset.id, i = P.findIndex(p => p.id === id), p = P[i];
   const root = document.getElementById("report");
   const prev = P[i - 1], next = P[i + 1];
@@ -90,6 +90,7 @@
     ${scene("0'", "Kick-off", "The question", `<p class="q">${p.q}</p><div class="txt"><p>${p.desc}</p></div>${factsBox}`)}
     ${scene("15'", "First half", "How it was played", `<ol class="plays">${p.method.map(m => `<li>${m}</li>`).join("")}</ol>`)}
     <section class="scene" data-min="45'"><div class="ghost" aria-hidden="true">HT</div><div class="wrap"><div class="scene-head rv"><div class="kicker">45' · Half-time</div><h2>${id === "05" ? "The dashboard" : "The match in data"}</h2></div><div class="panel rv vis" id="vis"></div></div></section>
+    ${scene("60'", "Your call", "Call it before you see it", `<div class="call" id="call"><p class="cq">${CALLS[id].q}</p><div class="opts" role="group" aria-label="Your prediction">${CALLS[id].opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join("")}</div><div class="call-out" id="call-out" aria-live="polite"></div></div>`)}
     ${resHTML ? scene("70'", "Second half", done ? "The result" : "Where it stands", resHTML) : ""}
     ${ending}
     <section class="scene post" data-min="FT"><div class="wrap">
@@ -100,7 +101,23 @@
       ${prev ? `<p style="margin-top:18px"><a class="more" href="${prev.slug}.html">← Previous: Match ${prev.id} · ${prev.short}</a></p>` : ""}
     </div></section>`;
 
-  root.classList.toggle("is-ft", done);  // replay tags only once a match has results
+  root.classList.toggle("is-ft", done);
+  // the call: pick once, then the verdict (or "locked in" while the result does not exist yet)
+  const sfx = name => name && window.FJSound && window.FJSound.play(name);
+  function showCall(pick, fresh) {
+    const C = CALLS[id], box = document.getElementById("call"), out = document.getElementById("call-out");
+    box.classList.add("made");
+    box.querySelectorAll("button").forEach((b, k) => { b.disabled = true; b.classList.toggle("pick", k === pick); if (C.ans != null) b.classList.toggle("ans", k === C.ans); });
+    const t = callTally(), tally = `<span class="tally">Your season: <b>${t.right} of ${t.decided}</b> called right${t.locked ? ` · ${t.locked} locked in` : ""}</span>`;
+    if (C.ans == null) { out.innerHTML = `<p><b class="lk">◷ Locked in.</b> You picked ${C.opts[pick]}. The answer appears here once the human labels are in.</p>${tally}`; if (fresh) sfx("whistle"); }
+    else if (pick === C.ans) { out.innerHTML = `<p><b class="ok">✓ Called it.</b> ${C.why()}</p>${tally}`; if (fresh) sfx("roar"); }
+    else { out.innerHTML = `<p><b class="no">✗ Not this time.</b> The answer was ${C.opts[C.ans]}. ${C.why()}</p>${tally}`; if (fresh) sfx("groan"); }
+  }
+  { const m = myCalls();
+    if (m[id] != null) showCall(m[id], false);
+    else document.querySelectorAll("#call button").forEach(b => b.addEventListener("click", () => {
+      const k = +b.dataset.k, mm = myCalls(); mm[id] = k; try { localStorage.setItem("fj-calls", JSON.stringify(mm)); } catch (e) {}
+      showCall(k, true); })); }  // replay tags only once a match has results
   if (id === "05") renderDashboard(document.getElementById("vis"));
   else VIS[id](document.getElementById("vis"), true);
   if (id === "06") p6Charts();
@@ -127,6 +144,7 @@
     "06": { "0'": "Can fan data be linked without exposing anyone?", "15'": "Pseudonyms, k-anonymity and suppression",
             "45'": "How the linkage works", "70'": "Effects survive protection", "90'": "Full time: findings", "90+'": "Post-match: the limits" },
   };
+  for (const k in SAY) SAY[k]["60'"] = "Your call: predict it before the result";
   const say = m => (SAY[id] && SAY[id][m]) || (m === "FT" ? "Full time. Next match, or back to the pitch." : "");
 
   // reveal scenes, run the clock, play the tunnel
@@ -135,7 +153,7 @@
   document.querySelectorAll(".rv").forEach(e => io.observe(e));
   const wo = document.getElementById("walkout"), lamps = [...document.querySelectorAll("#lamps i")];
   const clockEl = document.getElementById("mclock"), lab = document.getElementById("mlabel"), scenes = [...document.querySelectorAll(".scene")];
-  let lastKey = null, l3t = null, ticking = false; const l3 = document.getElementById("l3");
+  let lastKey = null, l3t = null, ticking = false; const heard = new Set(); const l3 = document.getElementById("l3");
   const exitEl = document.getElementById("exit"), walkEl = document.getElementById("walktxt"), fadeEl = document.getElementById("whiteout");
   function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
   function frame() {
@@ -154,6 +172,7 @@
     const key = cur ? cur.dataset.min : "PRE";
     if (key !== lastKey) {
       lastKey = key; clockEl.textContent = cur ? key : "PRE";
+      if (!heard.has(key)) { heard.add(key); sfx(key === "0'" ? "whistle" : key === "70'" && done ? "swell" : done && (key === "90'" || (key === "FT" && !heard.has("90'"))) ? "fulltime" : ""); }
       const k = cur && cur.querySelector(".kicker");
       document.getElementById("l3k").textContent = cur ? (k ? k.textContent.trim() : "Full time") : "Pre-match";
       lab.textContent = cur ? (say(key) || (k ? k.textContent.split("·").pop().trim() : "")) : "The tunnel. Scroll to walk out.";

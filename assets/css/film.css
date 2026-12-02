@@ -90,3 +90,25 @@
 .steps li.done b { background: var(--lime); color: #071006; }
 .steps li.todo b { border: 1px solid var(--amber); color: var(--amber); }
 .steps li.todo span { color: var(--chalk); }
+
+/* ── "Call it": one prediction per match ── */
+.call { border: 1px solid var(--line-2); border-radius: 6px; padding: 20px; background: linear-gradient(180deg, rgba(200,255,62,.05), transparent 60%); }
+.call .cq { font-family: var(--f-display); font-weight: 800; font-size: 1.35rem; line-height: 1.2; text-transform: uppercase; color: var(--chalk); }
+.call .opts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.call .opts button { font: 600 .95rem var(--f-body); color: var(--chalk); background: #07100b; border: 1px solid var(--line-2); border-radius: 4px; padding: 11px 16px; cursor: pointer;
+  transition: border-color .15s, background .15s, transform .15s; }
+.call .opts button:hover:not(:disabled) { border-color: var(--lime); transform: translateY(-1px); }
+.call .opts button:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.call .opts button:disabled { cursor: default; opacity: .55; }
+.call .opts button.pick { opacity: 1; border-color: var(--amber); }
+.call .opts button.ans { opacity: 1; border-color: var(--lime); background: rgba(200,255,62,.12); }
+.call .opts button.ans::before { content: "✓ "; color: var(--lime); }
+.call-out { margin-top: 14px; color: var(--chalk-2); }
+.call-out:empty { display: none; }
+.call-out .ok { color: var(--lime); } .call-out .no { color: var(--red); } .call-out .lk { color: var(--amber); }
+.call-out .tally { display: inline-block; margin-top: 10px; font-family: var(--f-mono); font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.call-out .tally b { color: var(--chalk); }
+.call.made .call-out { animation: callin .35s ease-out; }
+@keyframes callin { from { opacity: 0; transform: translateY(6px); } }
+@media (max-width: 600px) { .call .opts button { flex: 1 1 100%; text-align: left; } }
+@media (prefers-reduced-motion: reduce) { .call.made .call-out { animation: none; } }
