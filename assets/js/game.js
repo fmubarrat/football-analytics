@@ -17,7 +17,7 @@
   const foes = [[48, 22, 0], [48, 42, 2], [64, 32, 1], [84, 24, 3], [84, 40, 4]].map(([x, y, a]) => ({ x, y, a, bx: x, by: y }));
   const keeper = { x: 97, y: 32 };
   const ball = { x: 9.6, y: 32.6, t: 1, fx: 0, fy: 0, tx: 0, ty: 0, shot: false, to: null };
-  let holder = -1, goals = 0, clock = 0, last = performance.now(), running = true;
+  let holder = -1, goals = 0, passes = 0, clock = 0, last = performance.now(), running = true;
 
   function resize() {
     // grow the section when the window is short, so the title never runs into the picker
@@ -85,11 +85,27 @@
     player(keeper.x, keeper.y, "#ffb020", "", null, "", clock);
     mates.forEach(m => player(m.x, m.y, m.unlocked ? "#c8ff3a" : "#e9f0ea", PRJ[m.id].id, m.id === holder ? "#c8ff3a" : (m.unlocked ? null : "rgba(200,255,58,.6)"), ["Benchmark", "Emotion", "Attendance", "£66", "Pulse", "Privacy"][m.id], clock));
     player(me.x, me.y, "#c8ff3a", "FJ", holder < 0 ? "#fff" : null, "Tap me", clock);
+    // coaching: where to tap next
+    if (ball.t >= 1 && running) {
+      const bob = reduce ? 0 : Math.sin(clock * 5) * 3;
+      if (passes === 0) { const m = mates[0], [mx, my] = P(m.x, m.y); bubble(mx, my - Math.max(10, 2.2 * sc) - 22 + bob, "👆 TAP TO PASS"); }
+      else if (holder >= 0 && mates[holder].x >= 60) {
+        const [gx, gy] = P(101.5, 32), rr = Math.max(14, 3 * sc) + (reduce ? 0 : Math.sin(clock * 6) * 3);
+        cx.strokeStyle = "#c8ff3a"; cx.lineWidth = 3; cx.beginPath(); cx.arc(gx, gy, rr, 0, 7); cx.stroke();
+        bubble(vert ? gx : gx - rr - 70, vert ? gy + rr + 22 : gy - rr - 14 + bob, "TAP GOAL TO SHOOT");
+      } else if (holder >= 0 && passes < 4) { const nx = [4, 5].map(k => mates[k]).sort((a, b) => Math.hypot(a.x - mates[holder].x, a.y - mates[holder].y) - Math.hypot(b.x - mates[holder].x, b.y - mates[holder].y))[0], [mx, my] = P(nx.x, nx.y); bubble(mx, my - Math.max(10, 2.2 * sc) - 22 + bob, "PASS HERE TO SHOOT"); }
+    }
     const [bx, by] = P(ball.x, ball.y); cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(bx, by, Math.max(4.5, sc * .8), 0, 7); cx.fill(); cx.strokeStyle = "#000"; cx.lineWidth = 1; cx.stroke();
     requestAnimationFrame(frame);
   }
+  function bubble(x, y, text) {
+    cx.font = `700 ${Math.max(11, Math.round(sc * 1.25))}px "JetBrains Mono", monospace`; const w = cx.measureText(text).width + 18, h = Math.max(24, sc * 2.4);
+    const bx = Math.max(4, Math.min(W - w - 4, x - w / 2));
+    cx.fillStyle = "#c8ff3a"; cx.beginPath(); if (cx.roundRect) cx.roundRect(bx, y - h / 2, w, h, h / 2); else cx.rect(bx, y - h / 2, w, h); cx.fill();
+    cx.fillStyle = "#061006"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(text, bx + w / 2, y + 1);
+  }
   function say(t) { $("g-min").textContent = Math.min(90, Math.floor(clock * 1.1)) + "'"; $("g-say").textContent = t; }
-  function pass(m) { ball.fx = ball.x; ball.fy = ball.y; ball.tx = m.x - 1.2; ball.ty = m.y; ball.t = 0; ball.shot = false; ball.to = m; }
+  function pass(m) { passes++; ball.fx = ball.x; ball.fy = ball.y; ball.tx = m.x - 1.2; ball.ty = m.y; ball.t = 0; ball.shot = false; ball.to = m; }
   function arrive() {
     if (ball.shot) {
       ball.shot = false; holder = -1;
@@ -99,7 +115,8 @@
     }
     const m = ball.to; ball.to = null; holder = m.id;
     if (!m.unlocked) { m.unlocked = true; updUnlocked(); }
-    openCard(m.id); say(`Lovely ball into Match ${PRJ[m.id].id}: ${PRJ[m.id].title}.`);
+    openCard(m.id);
+    say(m.x >= 60 ? `Into the final third: Match ${PRJ[m.id].id} has it. Now tap the goal to shoot!` : `Lovely ball to Match ${PRJ[m.id].id}. Keep passing: get it to 05 or 06, past the dashed line, then shoot.`);
   }
   function updUnlocked() { $("g-unl").textContent = mates.filter(m => m.unlocked).length + "/6"; }
   function flash() { const g = $("g-goal"); g.classList.remove("on"); void g.offsetWidth; g.classList.add("on"); }
@@ -116,7 +133,7 @@
     if (ball.t < 1) return;
     if (x > 91 && y > 20 && y < 44) {
       const src = holder >= 0 ? mates[holder] : me;
-      if (src.x < 60) { say("Too far out. Work it into the final third first (past the dashed line)."); return; }
+      if (src.x < 60) { say("Too far out to shoot. Pass to 05 or 06 first (past the dashed line), then tap the goal."); return; }
       ball.fx = ball.x; ball.fy = ball.y; ball.tx = 101; ball.ty = Math.max(28, Math.min(36, y)); ball.t = 0; ball.shot = true; holder = -1; gameCloseCard(); say("He shoots..."); return;
     }
     let best = null, bd = vert ? 8 : 6;
@@ -132,6 +149,6 @@
   new IntersectionObserver(es => { running = es[0].isIntersecting; last = performance.now(); }).observe(sec);
   addEventListener("resize", resize); resize(); if (document.fonts) document.fonts.ready.then(resize); updUnlocked();
   // accessible route: the match chips open the same card
-  document.querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.pick; mates[i].unlocked = true; updUnlocked(); holder = i; openCard(i); say(`Straight to Match ${PRJ[i].id}: ${PRJ[i].title}.`); }));
+  document.querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.pick; passes++; mates[i].unlocked = true; updUnlocked(); holder = i; openCard(i); say(`Straight to Match ${PRJ[i].id}: ${PRJ[i].title}.`); }));
   requestAnimationFrame(frame);
 })();

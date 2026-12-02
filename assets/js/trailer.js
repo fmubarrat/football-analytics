@@ -25,19 +25,24 @@
   gate.innerHTML = `<div class="tr-gate-in"><small>Season 2026 · Matchday</small>
     <button class="tr-in" type="button"><span aria-hidden="true">🔊</span> Enter the stadium</button>
     <button class="tr-quiet" type="button">Enter without sound</button>
-    <p>Sound on for the full matchday. About ten seconds.</p></div>`;
+    <p id="tr-count">Starting without sound in 3…</p></div><button class="tr-pill" type="button" hidden><span aria-hidden="true">🔊</span> Tap for sound</button>`;
   t.appendChild(gate);
   setTimeout(() => { try { gate.querySelector(".tr-in").focus({ preventScroll: true }); } catch (e) {} }, 50);
 
-  let begun = false, done = false; const timers = [];
+  let begun = false, done = false, heard = false; const timers = [];
+  // nobody waits at the gate: after three seconds the intro starts on its own, silently
+  let left = 3; const cnt = gate.querySelector("#tr-count"), pill = gate.querySelector(".tr-pill");
+  const tick = setInterval(() => { left--; if (left > 0) cnt.textContent = `Starting without sound in ${left}…`; else { clearInterval(tick); begin(false, true); } }, 1000);
   const at = (s, f) => timers.push(setTimeout(f, s * 1000));
-  function begin(withSound) {
-    if (begun) return; begun = true;
-    const S = SND(); if (S) S.unlock(withSound);
-    gate.classList.add("out"); setTimeout(() => gate.remove(), 450);
+  function begin(withSound, auto) {
+    if (begun) return; begun = true; clearInterval(tick);
+    const S = SND(); if (S && !auto) S.unlock(withSound); heard = withSound && !auto;
+    gate.querySelector(".tr-gate-in").remove(); gate.classList.add("out");
+    if (auto && S && S.on) { t.appendChild(pill); pill.hidden = false; }   // the pill lives on above the trailer
+    setTimeout(() => gate.remove(), 450);
     t.classList.remove("tr-wait");
-    window.fjEvent && fjEvent(withSound ? "intro-sound" : "intro-quiet");
-    if (withSound && S) {
+    window.fjEvent && fjEvent(auto ? "intro-auto" : withSound ? "intro-sound" : "intro-quiet");
+    if (S) {   // the score is always scheduled; it is silent until sound is unlocked
       S.ambience(0, .05);
       [.3, .7, 1.1, 1.5].forEach(s => at(s, () => S.play("flood")));          // the four floodlight banks
       at(1.7, () => { S.play("boom"); S.ambience(.03, 1.5); });                  // Season 2026
@@ -48,11 +53,16 @@
     }
     at(10.3, end);
   }
+  function soundNow() {   // a tap during a silent intro: sound starts from this moment
+    const S = SND(); if (!S || heard) return; heard = true; S.unlock(true); S.ambience(.07, .8); S.play("swell"); pill.remove();
+    window.fjEvent && fjEvent("intro-sound-late");
+  }
   function end(e) {
     if (done) return; done = true;
     timers.forEach(clearTimeout);
     const S = SND();
-    if (!begun && S) S.unlock(S.on);           // skipped at the gate: the click still counts as the go-ahead for sound
+    clearInterval(tick);
+    if (!heard && S && e) S.unlock(S.on);           // skipped at the gate: the click still counts as the go-ahead for sound
     if (S) S.ambience(.05, 1.2);
     window.fjEvent && fjEvent(e ? "trailer-skipped" : "trailer-watched");
     try { sessionStorage.setItem("fj-intro", "1"); } catch (er) {}
@@ -68,6 +78,7 @@
   gate.querySelector(".tr-in").addEventListener("click", e => { e.stopPropagation(); begin(true); });
   gate.querySelector(".tr-quiet").addEventListener("click", e => { e.stopPropagation(); begin(false); });
   t.querySelector(".tr-skip").addEventListener("click", e => { e.stopPropagation(); end(e); });
-  t.addEventListener("click", e => { if (!begun) begin(true); else end(e); });
+  pill.addEventListener("click", e => { e.stopPropagation(); soundNow(); });
+  t.addEventListener("click", e => { if (!begun) begin(true); else if (!heard && SND() && SND().on) soundNow(); else end(e); });
   addEventListener("keydown", onKey);
 })();
