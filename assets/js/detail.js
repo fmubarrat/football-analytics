@@ -139,13 +139,22 @@
     sel.addEventListener("change", draw); draw();
   }
   function p3Results() {
-    const r = S.p3.results, c = r.coef;
+    const r = S.p3.results, c = r.coef, A = r.ablation, rg = A.Ridge, gb = A["Gradient boosting"], pp = v => (v * 100).toFixed(2);
     const rows = Object.entries(c).filter(([k]) => k.endsWith("_z"));
-    return `<div class="facts" style="margin-top:0"><div><b>${n(r.n_matches)}</b><span>home matches, ${r.n_clubs} clubs</span></div><div><b>${r.wald_p.toFixed(3)}</b><span>joint test of sentiment terms (p)</span></div>
-      <div><b>${r.corr_sent_form.toFixed(2)}</b><span>correlation of sentiment with recent form</span></div></div>
+    const NM = { sent_net: "Net sentiment", sent_neg: "Share negative", anger: "Anger", optimism: "Optimism", log_volume: "Comment volume" };
+    return `<div class="facts" style="margin-top:0"><div><b>${n(r.n_matches)}</b><span>home league matches, ${r.n_clubs} clubs</span></div><div><b>${pp(rg.mae_base)}% → ${pp(rg.mae_full)}%</b><span>forecast error without → with sentiment (ridge)</span></div>
+      <div><b>${r.corr_sent_form.toFixed(2)}</b><span>correlation of mood with recent form</span></div></div>
+      <div class="txt" style="margin-top:18px">
+      <p><b>Fan mood did not help predict attendance.</b> Forecasting each club's crowds from a model trained on the other clubs, adding pre-match sentiment moved the average error by ${pp(rg.diff)} points with ridge regression (95% interval ${pp(rg.diff_ci[0])} to ${pp(rg.diff_ci[1])}) and ${pp(gb.diff)} points with gradient boosting (${pp(gb.diff_ci[0])} to ${pp(gb.diff_ci[1])}). Both intervals include zero.</p>
+      <p><b>Inside the sample the picture looks better than it is.</b> Adding the five sentiment terms raises R² from ${r.r2_base.toFixed(2)} to ${r.r2_full.toFixed(2)}, and their joint test gives p = ${r.wald_p.toFixed(4)}. But no single term is clearly different from zero, and a clustered test with only ${r.n_clubs} clubs is known to reject too often. I treat the out-of-sample result as the answer.</p>
+      <p><b>Why so little signal:</b> attendance hardly moves. Within a club, the standard deviation of crowds from match to match is only ${Math.min(...Object.values(r.club_sd_pct)).toFixed(1)}% to ${Math.max(...Object.values(r.club_sd_pct)).toFixed(1)}%, most likely because most seats are sold as season tickets before any pre-match mood forms.</p>
+      <ul class="hyp" style="margin-top:14px"><li><b>H1</b>Partly supported. Mood does move with form, but weakly (r = ${r.corr_sent_form.toFixed(2)}), so raw correlations are only slightly inflated.</li>
+      <li><b>H2</b>Supported. With form, opponent and timing controlled, sentiment adds nothing measurable out of sample.</li>
+      <li><b>H3</b>Not tested. It needs each club's split of season-ticket and match-by-match sales, which I do not have.</li></ul>
+      <p class="chart-cap">Hull City and Watford had too few matches with at least 20 pre-match comments and dropped out, leaving ${r.n_clubs} of 13 clubs. Reddit posters are not a random sample of ticket buyers.</p></div>
       <div class="panel" style="margin-top:14px"><h4>Forecast error, leave one club out (mean absolute error, %)</h4><div id="p3-abl"></div></div>
-      <div class="panel" style="margin-top:14px"><h4>Sentiment coefficients (log attendance per SD, 95% CI)</h4><table class="bench"><thead><tr><th>Feature</th><th style="text-align:center">Estimate</th><th style="text-align:center">95% CI</th><th style="text-align:center">p</th></tr></thead>
-      <tbody>${rows.map(([k, v]) => `<tr><td class="sys">${k.replace("_z", "").replace("_", " ")}</td><td class="v">${v.b.toFixed(4)}</td><td class="v">[${v.lo.toFixed(4)}, ${v.hi.toFixed(4)}]</td><td class="v">${v.p.toFixed(3)}</td></tr>`).join("")}</tbody></table></div>`;
+      <div class="panel" style="margin-top:14px"><h4>Sentiment terms in the fixed-effects model (log attendance per SD, 95% CI)</h4><table class="bench"><thead><tr><th>Feature</th><th style="text-align:center">Estimate</th><th style="text-align:center">95% CI</th><th style="text-align:center">p</th></tr></thead>
+      <tbody>${rows.map(([k, v]) => `<tr><td class="sys">${NM[k.replace("_z", "")] || k}</td><td class="v">${v.b.toFixed(3)}</td><td class="v">[${v.lo.toFixed(3)}, ${v.hi.toFixed(3)}]</td><td class="v">${v.p.toFixed(2)}</td></tr>`).join("")}</tbody></table></div>`;
   }
   function p4Results() {
     const R = S.p4.results, e = R.events.E1, e2 = R.events.E2, T = R.tone, pc = v => (v * 100).toFixed(1) + "%", ci = c => `${c[0].toFixed(2)} to ${c[1].toFixed(2)}`;
