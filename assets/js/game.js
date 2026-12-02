@@ -18,6 +18,11 @@
   const keeper = { x: 97, y: 32 };
   const ball = { x: 9.6, y: 32.6, t: 1, fx: 0, fy: 0, tx: 0, ty: 0, shot: false, to: null };
   let holder = -1, goals = 0, passes = 0, clock = 0, last = performance.now(), running = true;
+  let move = [], shotInfo = null, replay = null, after = null, netT = 0;
+  const kp = { mode: null, t: 0, y0: 32 };
+  const minuteNow = () => Math.min(90, Math.floor(clock * 1.1));
+  const startMove = () => { move = [{ x: me.x, y: me.y, who: "FJ", t: clock }]; };
+  startMove();
 
   function resize() {
     // grow the section when the window is short, so the title never runs into the picker
@@ -70,19 +75,33 @@
       clock += dt; const minute = Math.min(90, Math.floor(clock * 1.1)); $("g-clock").textContent = minute + "'";
       const sp = reduce ? .35 : 1;
       foes.forEach(f => { f.x = f.bx + Math.sin(clock * .9 * sp + f.a) * 4; f.y = f.by + Math.cos(clock * 1.1 * sp + f.a * 1.7) * 7; });
-      keeper.y = 32 + Math.sin(clock * 1.6 * sp) * 3;
+      const patrol = 32 + Math.sin(clock * 1.6 * sp) * 3;
+      if (!kp.mode) keeper.y = patrol;
+      else if (kp.mode === "react") { kp.t += dt; if (kp.t > .25) { const d = shotInfo.ty - keeper.y; keeper.y += Math.sign(d) * Math.min(Math.abs(d), 3.2 * dt); } }
+      else if (kp.mode === "down") { kp.t += dt; if (kp.t > 1.4) { kp.mode = "up"; kp.t = 0; } }
+      else if (kp.mode === "up") { kp.t += dt; keeper.y += (patrol - keeper.y) * Math.min(1, dt * 4); if (kp.t > .9) kp.mode = null; }
+      if (netT > 0) netT = Math.max(0, netT - dt);
       if (ball.t < 1) {
-        ball.t = Math.min(1, ball.t + dt * (ball.shot ? 2.2 : 1.5)); const e = 1 - Math.pow(1 - ball.t, 2);
+        ball.t = Math.min(1, ball.t + dt * (ball.shot ? 1 / shotInfo.flight : 1.5)); const e = ball.shot ? ball.t : 1 - Math.pow(1 - ball.t, 2);
         ball.x = ball.fx + (ball.tx - ball.fx) * e; ball.y = ball.fy + (ball.ty - ball.fy) * e;
-        if (!ball.shot) for (const f of foes) if (Math.hypot(f.x - ball.x, f.y - ball.y) < 2.6 && ball.t > .12 && ball.t < .9) { ball.t = 1; holder = -1; say("Intercepted! A defender reads the pass. Back to you: try a different lane."); break; }
+        if (!ball.shot) for (const f of foes) if (Math.hypot(f.x - ball.x, f.y - ball.y) < 2.6 && ball.t > .12 && ball.t < .9) { ball.t = 1; holder = -1; startMove(); say("Intercepted! A defender reads the pass. Back to you: try a different lane."); break; }
         if (ball.t >= 1 && (ball.shot || ball.to)) arrive();
+      } else if (after) {
+        after.t = Math.min(1, after.t + dt / after.dur); const e = 1 - Math.pow(1 - after.t, 2);
+        ball.x = after.fx + (after.tx - after.fx) * e; ball.y = after.fy + (after.ty - after.fy) * e;
+        if (after.t >= 1) { after.wait -= dt; if (after.wait <= 0) { const f = after.then; after = null; if (f) f(); } }
       } else { const h = holder >= 0 ? mates[holder] : me; ball.x = h.x + 1.6; ball.y = h.y + .6; }
     }
     drawPitch();
     const src = holder >= 0 ? mates[holder] : me;
     mates.forEach(m => { if (m.id === holder) return; cx.strokeStyle = m.unlocked ? "rgba(200,255,58,.14)" : "rgba(200,255,58,.32)"; cx.setLineDash([4, 6]); cx.lineWidth = 1.2; cx.beginPath(); cx.moveTo(...P(src.x, src.y)); cx.lineTo(...P(m.x, m.y)); cx.stroke(); cx.setLineDash([]); });
     foes.forEach(f => player(f.x, f.y, "#d23a3a", "", null, "", clock));
-    player(keeper.x, keeper.y, "#ffb020", "", null, "", clock);
+    drawKeeper();
+    if (netT > 0) {   // the net bulges after a goal
+      cx.strokeStyle = "rgba(255,255,255,.7)"; cx.lineWidth = 1;
+      for (let k = 0; k <= 6; k++) { const yy = 27.5 + k * 1.5, bulge = Math.sin(netT * 20 + k) * netT * 1.2; cx.beginPath(); cx.moveTo(...P(100, yy)); cx.lineTo(...P(102.4 + bulge, yy)); cx.stroke(); }
+    }
+    if (replay) drawReplay();
     mates.forEach(m => player(m.x, m.y, m.unlocked ? "#c8ff3a" : "#e9f0ea", PRJ[m.id].id, m.id === holder ? "#c8ff3a" : (m.unlocked ? null : "rgba(200,255,58,.6)"), ["Benchmark", "Emotion", "Attendance", "£66", "Pulse", "Privacy"][m.id], clock));
     player(me.x, me.y, "#c8ff3a", "FJ", holder < 0 ? "#fff" : null, "Tap me", clock);
     // coaching: where to tap next
@@ -98,6 +117,30 @@
     const [bx, by] = P(ball.x, ball.y); cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(bx, by, Math.max(4.5, sc * .8), 0, 7); cx.fill(); cx.strokeStyle = "#000"; cx.lineWidth = 1; cx.stroke();
     requestAnimationFrame(frame);
   }
+  function drawKeeper() {
+    const diving = (kp.mode === "react" && kp.t > .25 && Math.abs(keeper.y - kp.y0) > .4) || kp.mode === "down";
+    if (!diving) { player(keeper.x, keeper.y, "#ffb020", "", null, "", clock); return; }
+    const [px, py] = P(keeper.x, keeper.y), r = Math.max(10, 2.2 * sc), dir = Math.sign(keeper.y - kp.y0) || 1, rot = vert ? 0 : Math.PI / 2;
+    cx.fillStyle = "rgba(0,0,0,.35)"; cx.beginPath(); cx.ellipse(px + 3, py + 4, r * 2.1, r * .8, rot, 0, 7); cx.fill();
+    cx.fillStyle = "#ffb020"; cx.beginPath(); cx.ellipse(px, py, r * 2, r * .85, rot, 0, 7); cx.fill();
+    cx.strokeStyle = "#0a140e"; cx.lineWidth = 1.5; cx.stroke();
+    const u = 2 * r / sc;   // gloves at full stretch, toward the dive
+    [[-.7, 1], [.7, 1]].forEach(([ox]) => { const [gx, gy] = P(keeper.x + ox, keeper.y + dir * u); cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(gx, gy, r * .38, 0, 7); cx.fill(); cx.strokeStyle = "#0a140e"; cx.stroke(); });
+  }
+  function drawReplay() {
+    const R = replay, S = R.S, pts = R.pts;
+    cx.save(); cx.lineCap = "round";
+    cx.strokeStyle = "rgba(200,255,58,.85)"; cx.lineWidth = 2.5; cx.setLineDash([7, 6]);
+    cx.beginPath(); pts.forEach((p, k) => { const [a, b] = P(p.x, p.y); k ? cx.lineTo(a, b) : cx.moveTo(a, b); }); cx.stroke(); cx.setLineDash([]);
+    pts.forEach((p, k) => { const [a, b] = P(p.x, p.y); cx.fillStyle = "#061006"; cx.beginPath(); cx.arc(a, b - Math.max(10, 2.2 * sc) - 12, 9, 0, 7); cx.fill();
+      cx.fillStyle = "#c8ff3a"; cx.font = `700 11px "JetBrains Mono", monospace`; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(k + 1, a, b - Math.max(10, 2.2 * sc) - 11); });
+    const [ax, ay] = P(S.from.x, S.from.y), [bx, by] = P(100.5, S.ty);
+    cx.fillStyle = "rgba(200,255,58,.22)"; cx.strokeStyle = "#c8ff3a"; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(ax, ay, 8 + S.xg * 46, 0, 7); cx.fill(); cx.stroke();
+    cx.strokeStyle = S.outcome === "goal" ? "#ffffff" : "#ffb020"; cx.lineWidth = 3.5; cx.beginPath(); cx.moveTo(ax, ay); cx.lineTo(bx, by); cx.stroke();
+    const an = Math.atan2(by - ay, bx - ax); cx.fillStyle = cx.strokeStyle; cx.beginPath(); cx.moveTo(bx, by); cx.lineTo(bx - 14 * Math.cos(an - .4), by - 14 * Math.sin(an - .4)); cx.lineTo(bx - 14 * Math.cos(an + .4), by - 14 * Math.sin(an + .4)); cx.fill();
+    bubble(ax - (8 + S.xg * 46) - 46, ay, `xG ${S.xg.toFixed(2)}`);
+    cx.restore();
+  }
   function bubble(x, y, text) {
     cx.font = `700 ${Math.max(11, Math.round(sc * 1.25))}px "JetBrains Mono", monospace`; const w = cx.measureText(text).width + 18, h = Math.max(24, sc * 2.4);
     const bx = Math.max(4, Math.min(W - w - 4, x - w / 2));
@@ -105,15 +148,35 @@
     cx.fillStyle = "#061006"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(text, bx + w / 2, y + 1);
   }
   function say(t) { $("g-min").textContent = Math.min(90, Math.floor(clock * 1.1)) + "'"; $("g-say").textContent = t; }
-  function pass(m) { passes++; ball.fx = ball.x; ball.fy = ball.y; ball.tx = m.x - 1.2; ball.ty = m.y; ball.t = 0; ball.shot = false; ball.to = m; }
+  function pass(m) { passes++; hideAna(); if (!move.length) startMove(); ball.fx = ball.x; ball.fy = ball.y; ball.tx = m.x - 1.2; ball.ty = m.y; ball.t = 0; ball.shot = false; ball.to = m; }
   function arrive() {
     if (ball.shot) {
       ball.shot = false; holder = -1;
-      if (Math.abs(ball.ty - keeper.y) > 3.2) { goals++; $("g-score").textContent = goals; flash(); say(goals === 1 ? "GOAL! First of the season. The data is listening." : "GOAL! Another one. The crowd is on its feet."); }
-      else say("Saved! The keeper gets a hand to it. Play it around and go again.");
+      const S = shotInfo, gap = Math.abs(S.ty - keeper.y), reach = 1.5, M = 1.05, snd = n => window.FJSound && window.FJSound.play(n);
+      Object.assign(S, { dive: Math.abs(keeper.y - S.k0) * M, short: Math.max(0, gap - reach) * M, placed: Math.abs(S.ty - S.k0) * M,
+        build: S.at - move[0].t, chain: move.map(p => p.who), passes: move.length - 1, minute: minuteNow() });
+      kp.mode = "down"; kp.t = 0;
+      const home = () => { after = { fx: ball.x, fy: ball.y, tx: me.x + 1.6, ty: me.y + .6, t: 0, dur: 1.1, wait: 0, then: () => { holder = -1; startMove(); } }; };
+      if (gap > reach) {
+        S.outcome = "goal"; goals++; $("g-score").textContent = goals; flash(); netT = .9; snd("roar");
+        after = { fx: ball.x, fy: ball.y, tx: 102.4, ty: S.ty, t: 0, dur: .14, wait: 1.8, then: home };
+        say(goals === 1 ? "GOAL! First of the season. The keeper is beaten all ends up." : "GOAL! Another one. The crowd is on its feet.");
+        window.fjEvent && fjEvent("game-goal");
+      } else if (gap <= .6) {
+        S.outcome = "caught"; snd("groan");
+        after = { fx: ball.x, fy: ball.y, tx: keeper.x - 1, ty: keeper.y, t: 0, dur: .1, wait: 1.4, then: home };
+        say("Caught! The keeper reads it, holds on, and rolls it out. Play it around and go again.");
+        window.fjEvent && fjEvent("game-save");
+      } else {
+        S.outcome = "saved"; snd("groan"); const dir = Math.sign(S.ty - S.k0) || 1;
+        after = { fx: ball.x, fy: ball.y, tx: 93 - Math.random() * 4, ty: Math.max(3, Math.min(61, S.ty + dir * 13)), t: 0, dur: .55, wait: 1.1, then: home };
+        say("Tipped away! A full-stretch save. Place it further from where he stands.");
+        window.fjEvent && fjEvent("game-save");
+      }
+      replay = { pts: move.slice(), S }; showAna(S);
       return;
     }
-    const m = ball.to; ball.to = null; holder = m.id;
+    const m = ball.to; ball.to = null; holder = m.id; move.push({ x: m.x, y: m.y, who: PRJ[m.id].id, t: clock });
     if (!m.unlocked) { m.unlocked = true; updUnlocked(); }
     openCard(m.id);
     say(m.x >= 60 ? `Into the final third: Match ${PRJ[m.id].id} has it. Now tap the goal to shoot!` : `Lovely ball to Match ${PRJ[m.id].id}. Keep passing: get it to 05 or 06, past the dashed line, then shoot.`);
@@ -126,15 +189,40 @@
     const st = $("gc-s"); st.textContent = s[1]; st.className = "pill " + s[0];
     $("gc-a").href = "matches/" + p.slug + ".html"; $("g-card").classList.add("show");
   }
+  const ana = document.createElement("div"); ana.className = "g-ana"; ana.setAttribute("role", "dialog"); ana.setAttribute("aria-label", "Shot analysis"); sec.appendChild(ana);
+  function hideAna() { ana.classList.remove("show"); replay = null; }
+  function showAna(S) {
+    gameCloseCard();
+    const m = v => v.toFixed(1) + " m", goal = S.outcome === "goal", Sd = window.Season && window.Season.S, r2 = Sd && Sd.p2 && Sd.p2.results;
+    const kind = S.xg > .3 ? "a big chance" : S.xg > .12 ? "a half-chance" : "a long shot";
+    ana.innerHTML = `<button class="x" type="button" aria-label="Close analysis">✕</button>
+      <div class="k">${goal ? "Goal analysis" : "Shot analysis"} · ${S.minute}'</div>
+      <h3>${S.chain.join(" → ")} → <em class="${S.outcome}">${goal ? "Goal" : S.outcome === "caught" ? "Caught" : "Saved"}</em></h3>
+      <div class="ga">${[[S.xg.toFixed(2), "Expected goals (xG)"], [m(S.dist), "Shot distance"], [Math.round(S.speed * 3.6) + " km/h", "Shot speed"],
+        [Math.round(S.ang * 180 / Math.PI) + "°", "Angle to goal"], [S.passes, S.passes === 1 ? "Pass in the move" : "Passes in the move"], [S.build.toFixed(1) + " s", "Build-up time"]]
+        .map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>
+      <p>${goal ? `It was ${kind}, placed ${m(S.placed)} from where the keeper stood. He dived ${m(S.dive)} and finished ${m(S.short)} short.`
+               : `It was ${kind}, placed ${m(S.placed)} from the keeper. He dived ${m(S.dive)} and got ${S.outcome === "caught" ? "his body behind it" : "a glove to it"}. Closer in, or further from where he stands, beats him.`}</p>
+      ${goal && r2 ? `<p class="ga-data"><b>In the real data</b> (Match 02): after a Leeds goal, net supporter sentiment rises ${r2.effect.for.mean > 0 ? "+" : ""}${r2.effect.for.mean.toFixed(2)} and the live match thread is loudest about ${r2.lag_minutes.for} minutes later. <a href="matches/02-match-emotion-leeds.html">See Match 02 →</a></p>` : ""}
+      <small>Dashed line: the move. Arrow: the shot. Circle: xG. xG here is a simple distance-and-angle formula for the game, not a model fitted to real shots.</small>`;
+    ana.querySelector(".x").addEventListener("click", hideAna);
+    ana.classList.add("show");
+  }
   window.gameCloseCard = () => $("g-card").classList.remove("show");
   cv.addEventListener("pointerdown", e => {
     const r = cv.getBoundingClientRect(), [x, y] = inv(e.clientX - r.left, e.clientY - r.top);
     if (Math.hypot(me.x - x, me.y - y) < (vert ? 5.5 : 4.5) && window.FJCard) { window.FJCard.open(); return; }   // FJ is me: open my player card
-    if (ball.t < 1) return;
+    if (ball.t < 1 || after) return;
     if (x > 91 && y > 20 && y < 44) {
       const src = holder >= 0 ? mates[holder] : me;
       if (src.x < 60) { say("Too far out to shoot. Pass to 05 or 06 first (past the dashed line), then tap the goal."); return; }
-      ball.fx = ball.x; ball.fy = ball.y; ball.tx = 101; ball.ty = Math.max(28, Math.min(36, y)); ball.t = 0; ball.shot = true; holder = -1; gameCloseCard(); say("He shoots..."); return;
+      const ty = Math.max(28, Math.min(36, y)), M = 1.05;   // pitch units to metres
+      const dist = Math.hypot(100 - src.x, 32 - src.y) * M, ang = Math.abs(Math.atan2(36.5 - src.y, 100 - src.x) - Math.atan2(27.5 - src.y, 100 - src.x));
+      const xg = 1 / (1 + Math.exp(-(-1 + 2.6 * ang - .08 * dist))), speed = 25 + Math.random() * 7;
+      shotInfo = { from: { x: src.x, y: src.y }, ty, dist, ang, xg, speed, flight: Math.hypot(101 - ball.x, ty - ball.y) * M / speed, k0: keeper.y, at: clock };
+      kp.mode = "react"; kp.t = 0; kp.y0 = keeper.y; hideAna();
+      ball.fx = ball.x; ball.fy = ball.y; ball.tx = 101; ball.ty = ty; ball.t = 0; ball.shot = true; holder = -1; gameCloseCard();
+      say(xg > .3 ? "Big chance... he shoots!" : xg > .12 ? "He shoots..." : "Speculative... he tries his luck from there!"); return;
     }
     let best = null, bd = vert ? 8 : 6;
     mates.forEach(m => { const d = Math.hypot(m.x - x, m.y - y); if (d < bd && m.id !== holder) { bd = d; best = m; } });
@@ -149,6 +237,6 @@
   new IntersectionObserver(es => { running = es[0].isIntersecting; last = performance.now(); }).observe(sec);
   addEventListener("resize", resize); resize(); if (document.fonts) document.fonts.ready.then(resize); updUnlocked();
   // accessible route: the match chips open the same card
-  document.querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.pick; passes++; mates[i].unlocked = true; updUnlocked(); holder = i; openCard(i); say(`Straight to Match ${PRJ[i].id}: ${PRJ[i].title}.`); }));
+  document.querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.pick; passes++; hideAna(); move = [{ x: me.x, y: me.y, who: "FJ", t: clock }, { x: mates[i].x, y: mates[i].y, who: PRJ[i].id, t: clock }]; mates[i].unlocked = true; updUnlocked(); holder = i; openCard(i); say(`Straight to Match ${PRJ[i].id}: ${PRJ[i].title}.`); }));
   requestAnimationFrame(frame);
 })();
