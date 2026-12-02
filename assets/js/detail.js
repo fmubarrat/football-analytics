@@ -58,7 +58,8 @@
     ? `<a class="nu" href="${next.slug}.html"><span class="kicker">Next match · ${next.id}</span><b>${next.title}</b><span class="arrow">Walk out →</span></a>`
     : `<a class="nu" href="../index.html#season"><span class="kicker">Season over</span><b>Back to the fixtures</b><span class="arrow">→</span></a>`;
   root.innerHTML = `
-    <div class="mclock" aria-live="off">⏱ <b id="mclock">PRE-MATCH</b><span id="mlabel">The tunnel</span></div>
+    <div class="bug" aria-hidden="true"><span class="b-fj">FJ</span><span class="b-m">Match ${p.id}</span><b class="b-t" id="mclock">PRE</b><span class="b-s ${done ? "ft" : "live"}">${done ? "FT" : "● LIVE"}</span></div>
+    <div class="l3" id="l3" role="status"><b id="l3k">Pre-match</b><span id="mlabel">The tunnel. Scroll to walk out.</span></div>
     <section class="walkout" id="walkout" aria-label="Match ${p.id} introduction">
       <div class="stage">
         <div class="tun l" aria-hidden="true"></div><div class="tun r" aria-hidden="true"></div>
@@ -87,10 +88,34 @@
       ${prev ? `<p style="margin-top:18px"><a class="more" href="${prev.slug}.html">← Previous: Match ${prev.id} · ${prev.short}</a></p>` : ""}
     </div></section>`;
 
+  root.classList.toggle("is-ft", done);  // replay tags only once a match has results
   if (id === "05") renderDashboard(document.getElementById("vis"));
   else VIS[id](document.getElementById("vis"), true);
   if (id === "06") p6Charts();
   if (id === "02" && S.p2 && S.p2.results) bindExplorer();
+
+  // broadcast commentary: one line per scene, from the data where possible
+  const r2 = S.p2 && S.p2.results, r3 = S.p3 && S.p3.results, r4 = S.p4 && S.p4.results, r6 = S.p6 && S.p6.results;
+  const SAY = {
+    "01": { "0'": "Can general sentiment tools read supporter sarcasm?", "15'": "Five systems, one blind human-labelled test set",
+            "45'": "The benchmark board", "70'": "Where it stands: the test labels are still being made", "90'": "No final whistle yet" },
+    "02": { "0'": "How fast does mood swing when a goal goes in?", "15'": "Every comment placed on the match clock",
+            "45'": r2 ? `Average response to ${n(r2.goal_counts.for + r2.goal_counts.against)} goals` : "The goal-response study",
+            "70'": r2 ? `Volume peaks ${r2.lag_minutes.for} minutes after a goal; mood moves about ±${Math.max(Math.abs(r2.effect.for.mean), Math.abs(r2.effect.against.mean)).toFixed(1)}` : "Scoring in progress",
+            "90'": r2 ? "Final whistle" : "No final whistle yet" },
+    "03": { "0'": "Does pre-match mood predict the crowd?", "15'": "Form, opponent and timing first, then sentiment",
+            "45'": "Thirteen Championship clubs", "70'": r3 ? "Verdict: sentiment adds nothing out of sample" : "Still in play",
+            "90'": r3 ? "Final whistle: a clean null result" : "No final whistle yet" },
+    "04": { "0'": "What happened when tickets went to £66?", "15'": "A forecast of the weeks without the event",
+            "45'": "The ticket and the timeline",
+            "70'": r4 ? `Pricing talk ran ×${r4.events.E1.relative_week1.toFixed(1)} the forecast; anger stayed flat` : "Scoring in progress",
+            "90'": r4 ? "Final whistle" : "No final whistle yet" },
+    "05": { "0'": "A weekly supporter-mood briefing for a club", "15'": "One season, scored week by week",
+            "45'": "Replay the 2023/24 season: press play", "90'": "Live with real data" },
+    "06": { "0'": "Can fan data be linked without exposing anyone?", "15'": "Pseudonyms, k-anonymity and suppression",
+            "45'": "How the linkage works", "70'": "Effects survive protection", "90'": "Full time: findings", "90+'": "Post-match: the limits" },
+  };
+  const say = m => (SAY[id] && SAY[id][m]) || (m === "FT" ? "Full time. Next match, or back to the pitch." : "");
 
   // reveal scenes, run the clock, play the tunnel
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -106,10 +131,18 @@
       document.getElementById("walktxt").style.opacity = Math.max(0, 1 - Math.max(0, pr - .35) * 2.2);
       document.getElementById("whiteout").style.opacity = Math.min(.55, Math.max(0, (pr - .8) * 3));
     }
-    let cur = null; scenes.forEach(sc => { if (sc.getBoundingClientRect().top < innerHeight * .45) cur = sc; });
-    if (cur) { clockEl.textContent = cur.dataset.min; const k = cur.querySelector(".kicker"); lab.textContent = k ? k.textContent.split("·").pop().trim() : ""; }
-    else { clockEl.textContent = "PRE-MATCH"; lab.textContent = "The tunnel"; }
+    let cur = null; scenes.forEach(sc => { const t = sc.getBoundingClientRect().top; if (t < innerHeight * .45) cur = sc; if (t < innerHeight * .8) sc.classList.add("cut"); });
+    const key = cur ? cur.dataset.min : "PRE";
+    if (key !== lastKey) {
+      lastKey = key; clockEl.textContent = cur ? (key === "FT" ? "FT" : key) : "PRE";
+      const k = cur && cur.querySelector(".kicker");
+      document.getElementById("l3k").textContent = cur ? (k ? k.textContent.trim() : "Full time") : "Pre-match";
+      lab.textContent = cur ? (say(key) || (k ? k.textContent.split("·").pop().trim() : "")) : "The tunnel. Scroll to walk out.";
+      l3.classList.remove("on"); void l3.offsetWidth; l3.classList.add("on");
+      clearTimeout(l3t); l3t = setTimeout(() => l3.classList.remove("on"), 5200);
+    }
   }
+  let lastKey = null, l3t = null; const l3 = document.getElementById("l3");
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
   /* ---------- Match 06 extras ---------- */

@@ -25,8 +25,8 @@
 .scene:nth-of-type(odd) { background: var(--turf); }
 .scene > .ghost { position: absolute; right: -1vw; top: 50%; transform: translateY(-50%); font-family: var(--f-display); font-weight: 900; font-size: 30vw; line-height: .8;
   color: transparent; -webkit-text-stroke: 1px rgba(232,245,236,.07); pointer-events: none; }
-.scene-grid { display: grid; grid-template-columns: 320px 1fr; gap: 48px; align-items: start; position: relative; }
-@media (max-width: 860px) { .scene-grid { grid-template-columns: 1fr; gap: 16px; } .scene { padding: 80px 0; } }
+.scene-grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 48px; align-items: start; position: relative; }
+@media (max-width: 860px) { .scene-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; } .scene { padding: 80px 0; } }
 .scene-head h2 { font-family: var(--f-display); font-weight: 900; text-transform: uppercase; font-size: clamp(2.2rem, 4.6vw, 3.8rem); line-height: .9; margin-top: 10px; }
 .scene > .wrap > .scene-head { margin-bottom: 26px; position: relative; }
 .scene .panel { position: relative; }
@@ -52,3 +52,33 @@
   .lamps i { width: 64px; height: 6px; box-shadow: 0 0 20px 6px rgba(230,255,215,.35); }
   .mclock { top: auto; bottom: 14px; right: 12px; }
 }
+
+/* ── match broadcast layer: score bug, letterbox cuts, lower-third commentary, replay tags ── */
+.mclock { display: none; }
+.bug { position: fixed; top: calc(var(--nav-h) + 12px); left: 16px; z-index: 50; display: flex; align-items: stretch; height: 30px;
+  font-family: var(--f-mono); font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; box-shadow: 0 4px 16px rgba(0,0,0,.5); }
+.bug > * { display: flex; align-items: center; padding: 0 10px; }
+.bug .b-fj { background: var(--lime); color: #071006; font-weight: 800; border-radius: 3px 0 0 3px; }
+.bug .b-m { background: #f2f6f1; color: #071006; font-weight: 700; }
+.bug .b-t { background: #0a140e; color: var(--lime); min-width: 4.4em; justify-content: center; font-weight: 700; }
+.bug .b-s { background: #0a140e; color: var(--muted); border-left: 1px solid var(--line-2); border-radius: 0 3px 3px 0; }
+.bug .b-s.live { color: #ff5a5a; } .bug .b-s.ft { color: var(--chalk); }
+.l3 { position: fixed; left: 16px; bottom: 22px; z-index: 50; max-width: min(620px, calc(100vw - 32px)); display: flex; align-items: stretch;
+  transform: translateX(calc(-100% - 24px)); transition: transform .32s cubic-bezier(.2,.7,.2,1); pointer-events: none; box-shadow: 0 6px 22px rgba(0,0,0,.55); }
+.l3.on { transform: none; }
+.l3 b { background: var(--lime); color: #071006; font-family: var(--f-mono); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase;
+  padding: 10px 12px; display: flex; align-items: center; white-space: nowrap; }
+.l3 span { background: rgba(3,7,5,.96); border: 1px solid var(--line-2); border-left: 0; color: var(--chalk); padding: 9px 14px;
+  font-family: var(--f-display); font-weight: 800; font-size: 1.12rem; text-transform: uppercase; letter-spacing: .02em; line-height: 1.15; }
+.scene::before, .scene::after { content: ""; position: absolute; left: 0; right: 0; height: 64px; background: #000; z-index: 4; pointer-events: none;
+  transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+.scene::before { top: 0; transform-origin: top; } .scene::after { bottom: 0; transform-origin: bottom; }
+.scene.cut::before, .scene.cut::after { transform: scaleY(0); }
+.is-ft .scene .wrap > .panel > h4::before, .is-ft .scene-body > .panel > h4::before { content: "▶ Replay"; display: inline-block; margin-right: 10px; padding: 2px 6px;
+  border-radius: 2px; background: #ff5a5a; color: #fff; font-size: .6rem; letter-spacing: .12em; vertical-align: 1px; }
+@media (max-width: 600px) {
+  .bug { top: calc(var(--nav-h) + 8px); left: 10px; height: 26px; font-size: .64rem; } .bug > * { padding: 0 7px; }
+  .l3 { left: 10px; bottom: 12px; } .l3 b { display: none; } .l3 span { font-size: .95rem; border-left: 3px solid var(--lime); }
+}
+@media (prefers-reduced-motion: reduce) { .scene::before, .scene::after { display: none; } .l3 { transition: none; } }
+.scene-grid > *, .scene-body { min-width: 0; }
