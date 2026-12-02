@@ -11,15 +11,15 @@
 .tun.l { left: 0; background: linear-gradient(90deg, #0d1a12, #08110b 60%, #050b07); clip-path: polygon(0 0, 100% 38%, 100% 62%, 0 100%); }
 .tun.r { right: 0; background: linear-gradient(270deg, #0d1a12, #08110b 60%, #050b07); clip-path: polygon(0 38%, 100% 0, 100% 100%, 0 62%); }
 .tun::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 70px, rgba(255,255,255,.035) 70px 72px); }
-.lamps i { position: absolute; left: 50%; top: 0; width: 120px; height: 10px; border-radius: 3px; background: #f4ffe8; box-shadow: 0 0 34px 12px rgba(230,255,215,.4); transform-origin: 50% 0; }
-.exit { position: absolute; left: 50%; top: 50%; width: 90px; height: 120px; transform: translate(-50%,-50%); border-radius: 4px; background: radial-gradient(#f6ffe9, #c8ff3a 40%, rgba(200,255,58,0) 70%); }
+.lamps i { position: absolute; left: 50%; top: 0; width: 120px; height: 8px; border-radius: 3px; background: #e9f5df; box-shadow: 0 0 18px 4px rgba(230,255,215,.22); transform-origin: 50% 0; will-change: transform, opacity; }
+.exit { position: absolute; left: 50%; top: 50%; width: 110px; height: 140px; transform: translate(-50%,-50%); border-radius: 4px; will-change: transform; background: radial-gradient(rgba(236,250,222,.85), rgba(160,210,90,.35) 45%, rgba(200,255,58,0) 72%); }
 .walk-txt { position: absolute; left: 0; right: 0; bottom: 12vh; z-index: 3; padding: 0 max(24px, calc((100vw - var(--max)) / 2 + 28px)); }
 .walk-txt .back { font-family: var(--f-mono); font-size: .74rem; letter-spacing: .1em; color: var(--muted); text-decoration: none; text-transform: uppercase; }
 .walk-txt .back:hover { color: var(--lime); }
 .walk-txt .kicker { margin-top: 18px; }
 .walk-txt h1 { font-family: var(--f-display); font-weight: 900; text-transform: uppercase; font-size: clamp(2.6rem, 7vw, 6rem); line-height: .88; margin: 12px 0 16px; max-width: 1000px; text-shadow: 0 6px 40px #000; }
 .scroll-cue { margin-top: 26px; font-family: var(--f-mono); font-size: .7rem; letter-spacing: .18em; color: var(--muted); text-transform: uppercase; }
-.whiteout { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, #f4ffe8, #c8ff3a 60%, #8fcc1a); opacity: 0; pointer-events: none; z-index: 4; }
+.whiteout { position: absolute; inset: 0; background: radial-gradient(circle at 50% 55%, #173523, #0a160e 55%, #040806); opacity: 0; pointer-events: none; z-index: 4; will-change: opacity; }
 
 .scene { position: relative; padding: 110px 0; border-top: 1px solid var(--line); overflow: hidden; }
 .scene:nth-of-type(odd) { background: var(--turf); }
@@ -49,7 +49,7 @@
 .nu.ghosty { border-color: var(--line-2); background: transparent; }
 @media (prefers-reduced-motion: reduce) { .walkout { height: 100vh; } .lamps, .whiteout { display: none; } }
 @media (max-width: 600px) {
-  .lamps i { width: 64px; height: 6px; box-shadow: 0 0 20px 6px rgba(230,255,215,.35); }
+  .lamps i { width: 64px; height: 5px; box-shadow: 0 0 12px 3px rgba(230,255,215,.2); }
   .mclock { top: auto; bottom: 14px; right: 12px; }
 }
 
@@ -70,8 +70,8 @@
   padding: 10px 12px; display: flex; align-items: center; white-space: nowrap; }
 .l3 span { background: rgba(3,7,5,.96); border: 1px solid var(--line-2); border-left: 0; color: var(--chalk); padding: 9px 14px;
   font-family: var(--f-display); font-weight: 800; font-size: 1.12rem; text-transform: uppercase; letter-spacing: .02em; line-height: 1.15; }
-.scene::before, .scene::after { content: ""; position: absolute; left: 0; right: 0; height: 64px; background: #000; z-index: 4; pointer-events: none;
-  transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+.scene::before, .scene::after { content: ""; position: absolute; left: 0; right: 0; height: 48px; background: #000; z-index: 4; pointer-events: none;
+  transition: transform .5s cubic-bezier(.2,.7,.2,1); will-change: transform; }
 .scene::before { top: 0; transform-origin: top; } .scene::after { bottom: 0; transform-origin: bottom; }
 .scene.cut::before, .scene.cut::after { transform: scaleY(0); }
 .is-ft .scene .wrap > .panel > h4::before, .is-ft .scene-body > .panel > h4::before { content: "▶ Replay"; display: inline-block; margin-right: 10px; padding: 2px 6px;

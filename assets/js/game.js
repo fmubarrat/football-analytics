@@ -20,6 +20,12 @@
   let holder = -1, goals = 0, clock = 0, last = performance.now(), running = true;
 
   function resize() {
+    // grow the section when the window is short, so the title never runs into the picker
+    { const tb = document.querySelector('#matchday .g-title'), w0 = sec.clientWidth, v0 = innerHeight > w0 * 1.05, wide0 = !v0 && w0 >= 1100;
+      sec.style.minHeight = '';
+      const tEnd0 = tb ? tb.getBoundingClientRect().bottom - sec.getBoundingClientRect().top : 0;
+      const need = wide0 ? tEnd0 + 140 : tEnd0 + 14 + (v0 ? 300 : 260) + (v0 ? 100 : 94);
+      if (need > sec.clientHeight) sec.style.minHeight = Math.ceil(need) + 'px'; }
     const r = sec.getBoundingClientRect();
     DPR = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; vert = H > W * 1.05;
     cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0);

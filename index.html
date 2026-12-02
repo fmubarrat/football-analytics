@@ -13,8 +13,21 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/site.css">
+  <script>try{if(sessionStorage.getItem('fj-intro')||location.hash||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('no-intro');else document.documentElement.classList.add('intro-on')}catch(e){document.documentElement.classList.add('no-intro')}</script>
 </head>
 <body>
+  <div class="trailer" id="trailer">
+    <div class="tr-beams" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="tr-card c1"><small>An independent research season</small><b>Season 2026</b></div>
+    <div class="tr-card c2"><b>Six matches.</b></div>
+    <div class="tr-card c3"><b>One question.</b></div>
+    <div class="tr-card c4"><b>What are supporters<br><em>telling us?</em></b></div>
+    <div class="tr-card c5"><b><em>Kick-off</em></b><small>Md Fayek Mubarrat Jamee · Football analytics</small></div>
+    <svg class="tr-crowd" aria-hidden="true" viewBox="0 0 1600 240" preserveAspectRatio="xMidYMax slice"></svg>
+    <div class="tr-lb t" aria-hidden="true"></div><div class="tr-lb b" aria-hidden="true"><span class="tr-prog"></span></div>
+    <button class="tr-skip" type="button">Skip intro →</button>
+  </div>
+
   <a class="skip" href="#season">Skip the game and go to the projects</a>
 
   <header class="nav">
@@ -200,5 +213,6 @@
   <script src="assets/js/main.js"></script>
   <script src="assets/js/home.js"></script>
   <script src="assets/js/game.js"></script>
+  <script src="assets/js/trailer.js"></script>
 </body>
 </html>

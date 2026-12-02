@@ -123,18 +123,25 @@
   document.querySelectorAll(".rv").forEach(e => io.observe(e));
   const wo = document.getElementById("walkout"), lamps = [...document.querySelectorAll("#lamps i")];
   const clockEl = document.getElementById("mclock"), lab = document.getElementById("mlabel"), scenes = [...document.querySelectorAll(".scene")];
-  function onScroll() {
-    const r = wo.getBoundingClientRect(), pr = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
-    if (!reduce) {
-      lamps.forEach((l, k) => { const z = (k / lamps.length + pr * 1.3) % 1; l.style.transform = `translate(-50%, ${4 + z * z * 30}vh) scale(${.25 + z * z * 5})`; l.style.opacity = Math.min(1, z * 1.8); });
-      document.getElementById("exit").style.transform = `translate(-50%,-50%) scale(${1 + pr * pr * 12})`;
-      document.getElementById("walktxt").style.opacity = Math.max(0, 1 - Math.max(0, pr - .35) * 2.2);
-      document.getElementById("whiteout").style.opacity = Math.min(.55, Math.max(0, (pr - .8) * 3));
+  let lastKey = null, l3t = null, ticking = false; const l3 = document.getElementById("l3");
+  const exitEl = document.getElementById("exit"), walkEl = document.getElementById("walktxt"), fadeEl = document.getElementById("whiteout");
+  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
+  function frame() {
+    ticking = false;
+    // read everything first, then write, so the browser lays out once per frame
+    const r = wo.getBoundingClientRect(), tops = scenes.map(sc => sc.getBoundingClientRect().top);
+    const pr = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+    if (!reduce && r.bottom > 0) {
+      lamps.forEach((l, k) => { const z = (k / lamps.length + pr * 1.2) % 1; l.style.transform = `translate(-50%, ${4 + z * z * 30}vh) scale(${.3 + z * z * 3.2})`; l.style.opacity = Math.min(.9, z * 1.6); });
+      exitEl.style.transform = `translate(-50%,-50%) scale(${1 + pr * 2.4})`;
+      walkEl.style.opacity = Math.max(0, 1 - Math.max(0, pr - .35) * 2.2);
+      fadeEl.style.opacity = Math.max(0, Math.min(1, (pr - .62) * 2.8));
     }
-    let cur = null; scenes.forEach(sc => { const t = sc.getBoundingClientRect().top; if (t < innerHeight * .45) cur = sc; if (t < innerHeight * .8) sc.classList.add("cut"); });
+    let cur = null;
+    tops.forEach((t, k) => { if (t < innerHeight * .45) cur = scenes[k]; if (t < innerHeight * .8 && !scenes[k].classList.contains("cut")) scenes[k].classList.add("cut"); });
     const key = cur ? cur.dataset.min : "PRE";
     if (key !== lastKey) {
-      lastKey = key; clockEl.textContent = cur ? (key === "FT" ? "FT" : key) : "PRE";
+      lastKey = key; clockEl.textContent = cur ? key : "PRE";
       const k = cur && cur.querySelector(".kicker");
       document.getElementById("l3k").textContent = cur ? (k ? k.textContent.trim() : "Full time") : "Pre-match";
       lab.textContent = cur ? (say(key) || (k ? k.textContent.split("·").pop().trim() : "")) : "The tunnel. Scroll to walk out.";
@@ -142,7 +149,6 @@
       clearTimeout(l3t); l3t = setTimeout(() => l3.classList.remove("on"), 5200);
     }
   }
-  let lastKey = null, l3t = null; const l3 = document.getElementById("l3");
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
   /* ---------- Match 06 extras ---------- */
