@@ -100,10 +100,30 @@
   padding-top: calc(var(--nav-h) + 56px); background: radial-gradient(60% 55% at 72% 42%, #11301d, transparent 70%), #050b07; }
 .op-lights { position: absolute; inset: 0; pointer-events: none; opacity: 0; animation: opfade 1.2s .1s ease-out forwards;
   background: radial-gradient(28% 36% at 8% 0%, rgba(225,255,205,.10), transparent 70%), radial-gradient(28% 36% at 92% 0%, rgba(225,255,205,.10), transparent 70%); }
-.op-pitch { position: absolute; right: -6%; top: 47%; width: min(64vw, 940px); transform: translateY(-50%) perspective(1500px) rotateX(48deg) rotateZ(-7deg); pointer-events: none; }
-.op-pitch .stripes rect { fill: rgba(200,255,62,.035); opacity: 0; animation: opfade 1s .9s ease-out forwards; }
-.op-pitch .ln > * { fill: none; stroke: rgba(200,255,62,.5); stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; animation: opdraw 1.1s var(--d, 0s) cubic-bezier(.4,.1,.2,1) forwards; }
-.op-pitch .spot { fill: rgba(200,255,62,.6); opacity: 0; animation: opfade .3s 1s forwards; }
+.op-art { position: absolute; right: 1%; top: 47%; width: min(56vw, 840px); pointer-events: none; overflow: visible; }
+.op-art.floor { transform: translateY(-50%) perspective(1500px) rotateX(48deg) rotateZ(-7deg); }
+.op-art.wall { right: 4%; width: min(48vw, 720px); transform: translateY(-50%) perspective(1400px) rotateY(-16deg) rotateX(5deg); }
+.op-art .fillin > * { fill: rgba(200,255,62,.035); opacity: 0; animation: opfade 1s .9s ease-out forwards; }
+.op-art .ln > * { fill: none; stroke: rgba(200,255,62,.5); stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; animation: opdraw 1.1s var(--d, 0s) cubic-bezier(.4,.1,.2,1) forwards; }
+.op-art .ln > .grid { stroke: rgba(232,245,236,.08); stroke-width: 1.5; }
+.op-art .ln > .thin { stroke: rgba(200,255,62,.3); stroke-width: 2; }
+.op-art .ln > .hot { stroke: var(--lime); stroke-width: 5; filter: drop-shadow(0 0 6px rgba(200,255,62,.5)); }
+.op-art .ln > .red { stroke: var(--red); stroke-width: 4; opacity: .8; }
+.op-art .ln > .goal, .op-art .ln > .finish { stroke: rgba(242,246,241,.55); stroke-width: 2; }
+.op-art .ln > .dash { stroke: rgba(242,246,241,.4); stroke-width: 3; }
+.op-art .ln > .tk { stroke: rgba(242,246,241,.6); }
+.op-art .seats > * { fill: none; stroke: rgba(200,255,62,.22); stroke-width: 7; stroke-dasharray: 3 9; opacity: 0; animation: opfade 1s .6s ease-out forwards; }
+.op-art .gate { fill: var(--lime); opacity: 0; animation: opfade .3s var(--d, 1s) forwards; }
+.op-art .gate.al { fill: var(--red); }
+.op-art .bar { fill: rgba(200,255,62,.55); transform-box: fill-box; transform-origin: left; transform: scaleX(0); animation: opgrow .9s var(--d, 1s) cubic-bezier(.2,.7,.2,1) forwards; }
+.op-art .pop { opacity: 0; animation: opfade .4s var(--d, .2s) forwards; }
+.op-art .card { fill: rgba(3,7,5,.7); stroke: rgba(242,246,241,.35); stroke-width: 2; }
+.op-art .lbl { font-family: var(--f-mono); font-size: 22px; letter-spacing: .1em; fill: rgba(232,245,236,.55); opacity: 0; animation: opfade .5s var(--d, 1s) forwards; }
+.op-art .pop .lbl { animation: none; opacity: 1; }
+.op-art .lbl.big { font-family: var(--f-display); font-weight: 900; font-size: 64px; fill: var(--lime); text-anchor: middle; letter-spacing: 0; }
+.op-art .lbl.lime { fill: var(--lime); } .op-art .lbl.redt { fill: var(--red); }
+.op-art .price { font-family: var(--f-display); font-weight: 900; font-size: 150px; fill: var(--lime); opacity: 0; animation: opfade .6s var(--d, 1s) forwards; }
+@keyframes opgrow { to { transform: scaleX(1); } }
 .op-txt { position: relative; z-index: 2; padding-bottom: 84px; }
 .op-txt .back { font-family: var(--f-mono); font-size: .74rem; letter-spacing: .1em; color: var(--muted); text-decoration: none; text-transform: uppercase; }
 .op-txt .back:hover { color: var(--lime); }
@@ -133,9 +153,11 @@
 @keyframes oprise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes opwipe { to { clip-path: inset(0 0 0 0); } }
 @media (max-width: 860px) {
-  .op-pitch { width: 120vw; right: -40vw; top: 30%; opacity: .55; }
+  .op-art, .op-art.wall { width: 120vw; right: -40vw; top: 30%; opacity: .55; }
   .op-time span { display: none; } .op-time a { padding: 12px 14px; } .op-txt { padding-bottom: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .op-art .bar { transform: none !important; }
   .opener *, .op-lights { animation: none !important; opacity: 1 !important; clip-path: none !important; stroke-dashoffset: 0 !important; }
 }
+.op-art .lbl.sm { font-size: 18px; }

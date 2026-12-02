@@ -11,6 +11,77 @@
     <div class="wrap ${wide ? "" : "scene-grid"}"><div class="scene-head rv"><div class="kicker">${min} · ${label}</div><h2>${title}</h2></div><div class="scene-body rv">${html}</div></div></section>`;
   try { const w = new Set(JSON.parse(localStorage.getItem("fj-watched") || "[]")); w.add(id); localStorage.setItem("fj-watched", JSON.stringify([...w])); } catch (e) {}
 
+  /* ---------- opener graphics: one per project, drawn from its own data where it exists ---------- */
+  function opArt() {
+    const L = (d, dl, cls) => `<path pathLength="1" class="${cls || ""}" d="${d}" style="--d:${dl}s"/>`;
+    const T = (x, y, t, dl, cls, extra) => `<text class="lbl ${cls || ""}" x="${x}" y="${y}" style="--d:${dl}s" ${extra || ""}>${t}</text>`;
+    const path = (ys, x0, x1, y0, y1, rg) => {
+      const v = (rg || ys).filter(y => y != null), lo = Math.min(...v), hi = Math.max(...v), span = (hi - lo) || 1; let d = "", pen = false;
+      ys.forEach((y, k) => { if (y == null) { pen = false; return; } d += (pen ? "L" : "M") + (x0 + (x1 - x0) * k / (ys.length - 1)).toFixed(1) + " " + (y1 - (y1 - y0) * (y - lo) / span).toFixed(1); pen = true; });
+      return d;
+    };
+    const svg = (kind, body, vb) => `<svg class="op-art ${kind}" viewBox="${vb || "-30 -30 1110 740"}" aria-hidden="true">${body}</svg>`;
+    const pitch = () => svg("floor", `<g class="fillin">${[...Array(10)].map((_, k) => `<rect x="${k * 105}" y="0" width="52.5" height="680"/>`).join("")}</g><g class="ln">
+      <rect pathLength="1" x="0" y="0" width="1050" height="680" style="--d:.05s"/>${L("M525 0V680", .3)}<circle pathLength="1" cx="525" cy="340" r="91.5" style="--d:.45s"/>
+      <rect pathLength="1" x="0" y="138.5" width="165" height="403" style="--d:.55s"/><rect pathLength="1" x="885" y="138.5" width="165" height="403" style="--d:.55s"/></g>`);
+
+    if (id === "01") {   // five systems in five lanes; the finish line is a question mark until the human labels exist
+      const sys = ["VADER", "TWITTER-ROBERTA", "ZERO-SHOT NLI", "AI-DRAFTED LABELS", "FINE-TUNED DISTILROBERTA"];
+      const r = S.p1 && S.p1.results && S.p1.results.sentiment, keys = r ? Object.keys(r) : [];
+      const f1 = k => { if (!r) return null; const m = keys.find(x => x.toUpperCase().replace(/-/g, "").indexOf(sys[k].split(" ")[0].replace(/-/g, "")) === 0); return m ? r[m].macro_f1 : null; };
+      return svg("floor", `<g class="fillin">${sys.map((_, k) => `<rect x="0" y="${60 + k * 120}" width="1050" height="120" opacity="${k % 2 ? .5 : 1}"/>`).join("")}</g>
+        <g class="ln">${[0, 1, 2, 3, 4, 5].map(k => L(`M0 ${60 + k * 120}H1050`, .05 + k * .08)).join("")}${L("M940 40V680", .6, "finish")}</g>
+        ${sys.map((n, k) => { const v = f1(k), y = 60 + k * 120;
+          return T(500, y + 70, n, .7 + k * .08) + (v == null ? T(985, y + 78, "?", 1 + k * .1, "big") : `<rect class="bar" x="0" y="${y + 86}" width="${(v * 920).toFixed(0)}" height="14" style="--d:${1 + k * .1}s"/>` + T(985, y + 78, v.toFixed(2), 1 + k * .1, "big")); }).join("")}
+        ${T(500, 30, r ? "SENTIMENT MACRO-F1 VS BLIND HUMAN LABELS" : "FIVE SYSTEMS · RESULTS AFTER THE HUMAN LABELS", .5)}`);
+    }
+    if (id === "02" && S.p2 && S.p2.results) {   // the average mood curve around a goal, for and against
+      const st = S.p2.results.study, vol = st.for.vol.mean, vmax = Math.max(...vol);
+      return svg("wall", `<g class="ln">${[0, 1, 2, 3, 4].map(k => L(`M0 ${100 + k * 120}H1050`, .05 + k * .05, "grid")).join("")}${L("M525 60V640", .3, "goal")}</g>
+        <g class="fillin">${vol.map((v, k) => `<rect x="${(k * 1050 / vol.length + 6).toFixed(1)}" y="${(640 - v / vmax * 170).toFixed(1)}" width="${(1050 / vol.length - 12).toFixed(1)}" height="${(v / vmax * 170).toFixed(1)}"/>`).join("")}</g>
+        <g class="ln">${L(path(st.against.net.mean, 0, 1050, 140, 460, st.for.net.mean.concat(st.against.net.mean)), .5, "red")}${L(path(st.for.net.mean, 0, 1050, 140, 460, st.for.net.mean.concat(st.against.net.mean)), .5, "hot")}</g>
+        ${T(540, 50, "⚽ GOAL", .9, "lime")}${T(0, 50, "NET SENTIMENT ±12 MIN", .7)}${T(1050, 690, "COMMENT VOLUME", 1, "", 'text-anchor="end"')}
+        ${T(1050, 110, "AFTER SCORING", 1.3, "lime", 'text-anchor="end"')}${T(1050, 500, "AFTER CONCEDING", 1.3, "redt", 'text-anchor="end"')}`);
+    }
+    if (id === "03") {   // the stadium from above: stands, seats, gates, pitch
+      const ring = (i, dl) => `<rect pathLength="1" x="${i}" y="${i}" width="${1050 - 2 * i}" height="${680 - 2 * i}" rx="${Math.max(0, 150 - i)}" style="--d:${dl}s"/>`;
+      return svg("floor", `<g class="ln">${ring(0, .05)}${ring(150, .3)}</g>
+        <g class="seats">${[22, 44, 66, 88, 110, 132].map(i => `<rect x="${i}" y="${i}" width="${1050 - 2 * i}" height="${680 - 2 * i}" rx="${150 - i}"/>`).join("")}</g>
+        <g class="fillin">${[...Array(6)].map((_, k) => `<rect x="${150 + k * 125}" y="150" width="62.5" height="380"/>`).join("")}</g>
+        <g class="ln">${L("M525 150V530", .7)}<circle pathLength="1" cx="525" cy="340" r="60" style="--d:.8s"/></g>
+        ${[[525, -12], [525, 704], [-14, 345], [1064, 345]].map(([x, y], k) => `<circle class="gate" cx="${x}" cy="${y}" r="9" style="--d:${1.1 + k * .1}s"/>`).join("")}`);
+    }
+    if (id === "04" && S.p4 && S.p4.results) {   // a match ticket with the real spike in pricing talk printed on it
+      const e = S.p4.results.events.E1;
+      return svg("wall", `<g class="ln"><path pathLength="1" class="tk" d="M0 0H760a30 30 0 0 0 60 0H1050V680H820a30 30 0 0 0 -60 0H0Z" style="--d:.05s"/></g>
+        <g class="seats"><path d="M790 40V640"/></g>
+        <g class="ln">${L(path(e.forecast, 50, 720, 200, 600, e.observed.concat(e.forecast)), .5, "dash")}${L(path(e.observed, 50, 720, 200, 600, e.observed.concat(e.forecast)), .6, "hot")}</g>
+        ${T(50, 80, "ADMIT ONE · OLD TRAFFORD", .6)}${T(50, 130, "SHARE OF COMMENTS ABOUT PRICING", .8)}
+        <text class="price" x="935" y="390" text-anchor="middle" style="--d:1s">£66</text>${T(935, 450, "ADULT", 1.1, "", 'text-anchor="middle"')}`);
+    }
+    if (id === "05" && S.p5 && S.p5.data) {   // the season as a heartbeat, with its alerts
+      const D = S.p5.data, ys = D.daily.mood7, d0 = new Date(D.daily.date[0]), n = ys.length;
+      const v = ys.filter(y => y != null), lo = Math.min(...v), hi = Math.max(...v);
+      const pts = D.alerts.map(a => { const k = Math.round((new Date(a.date) - d0) / 864e5), y = ys[Math.max(0, Math.min(n - 1, k))]; return y == null ? null : [1050 * k / (n - 1), 520 - 380 * (y - lo) / ((hi - lo) || 1)]; }).filter(Boolean);
+      return svg("wall", `<g class="ln">${[...Array(8)].map((_, k) => L(`M${k * 150} 80V640`, .05 + k * .03, "grid")).join("")}${[...Array(5)].map((_, k) => L(`M0 ${80 + k * 140}H1050`, .1 + k * .03, "grid")).join("")}
+        ${L(path(ys, 0, 1050, 140, 520), .4, "hot")}</g>
+        ${pts.map(([x, y], k) => `<circle class="gate al" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" style="--d:${1.3 + k * .05}s"/>`).join("")}
+        ${T(0, 50, "LEEDS UNITED 2023/24 · SUPPORTER MOOD, 7-DAY", .7)}${T(1050, 690, `${D.alerts.length} ALERTS`, 1.6, "redt", 'text-anchor="end"')}`);
+    }
+    if (id === "06") {   // records become pseudonyms, pseudonyms become segments, segments become one release
+      const hex = k => ((k * 2654435761) >>> 0).toString(16).slice(0, 6);
+      const recs = [...Array(8)].map((_, k) => [40, 20 + k * 82]), segs = [[420, 90], [420, 300], [420, 510]];
+      return svg("floor", `${recs.map(([x, y], k) => `<g class="pop" style="--d:${.1 + k * .05}s"><rect class="card" x="${x}" y="${y}" width="230" height="58" rx="4"/><text class="lbl on" x="${x + 16}" y="${y + 36}">ID ${hex(k + 3)}…</text></g>`).join("")}
+        <g class="ln">${recs.map(([x, y], k) => L(`M270 ${y + 29}C345 ${y + 29} 345 ${segs[k % 3][1] + 40} 420 ${segs[k % 3][1] + 40}`, .6 + k * .04, "thin")).join("")}
+        ${segs.map(([x, y], k) => `<rect pathLength="1" x="${x}" y="${y}" width="340" height="80" rx="4" style="--d:${.8 + k * .1}s"/>`).join("")}
+        ${segs.map(([x, y], k) => L(`M760 ${y + 40}C830 ${y + 40} 830 340 880 340`, 1.1 + k * .05, "thin")).join("")}
+        <rect pathLength="1" x="880" y="270" width="170" height="140" rx="4" style="--d:1.3s"/></g>
+        ${segs.map(([x, y], k) => T(x + 18, y + 48, ["SEASON TICKET", "LOCAL MATCH-BY-MATCH", "DISTANT MATCH-BY-MATCH"][k], 1 + k * .1, "sm")).join("")}
+        ${T(965, 334, "RELEASE", 1.5, "lime", 'text-anchor="middle"')}${T(965, 366, "k ≥ 10", 1.6, "", 'text-anchor="middle"')}`);
+    }
+    return pitch();
+  }
+
   const RESULTS = {
     "01": () => S.p1 && S.p1.results ? "" : (() => {
       const P1 = S.p1 || {}, steps = [
@@ -74,7 +145,7 @@
     <div class="l3" id="l3" role="status"><b id="l3k">Pre-match</b><span id="mlabel">The tunnel. Scroll to walk out.</span></div>
     <section class="opener" id="opener" aria-label="Match ${p.id} introduction">
       <div class="op-lights" aria-hidden="true"></div>
-      <svg class="op-pitch" viewBox="-30 -30 1110 740" aria-hidden="true"><g class="stripes"><rect x="0" y="0" width="52.5" height="680"/><rect x="105" y="0" width="52.5" height="680"/><rect x="210" y="0" width="52.5" height="680"/><rect x="315" y="0" width="52.5" height="680"/><rect x="420" y="0" width="52.5" height="680"/><rect x="525" y="0" width="52.5" height="680"/><rect x="630" y="0" width="52.5" height="680"/><rect x="735" y="0" width="52.5" height="680"/><rect x="840" y="0" width="52.5" height="680"/><rect x="945" y="0" width="52.5" height="680"/></g><g class="ln"><rect pathLength="1" x="0" y="0" width="1050" height="680" style="--d:.05s"/><line pathLength="1" x1="525" y1="0" x2="525" y2="680" style="--d:.3s"/><circle pathLength="1" cx="525" cy="340" r="91.5" style="--d:.45s"/><rect pathLength="1" x="0" y="138.5" width="165" height="403" style="--d:.55s"/><rect pathLength="1" x="885" y="138.5" width="165" height="403" style="--d:.55s"/><rect pathLength="1" x="0" y="248.5" width="55" height="183" style="--d:.7s"/><rect pathLength="1" x="995" y="248.5" width="55" height="183" style="--d:.7s"/><path pathLength="1" d="M165 266.9 A91.5 91.5 0 0 1 165 413.1" style="--d:.8s"/><path pathLength="1" d="M885 266.9 A91.5 91.5 0 0 0 885 413.1" style="--d:.8s"/></g><circle class="spot" cx="525" cy="340" r="5"/></svg>
+      ${opArt()}
       <div class="wrap op-txt">
         <a class="back" href="../index.html#season">← The Season</a>
         <div class="op-strip"><b>Match ${p.id}</b><span>${STORY[id]}</span></div>
