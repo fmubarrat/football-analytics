@@ -20,6 +20,7 @@
   let holder = -1, goals = 0, passes = 0, clock = 0, last = performance.now(), running = true;
   let move = [], shotInfo = null, replay = null, after = null, netT = 0;
   const kp = { mode: null, t: 0, y0: 32 };
+  let ft = false, ht = false; const log = { shots: [], passes: 0, lost: 0, moves: [] };
   const minuteNow = () => Math.min(90, Math.floor(clock * 1.1));
   const startMove = () => { move = [{ x: me.x, y: me.y, who: "FJ", t: clock }]; };
   startMove();
@@ -71,8 +72,10 @@
   }
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000); last = now;
-    if (running) {
+    if (running && !ft) {
       clock += dt; const minute = Math.min(90, Math.floor(clock * 1.1)); $("g-clock").textContent = minute + "'";
+      if (!ht && minute >= 45) { ht = true; say("Half-time on the clock. Second half under way: keep passing, and finish your chances."); }
+      if (minute >= 90 && ball.t >= 1 && !after && !ball.shot) { endMatch(); }
       const sp = reduce ? .35 : 1;
       foes.forEach(f => { f.x = f.bx + Math.sin(clock * .9 * sp + f.a) * 4; f.y = f.by + Math.cos(clock * 1.1 * sp + f.a * 1.7) * 7; });
       const patrol = 32 + Math.sin(clock * 1.6 * sp) * 3;
@@ -84,7 +87,7 @@
       if (ball.t < 1) {
         ball.t = Math.min(1, ball.t + dt * (ball.shot ? 1 / shotInfo.flight : 1.5)); const e = ball.shot ? ball.t : 1 - Math.pow(1 - ball.t, 2);
         ball.x = ball.fx + (ball.tx - ball.fx) * e; ball.y = ball.fy + (ball.ty - ball.fy) * e;
-        if (!ball.shot) for (const f of foes) if (Math.hypot(f.x - ball.x, f.y - ball.y) < 2.6 && ball.t > .12 && ball.t < .9) { ball.t = 1; holder = -1; startMove(); say("Intercepted! A defender reads the pass. Back to you: try a different lane."); break; }
+        if (!ball.shot) for (const f of foes) if (Math.hypot(f.x - ball.x, f.y - ball.y) < 2.6 && ball.t > .12 && ball.t < .9) { ball.t = 1; holder = -1; log.lost++; startMove(); say("Intercepted! A defender reads the pass. Back to you: try a different lane."); break; }
         if (ball.t >= 1 && (ball.shot || ball.to)) arrive();
       } else if (after) {
         after.t = Math.min(1, after.t + dt / after.dur); const e = 1 - Math.pow(1 - after.t, 2);
@@ -102,6 +105,7 @@
       for (let k = 0; k <= 6; k++) { const yy = 27.5 + k * 1.5, bulge = Math.sin(netT * 20 + k) * netT * 1.2; cx.beginPath(); cx.moveTo(...P(100, yy)); cx.lineTo(...P(102.4 + bulge, yy)); cx.stroke(); }
     }
     if (replay) drawReplay();
+    if (ft) drawShotMap();
     mates.forEach(m => player(m.x, m.y, m.unlocked ? "#c8ff3a" : "#e9f0ea", PRJ[m.id].id, m.id === holder ? "#c8ff3a" : (m.unlocked ? null : "rgba(200,255,58,.6)"), ["Benchmark", "Emotion", "Attendance", "£66", "Pulse", "Privacy"][m.id], clock));
     player(me.x, me.y, "#c8ff3a", "FJ", holder < 0 ? "#fff" : null, "Tap me", clock);
     // coaching: where to tap next
@@ -173,13 +177,67 @@
         say("Tipped away! A full-stretch save. Place it further from where he stands.");
         window.fjEvent && fjEvent("game-save");
       }
-      replay = { pts: move.slice(), S }; showAna(S);
+      log.shots.push(S); log.moves.push(S.passes); replay = { pts: move.slice(), S }; showAna(S);
       return;
     }
-    const m = ball.to; ball.to = null; holder = m.id; move.push({ x: m.x, y: m.y, who: PRJ[m.id].id, t: clock });
+    const m = ball.to; ball.to = null; holder = m.id; log.passes++; move.push({ x: m.x, y: m.y, who: PRJ[m.id].id, t: clock });
     if (!m.unlocked) { m.unlocked = true; updUnlocked(); }
     openCard(m.id);
     say(m.x >= 60 ? `Into the final third: Match ${PRJ[m.id].id} has it. Now tap the goal to shoot!` : `Lovely ball to Match ${PRJ[m.id].id}. Keep passing: get it to 05 or 06, past the dashed line, then shoot.`);
+  }
+  function drawShotMap() {
+    log.shots.forEach(S => {
+      const [ax, ay] = P(S.from.x, S.from.y), [bx, by] = P(100.5, S.ty), r = Math.max(10, 2.2 * sc) + 7 + S.xg * 50, goal = S.outcome === "goal";
+      cx.strokeStyle = goal ? "rgba(255,255,255,.55)" : "rgba(255,176,32,.45)"; cx.lineWidth = 1.5; cx.setLineDash(goal ? [] : [4, 4]);
+      cx.beginPath(); cx.moveTo(ax, ay); cx.lineTo(bx, by); cx.stroke(); cx.setLineDash([]);
+      cx.beginPath(); cx.arc(ax, ay, r, 0, 7); cx.fillStyle = goal ? "rgba(200,255,58,.55)" : "rgba(255,176,32,.12)"; cx.fill();
+      cx.strokeStyle = goal ? "#c8ff3a" : "#ffb020"; cx.lineWidth = 2; cx.stroke();
+    });
+  }
+  function endMatch() {
+    ft = true; holder = -1; ball.x = 50; ball.y = 32; kp.mode = null; hideAna(); gameCloseCard();
+    $("g-clock").textContent = "FT";
+    window.FJSound && window.FJSound.play("fulltime");
+    say(goals ? `Full time! ${goals} goal${goals > 1 ? "s" : ""} on the board. Here is how the match went.` : "Full time! Goalless. Here is how the match went.");
+    window.fjEvent && fjEvent("game-fulltime");
+    showFT();
+  }
+  const ftEl = document.createElement("div"); ftEl.className = "g-ana g-ft"; ftEl.setAttribute("role", "dialog"); ftEl.setAttribute("aria-label", "Full-time analysis"); sec.appendChild(ftEl);
+  function showFT() {
+    const sh = log.shots, n = sh.length, xg = sh.reduce((a, S) => a + S.xg, 0), saved = sh.filter(S => S.outcome !== "goal").length;
+    const tried = log.passes + log.lost, acc = tried ? Math.round(100 * log.passes / tried) : 0, unl = mates.filter(m => m.unlocked).length;
+    const best = n ? sh.slice().sort((a, b) => b.xg - a.xg)[0] : null, longest = log.moves.length ? Math.max(...log.moves) : 0;
+    const avgD = n ? sh.reduce((a, S) => a + S.dist, 0) / n : 0, diff = goals - xg;
+    const verdict = !n ? "No shots: you kept the ball but never tested the keeper. Get it to 05 or 06 and shoot."
+      : diff > .5 ? `Clinical. ${goals} goal${goals === 1 ? "" : "s"} from ${xg.toFixed(2)} expected goals: you finished better than the chances deserved.`
+      : diff < -.5 ? `Wasteful. ${xg.toFixed(2)} expected goals but ${goals} scored: the keeper won this one.`
+      : `About what the chances deserved: ${goals} goal${goals === 1 ? "" : "s"} from ${xg.toFixed(2)} expected goals.`;
+    const tip = !n ? "" : avgD > 25 ? `Your average shot came from ${avgD.toFixed(1)} m. Shots from that far give the keeper time to get across, so place them away from where he stands.`
+      : "Shots from closer in leave the keeper less time to react; you made good use of that.";
+    const Sd = window.Season && window.Season.S, r2 = Sd && Sd.p2 && Sd.p2.results;
+    ftEl.innerHTML = `<button class="x" type="button" aria-label="Close analysis">✕</button>
+      <div class="k">Full time · match analysis</div>
+      <h3>FJ ${goals} <em class="goal">·</em> ${saved} saved</h3>
+      <div class="ga">${[[goals, goals === 1 ? "Goal" : "Goals"], [n, n === 1 ? "Shot" : "Shots"], [xg.toFixed(2), "Expected goals (xG)"],
+        [tried ? `${acc}%` : "None", tried ? `Pass accuracy (${log.passes}/${tried})` : "Passes played"], [`${unl}/6`, "Matches unlocked"], [longest, "Longest move (passes)"]]
+        .map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>
+      <p><b>Verdict.</b> ${verdict}</p>
+      ${best ? `<p><b>Best chance:</b> ${best.chain.join(" → ")}, xG ${best.xg.toFixed(2)} from ${best.dist.toFixed(1)} m, ${best.outcome === "goal" ? "scored" : best.outcome === "caught" ? "caught by the keeper" : "saved"}. ${tip}</p>` : ""}
+      ${log.lost ? `<p>${log.lost} pass${log.lost === 1 ? " was" : "es were"} intercepted: the defenders read passes played across their path.</p>` : ""}
+      ${goals && r2 ? `<p class="ga-data"><b>In the real data</b> (Match 02): each Leeds goal lifted net supporter sentiment by about ${r2.effect.for.mean.toFixed(2)}, and wins ended matches at ${r2.end_of_match_by_result.W.mean.toFixed(2)} against ${r2.end_of_match_by_result.L.mean.toFixed(2)} in defeats. <a href="matches/02-match-emotion-leeds">See Match 02 →</a></p>` : ""}
+      <small>On the pitch: every shot, sized by xG. Filled = goal, outlined = saved. xG here is a simple distance-and-angle formula for the game.</small>
+      <div class="ft-btns"><button type="button" class="ft-again">Play again</button><a href="#season">Explore the six matches ↓</a></div>`;
+    ftEl.querySelector(".x").addEventListener("click", () => ftEl.classList.remove("show"));
+    ftEl.querySelector(".ft-again").addEventListener("click", restart);
+    ftEl.classList.add("show");
+  }
+  function restart() {
+    ft = false; ht = false; goals = 0; clock = 0; passes = 0; holder = -1; after = null; replay = null; netT = 0; kp.mode = null;
+    log.shots = []; log.passes = 0; log.lost = 0; log.moves = [];
+    ball.t = 1; ball.shot = false; ball.to = null; startMove();
+    $("g-score").textContent = 0; $("g-clock").textContent = "0'"; ftEl.classList.remove("show");
+    say("Kick-off. You have the ball: tap a numbered teammate to pass and open their match.");
+    window.FJSound && window.FJSound.play("whistle");
   }
   function updUnlocked() { $("g-unl").textContent = mates.filter(m => m.unlocked).length + "/6"; }
   function flash() { const g = $("g-goal"); g.classList.remove("on"); void g.offsetWidth; g.classList.add("on"); }
@@ -187,7 +245,7 @@
     const p = PRJ[i], s = STATUS[p.id];
     $("gc-k").textContent = "MATCH " + p.id + " · UNLOCKED"; $("gc-h").textContent = p.title; $("gc-p").textContent = p.q;
     const st = $("gc-s"); st.textContent = s[1]; st.className = "pill " + s[0];
-    $("gc-a").href = "matches/" + p.slug + ".html"; $("g-card").classList.add("show");
+    $("gc-a").href = "matches/" + p.slug; $("g-card").classList.add("show");
   }
   const ana = document.createElement("div"); ana.className = "g-ana"; ana.setAttribute("role", "dialog"); ana.setAttribute("aria-label", "Shot analysis"); sec.appendChild(ana);
   function hideAna() { ana.classList.remove("show"); replay = null; }
@@ -203,7 +261,7 @@
         .map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>
       <p>${goal ? `It was ${kind}, placed ${m(S.placed)} from where the keeper stood. He dived ${m(S.dive)} and finished ${m(S.short)} short.`
                : `It was ${kind}, placed ${m(S.placed)} from the keeper. He dived ${m(S.dive)} and got ${S.outcome === "caught" ? "his body behind it" : "a glove to it"}. Closer in, or further from where he stands, beats him.`}</p>
-      ${goal && r2 ? `<p class="ga-data"><b>In the real data</b> (Match 02): after a Leeds goal, net supporter sentiment rises ${r2.effect.for.mean > 0 ? "+" : ""}${r2.effect.for.mean.toFixed(2)} and the live match thread is loudest about ${r2.lag_minutes.for} minutes later. <a href="matches/02-match-emotion-leeds.html">See Match 02 →</a></p>` : ""}
+      ${goal && r2 ? `<p class="ga-data"><b>In the real data</b> (Match 02): after a Leeds goal, net supporter sentiment rises ${r2.effect.for.mean > 0 ? "+" : ""}${r2.effect.for.mean.toFixed(2)} and the live match thread is loudest about ${r2.lag_minutes.for} minutes later. <a href="matches/02-match-emotion-leeds">See Match 02 →</a></p>` : ""}
       <small>Dashed line: the move. Arrow: the shot. Circle: xG. xG here is a simple distance-and-angle formula for the game, not a model fitted to real shots.</small>`;
     ana.querySelector(".x").addEventListener("click", hideAna);
     ana.classList.add("show");
@@ -212,7 +270,7 @@
   cv.addEventListener("pointerdown", e => {
     const r = cv.getBoundingClientRect(), [x, y] = inv(e.clientX - r.left, e.clientY - r.top);
     if (Math.hypot(me.x - x, me.y - y) < (vert ? 5.5 : 4.5) && window.FJCard) { window.FJCard.open(); return; }   // FJ is me: open my player card
-    if (ball.t < 1 || after) return;
+    if (ft || ball.t < 1 || after) return;
     if (x > 91 && y > 20 && y < 44) {
       const src = holder >= 0 ? mates[holder] : me;
       if (src.x < 60) { say("Too far out to shoot. Pass to 05 or 06 first (past the dashed line), then tap the goal."); return; }
@@ -237,6 +295,6 @@
   new IntersectionObserver(es => { running = es[0].isIntersecting; last = performance.now(); }).observe(sec);
   addEventListener("resize", resize); resize(); if (document.fonts) document.fonts.ready.then(resize); updUnlocked();
   // accessible route: the match chips open the same card
-  document.querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.pick; passes++; hideAna(); move = [{ x: me.x, y: me.y, who: "FJ", t: clock }, { x: mates[i].x, y: mates[i].y, who: PRJ[i].id, t: clock }]; mates[i].unlocked = true; updUnlocked(); holder = i; openCard(i); say(`Straight to Match ${PRJ[i].id}: ${PRJ[i].title}.`); }));
+  document.querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.pick; if (ft) { ftEl.classList.remove("show"); restart(); } passes++; hideAna(); move = [{ x: me.x, y: me.y, who: "FJ", t: clock }, { x: mates[i].x, y: mates[i].y, who: PRJ[i].id, t: clock }]; mates[i].unlocked = true; updUnlocked(); holder = i; openCard(i); say(`Straight to Match ${PRJ[i].id}: ${PRJ[i].title}.`); }));
   requestAnimationFrame(frame);
 })();

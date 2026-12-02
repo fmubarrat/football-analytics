@@ -672,3 +672,8 @@ button.mono-big:hover { text-shadow: 0 0 24px rgba(200,255,62,.5); }
   .g-ana.show { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) { .g-ana { transition: none; } }
+
+.g-ft .ft-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 12px; }
+.g-ft .ft-again { font: 800 .95rem var(--f-display); letter-spacing: .1em; text-transform: uppercase; color: #071006; background: var(--lime); border: 0; border-radius: 3px; padding: 10px 16px; cursor: pointer; }
+.g-ft .ft-again:focus-visible { outline: 2px solid var(--chalk); outline-offset: 2px; }
+.g-ft .ft-btns a { color: var(--lime); font-family: var(--f-mono); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; }

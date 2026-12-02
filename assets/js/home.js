@@ -12,7 +12,7 @@
     if (el) el.textContent = `${w[ft]} ${ft === 1 ? "has" : "have"} results; ${w[ids.length - ft].toLowerCase()} ${ids.length - ft === 1 ? "is" : "are"} still in play. Each page says exactly what is done, what was tested and what cannot be claimed yet.` + (callTally().made ? ` Your calls so far: ${callTally().right} of ${callTally().decided} right.` : " Each match lets you call the result before you see it."); }
   // fixtures
   document.getElementById("fixtures").innerHTML = P.map(p => `
-    <a class="fx" href="matches/${p.slug}.html">
+    <a class="fx" href="matches/${p.slug}">
       <span class="md">MATCH<b>${p.id}</b></span>
       <span class="t">${p.title}${seen.includes(p.id) ? '<span class="seen">✓ WATCHED</span>' : ""}${callTag(p.id)}<small>${p.sub}</small></span>
       ${pill(p.id)}<span class="go" aria-hidden="true">→</span>
@@ -60,7 +60,7 @@
     passes.forEach(ps => ps.el.classList.toggle("hot", ps.a === i || ps.b === i));
     const titles = Object.fromEntries(P.map(x => [x.id, x]));
     card.innerHTML = `<div class="pos">No. ${p.k} · ${p.pos}</div><h3>${p.t}</h3><p>${p.d}</p>
-      <div class="links">${p.m.map(id => `<a href="matches/${titles[id].slug}.html">Match ${id} · ${titles[id].short}</a>`).join("")}</div>`;
+      <div class="links">${p.m.map(id => `<a href="matches/${titles[id].slug}">Match ${id} · ${titles[id].short}</a>`).join("")}</div>`;
   }
   select(5);
 })();

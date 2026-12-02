@@ -138,8 +138,8 @@
     ? scene("90'", "Full time", "Findings", p6Findings()) + scene("90+'", "Post-match", "Limits", limits)
     : done ? scene("90'", "Full time", "Final whistle", `<p>The results above are final for this match.</p>`) : "";
   const nextCard = next
-    ? `<a class="nu" href="${next.slug}.html"><span class="kicker">Next match · ${next.id}</span><b>${next.title}</b><span class="arrow">Walk out →</span></a>`
-    : `<a class="nu" href="../index.html#season"><span class="kicker">Season over</span><b>Back to the fixtures</b><span class="arrow">→</span></a>`;
+    ? `<a class="nu" href="${next.slug}"><span class="kicker">Next match · ${next.id}</span><b>${next.title}</b><span class="arrow">Walk out →</span></a>`
+    : `<a class="nu" href="../#season"><span class="kicker">Season over</span><b>Back to the fixtures</b><span class="arrow">→</span></a>`;
   root.innerHTML = `
     <div class="bug"><button class="b-fj" type="button" data-card aria-label="Open Fayek Jamee's player card" title="Open my player card">FJ</button><span class="b-m">Match ${p.id}</span><b class="b-t" id="mclock">PRE</b><span class="b-s ${done ? "ft" : "live"}">${done ? "FT" : "● LIVE"}</span></div>
     <div class="l3" id="l3" role="status"><b id="l3k">Pre-match</b><span id="mlabel">The tunnel. Scroll to walk out.</span></div>
@@ -147,7 +147,7 @@
       <div class="op-lights" aria-hidden="true"></div>
       ${opArt()}
       <div class="wrap op-txt">
-        <a class="back" href="../index.html#season">← The Season</a>
+        <a class="back" href="../#season">← The Season</a>
         <div class="op-strip"><b>Match ${p.id}</b><span>${STORY[id]}</span></div>
         <h1>${p.title}</h1>
         <p class="op-q">${p.q}</p>
@@ -165,8 +165,8 @@
       <div class="kicker rv">After the match</div>
       <div class="tech rv">${p.tech.map(t => `<span>${t}</span>`).join("")}</div>
       <p class="chart-cap rv" style="margin-top:12px">Code lives in my research repository and will be published alongside the results.</p>
-      <div class="next-up rv">${nextCard}<a class="nu ghosty" href="../index.html#matchday"><span class="kicker">Back to the pitch</span><b>Play the opening game</b><span class="arrow">⚽</span></a></div>
-      ${prev ? `<p style="margin-top:18px"><a class="more" href="${prev.slug}.html">← Previous: Match ${prev.id} · ${prev.short}</a></p>` : ""}
+      <div class="next-up rv">${nextCard}<a class="nu ghosty" href="../#matchday"><span class="kicker">Back to the pitch</span><b>Play the opening game</b><span class="arrow">⚽</span></a></div>
+      ${prev ? `<p style="margin-top:18px"><a class="more" href="${prev.slug}">← Previous: Match ${prev.id} · ${prev.short}</a></p>` : ""}
     </div></section>`;
 
   root.classList.toggle("is-ft", done);

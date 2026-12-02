@@ -1,4 +1,6 @@
 /* Navigation, mobile menu, active section, quick scroll reveal. */
+// clean addresses: /matches/01-sentiment-benchmark instead of ...html (GitHub Pages serves both)
+if (/^https?:$/.test(location.protocol) && /\.html$/.test(location.pathname)) { try { history.replaceState(null, "", location.pathname.replace(/(index)?\.html$/, "") + location.search + location.hash); } catch (e) {} }
 window.fjEvent = name => { try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path: name, title: name, event: true }); } catch (e) {} };
 (function () {
   const btn = document.querySelector(".menu-btn"), links = document.querySelector(".nav-links");
