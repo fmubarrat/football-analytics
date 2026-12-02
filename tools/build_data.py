@@ -64,7 +64,7 @@ S["p1"] = dict(n_train=csv_rows("pool_train.csv"), n_test=csv_rows("pool_test.cs
                ai_labels=sum(lines(f) for f in glob.glob(os.path.join(RES, "p1_benchmark", "llm_labels", "train_*.txt"))),
                human_labels=os.path.exists(os.path.join(RES, "p1_benchmark", "human_labels_test.json")),
                model_trained=os.path.exists(os.path.join(OUTS, "p1", "model_sentiment")),
-               results=p1 if (p1 and not p1.get("provisional")) else None)
+               results=({k: v for k, v in p1.items() if k != "errors"} if (p1 and not p1.get("provisional")) else None))
 
 # ---- P2 match timeline
 p2 = load(os.path.join(OUTS, "p2", "p2_results.json"))

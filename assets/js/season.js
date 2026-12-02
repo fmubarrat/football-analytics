@@ -12,7 +12,7 @@
   const fmtDate = s => new Date(s).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
   const STATUS = {
-    "01": S.p1 && S.p1.results ? ["ft", "Full time"] : ["live", "Model training · human labels pending"],
+    "01": S.p1 && S.p1.results ? (S.p1.results.pilot ? ["live", `Pilot result · ${S.p1.results.n_human} of ${S.p1.n_test || 200} labelled`] : ["ft", "Full time"]) : ["live", "Model training · human labels pending"],
     "02": S.p2 && S.p2.results ? ["ft", "Full time"] : ["live", "Data collected · scoring pending"],
     "03": S.p3 && S.p3.results ? ["ft", "Full time"] : ["live", "Data collection in progress"],
     "04": S.p4 && S.p4.results ? ["ft", "Full time"] : ["live", "Data collected · scoring pending"],
@@ -101,7 +101,7 @@
         <tbody>${sys.map(k => `<tr><td class="sys">${k}</td>${cell("sentiment", k, "macro_f1")}${r && r.topic[k] ? cell("topic", k, "macro_f1") : '<td class="v"><span class="dash">' + (r ? "n/a" : "— —") + "</span></td>"}${
           k === "AI-drafted labels" || k === "Twitter-RoBERTa" ? (r ? `<td class="v">${((r.sarcasm[k === "Twitter-RoBERTa" ? "Twitter-RoBERTa irony" : k] || {}).f1 * 100 || 0).toFixed(1)}</td>` : '<td class="v"><span class="dash">— —</span></td>') : '<td class="v"><span class="dash">n/a</span></td>'}</tr>`).join("")}</tbody>
       </table></div>
-      <div style="margin-top:14px">${r ? `<span class="pill ft">Scored on ${n(r.n_test)} human-labelled comments</span>` : await_("Awaiting human annotation · final evaluation pending")}</div>
+      <div style="margin-top:14px">${r ? (r.pilot ? `<span class="pill live">Pilot: scored on ${n(r.n_human)} blind human labels · intervals are wide</span>` : `<span class="pill ft">Scored on ${n(r.n_test)} human-labelled comments</span>`) : await_("Awaiting human annotation · final evaluation pending")}</div>
       <div class="flow">
         <div><b>${n(S.p1 && S.p1.ai_labels)}</b><span>training labels drafted with an AI assistant</span></div>
         <div><b>${n(S.p1 && S.p1.n_test)}</b><span>test comments, labelled blind by me</span></div>
@@ -217,7 +217,7 @@
   const CALLS = {
     "01": { q: "Which system will read supporter sentiment best against my blind human labels?",
             opts: ["VADER", "Twitter-RoBERTa", "Zero-shot NLI", "Fine-tuned DistilRoBERTa"],
-            ans: (() => { const r = S.p1 && S.p1.results && S.p1.results.sentiment; if (!r) return null;
+            ans: (() => { const r = S.p1 && S.p1.results && !S.p1.results.pilot && S.p1.results.sentiment; if (!r) return null;
               const best = Object.keys(r).filter(k => k !== "AI-drafted labels").sort((a, b) => r[b].macro_f1 - r[a].macro_f1)[0];
               const k = ["VADER", "Twitter-RoBERTa", "Zero-shot", "Fine-tuned"].findIndex(o => best.indexOf(o) === 0); return k < 0 ? null : k; })(),
             why: () => { const r = S.p1.results.sentiment, b = Object.keys(r).filter(k => k !== "AI-drafted labels").sort((x, y) => r[y].macro_f1 - r[x].macro_f1)[0];

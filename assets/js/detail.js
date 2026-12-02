@@ -5,7 +5,7 @@
   const root = document.getElementById("report");
   const prev = P[i - 1], next = P[i + 1];
   const STORY = { "01": "The opening whistle", "02": "The goal that changes everything", "03": "Before the gates open", "04": "The protest", "05": "The view from the directors\u2019 box", "06": "Full time" };
-  const done = !!(S["p" + +id] && (S["p" + +id].results || S["p" + +id].data)) && !(id === "01" && !(S.p1 && S.p1.results));
+  const done = !!(S["p" + +id] && (S["p" + +id].results || S["p" + +id].data)) && !(id === "01" && !(S.p1 && S.p1.results && !S.p1.results.pilot));
   // a scene of the film: minute on the clock, label, heading, body
   const scene = (min, label, title, html, wide) => `<section class="scene" data-min="${min}"><div class="ghost" aria-hidden="true">${min}</div>
     <div class="wrap ${wide ? "" : "scene-grid"}"><div class="scene-head rv"><div class="kicker">${min} · ${label}</div><h2>${title}</h2></div><div class="scene-body rv">${html}</div></div></section>`;
@@ -32,8 +32,8 @@
       return svg("floor", `<g class="fillin">${sys.map((_, k) => `<rect x="0" y="${60 + k * 120}" width="1050" height="120" opacity="${k % 2 ? .5 : 1}"/>`).join("")}</g>
         <g class="ln">${[0, 1, 2, 3, 4, 5].map(k => L(`M0 ${60 + k * 120}H1050`, .05 + k * .08)).join("")}${L("M940 40V680", .6, "finish")}</g>
         ${sys.map((n, k) => { const v = f1(k), y = 60 + k * 120;
-          return T(500, y + 70, n, .7 + k * .08) + (v == null ? T(985, y + 78, "?", 1 + k * .1, "big") : `<rect class="bar" x="0" y="${y + 86}" width="${(v * 920).toFixed(0)}" height="14" style="--d:${1 + k * .1}s"/>` + T(985, y + 78, v.toFixed(2), 1 + k * .1, "big")); }).join("")}
-        ${T(500, 30, r ? "SENTIMENT MACRO-F1 VS BLIND HUMAN LABELS" : "FIVE SYSTEMS · RESULTS AFTER THE HUMAN LABELS", .5)}`);
+          return T(500, y + 70, n, .7 + k * .08) + (v == null ? T(955, y + 78, "?", 1 + k * .1, "big") : `<rect class="bar" x="0" y="${y + 86}" width="${(v * 920).toFixed(0)}" height="14" style="--d:${1 + k * .1}s"/>` + T(955, y + 78, v.toFixed(2), 1 + k * .1, "big")); }).join("")}
+        ${T(500, 30, r ? (S.p1.results.pilot ? `PILOT · SENTIMENT MACRO-F1 · ${S.p1.results.n_human} BLIND LABELS` : "SENTIMENT MACRO-F1 VS BLIND HUMAN LABELS") : "FIVE SYSTEMS · RESULTS AFTER THE HUMAN LABELS", .5)}`);
     }
     if (id === "02" && S.p2 && S.p2.results) {   // the average mood curve around a goal, for and against
       const st = S.p2.results.study, vol = st.for.vol.mean, vmax = Math.max(...vol);
@@ -83,7 +83,7 @@
   }
 
   const RESULTS = {
-    "01": () => S.p1 && S.p1.results ? "" : (() => {
+    "01": () => S.p1 && S.p1.results ? p1Results() : (() => {
       const P1 = S.p1 || {}, steps = [
         [true, `Annotation pool of ${n((P1.n_train || 0) + (P1.n_test || 0))} comments sampled from Leeds United, Manchester United and other club communities, with links, bots and deleted text removed`],
         [!!P1.ai_labels, `${n(P1.ai_labels)} training labels drafted with an AI assistant, and disclosed as such`],
@@ -159,7 +159,7 @@
     ${scene("15'", "First half", "How it was played", `<ol class="plays">${p.method.map(m => `<li>${m}</li>`).join("")}</ol>`)}
     <section class="scene" data-min="45'"><div class="ghost" aria-hidden="true">HT</div><div class="wrap"><div class="scene-head rv"><div class="kicker">45' · Half-time</div><h2>${id === "05" ? "The dashboard" : "The match in data"}</h2></div><div class="panel rv vis" id="vis"></div></div></section>
     ${scene("60'", "Your call", "Call it before you see it", `<div class="call" id="call"><p class="cq">${CALLS[id].q}</p><div class="opts" role="group" aria-label="Your prediction">${CALLS[id].opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join("")}</div><div class="call-out" id="call-out" aria-live="polite"></div></div>`)}
-    ${resHTML ? scene("70'", "Second half", done ? "The result" : "Where it stands", resHTML) : ""}
+    ${resHTML ? scene("70'", "Second half", done ? "The result" : id === "01" && S.p1 && S.p1.results ? "Pilot result" : "Where it stands", resHTML) : ""}
     ${ending}
     <section class="scene post" data-min="FT"><div class="wrap">
       <div class="kicker rv">After the match</div>
@@ -195,7 +195,7 @@
   const r2 = S.p2 && S.p2.results, r3 = S.p3 && S.p3.results, r4 = S.p4 && S.p4.results, r6 = S.p6 && S.p6.results;
   const SAY = {
     "01": { "0'": "Can general sentiment tools read supporter sarcasm?", "15'": "Five systems, one blind human-labelled test set",
-            "45'": "The benchmark board", "70'": "Pipeline built; blind test labels come next" },
+            "45'": "The benchmark board", "70'": S.p1 && S.p1.results ? (S.p1.results.pilot ? `Pilot result: ${S.p1.results.n_human} blind labels` : "The benchmark result") : "Pipeline built; blind test labels come next" },
     "02": { "0'": "How fast does mood swing when a goal goes in?", "15'": "Every comment placed on the match clock",
             "45'": r2 ? `Average response to ${n(r2.goal_counts.for + r2.goal_counts.against)} goals` : "The goal-response study",
             "70'": r2 ? `Volume peaks ${r2.lag_minutes.for} minutes after a goal; mood moves about ±${Math.max(Math.abs(r2.effect.for.mean), Math.abs(r2.effect.against.mean)).toFixed(1)}` : "Scoring in progress",
@@ -299,6 +299,26 @@
         yFormat: v => v.toFixed(1), tipFormat: v => v.toFixed(2) });
     };
     sel.addEventListener("change", draw); draw();
+  }
+  function p1Results() {
+    const r = S.p1.results, se = r.sentiment, f = v => v.toFixed(2), ci = c => `${f(c[0])} to ${f(c[1])}`;
+    const sys = Object.keys(se).sort((a, b) => se[b].macro_f1 - se[a].macro_f1);
+    const off = sys.filter(k => k !== "AI-drafted labels")[0], ft = se["Fine-tuned DistilRoBERTa"], va = se["VADER"];
+    const bs = r.sentiment_by_sarcasm, tw = bs["Twitter-RoBERTa"], ir = r.sarcasm["Twitter-RoBERTa irony"], ai = r.sarcasm["AI-drafted labels"];
+    const nSar = Math.round(r.sarcasm_rate_ref * r.n_human), tops = Object.keys(r.topic).sort((a, b) => r.topic[b].macro_f1 - r.topic[a].macro_f1);
+    const pilot = r.pilot ? `<div class="note" style="margin-top:0;margin-bottom:16px"><b>Pilot result.</b> Scored on the first ${r.n_human} of ${S.p1.n_test} test comments that I have labelled blind. The intervals are wide, and the ranking can change as labelling continues; the claims below are limited to what ${r.n_human} comments support.</div>` : "";
+    return `${pilot}<div class="facts" style="margin-top:0"><div><b>${r.n_human}</b><span>comments labelled blind${r.pilot ? " so far" : ""}</span></div><div><b>${Math.round(r.sarcasm_rate_ref * 100)}%</b><span>of them sarcastic, by my reading</span></div>
+      <div><b>${f(r.kappa_ai_vs_ref.sentiment)}</b><span>agreement of AI-drafted labels with mine (Cohen's κ, sentiment)</span></div></div>
+      <div class="panel" style="margin-top:14px"><h4>Sentiment, macro-F1 against my blind labels (95% bootstrap interval)</h4><table class="bench"><thead><tr><th>System</th><th style="text-align:center">Macro-F1</th><th style="text-align:center">95% interval</th><th style="text-align:center">Accuracy</th></tr></thead>
+      <tbody>${sys.map(k => `<tr><td class="sys">${k}</td><td class="v">${f(se[k].macro_f1)}</td><td class="v">${ci(se[k].ci)}</td><td class="v">${Math.round(se[k].acc * 100)}%</td></tr>`).join("")}</tbody></table></div>
+      <div class="txt" style="margin-top:18px">
+      <p><b>A general lexicon reads supporters badly.</b> VADER scores ${f(va.macro_f1)} (${ci(va.ci)}), the lowest of the five. Its interval only just overlaps that of the best off-the-shelf model.</p>
+      <p><b>The best off-the-shelf model is only moderate.</b> ${off} reaches ${f(se[off].macro_f1)} (${ci(se[off].ci)}). Its accuracy falls from ${Math.round(tw.plain * 100)}% on plain comments to ${Math.round(tw.sarcastic * 100)}% on the ${nSar} sarcastic ones, the pattern the benchmark was built to test, though ${nSar} comments are too few to call it settled.</p>
+      <p><b>Fine-tuning on AI-drafted labels did not help, at least not yet.</b> The fine-tuned DistilRoBERTa scores ${f(ft.macro_f1)} (${ci(ft.ci)}), not better than the off-the-shelf model. With ${r.n_human} comments the two cannot be separated.</p>
+      <p><b>Sarcasm detectors miss most sarcasm.</b> I marked ${Math.round(r.sarcasm_rate_ref * 100)}% of comments as sarcastic. A dedicated irony model finds few of them (F1 ${f(ir.f1)}), and the AI-drafted labels flagged only ${ai.flagged}.</p>
+      <p><b>AI-drafted labels are useful but not a substitute for people.</b> They score highest, ${f(se["AI-drafted labels"].macro_f1)}, yet agree with my labels only moderately (κ ${f(r.kappa_ai_vs_ref.sentiment)} for sentiment, ${f(r.kappa_ai_vs_ref.topic)} for topic). That is why the test set is labelled blind by a person, and why models trained on those labels inherit their errors.</p>
+      <p><b>Topic is hard for every system.</b> The best topic macro-F1 is ${f(r.topic[tops[0]].macro_f1)} (${tops[0]}); several of the eight topics have only one to six examples so far, so topic scores are the least stable part of this pilot.</p>
+      <p class="chart-cap">Sentiment and topic labels are mine, made without seeing any system's output. The AI-drafted labels were produced by an AI assistant (Claude) and are disclosed as such. No comment text is published.</p></div>`;
   }
   function p3Results() {
     const r = S.p3.results, c = r.coef, A = r.ablation, rg = A.Ridge, gb = A["Gradient boosting"], pp = v => (v * 100).toFixed(2);
