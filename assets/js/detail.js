@@ -72,19 +72,16 @@
   root.innerHTML = `
     <div class="bug" aria-hidden="true"><span class="b-fj">FJ</span><span class="b-m">Match ${p.id}</span><b class="b-t" id="mclock">PRE</b><span class="b-s ${done ? "ft" : "live"}">${done ? "FT" : "● LIVE"}</span></div>
     <div class="l3" id="l3" role="status"><b id="l3k">Pre-match</b><span id="mlabel">The tunnel. Scroll to walk out.</span></div>
-    <section class="walkout" id="walkout" aria-label="Match ${p.id} introduction">
-      <div class="stage">
-        <div class="tun l" aria-hidden="true"></div><div class="tun r" aria-hidden="true"></div>
-        <div class="lamps" id="lamps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="exit" id="exit" aria-hidden="true"></div>
-        <div class="walk-txt" id="walktxt">
-          <a class="back" href="../index.html#season">← The Season</a>
-          <div class="kicker">Match ${p.id} · ${STORY[id]}</div>
-          <h1>${p.title}</h1>
-          <div class="meta">${pill(p.id)}</div>
-          <div class="scroll-cue">Scroll to walk out ↓</div>
-        </div>
-        <div class="whiteout" id="whiteout" aria-hidden="true"></div>
+    <section class="opener" id="opener" aria-label="Match ${p.id} introduction">
+      <div class="op-lights" aria-hidden="true"></div>
+      <svg class="op-pitch" viewBox="-30 -30 1110 740" aria-hidden="true"><g class="stripes"><rect x="0" y="0" width="52.5" height="680"/><rect x="105" y="0" width="52.5" height="680"/><rect x="210" y="0" width="52.5" height="680"/><rect x="315" y="0" width="52.5" height="680"/><rect x="420" y="0" width="52.5" height="680"/><rect x="525" y="0" width="52.5" height="680"/><rect x="630" y="0" width="52.5" height="680"/><rect x="735" y="0" width="52.5" height="680"/><rect x="840" y="0" width="52.5" height="680"/><rect x="945" y="0" width="52.5" height="680"/></g><g class="ln"><rect pathLength="1" x="0" y="0" width="1050" height="680" style="--d:.05s"/><line pathLength="1" x1="525" y1="0" x2="525" y2="680" style="--d:.3s"/><circle pathLength="1" cx="525" cy="340" r="91.5" style="--d:.45s"/><rect pathLength="1" x="0" y="138.5" width="165" height="403" style="--d:.55s"/><rect pathLength="1" x="885" y="138.5" width="165" height="403" style="--d:.55s"/><rect pathLength="1" x="0" y="248.5" width="55" height="183" style="--d:.7s"/><rect pathLength="1" x="995" y="248.5" width="55" height="183" style="--d:.7s"/><path pathLength="1" d="M165 266.9 A91.5 91.5 0 0 1 165 413.1" style="--d:.8s"/><path pathLength="1" d="M885 266.9 A91.5 91.5 0 0 0 885 413.1" style="--d:.8s"/></g><circle class="spot" cx="525" cy="340" r="5"/></svg>
+      <div class="wrap op-txt">
+        <a class="back" href="../index.html#season">← The Season</a>
+        <div class="op-strip"><b>Match ${p.id}</b><span>${STORY[id]}</span></div>
+        <h1>${p.title}</h1>
+        <p class="op-q">${p.q}</p>
+        <div class="op-meta">${pill(p.id)}<a class="op-ko" href="#sc0">Kick off ↓</a></div>
+        <nav class="op-time" id="op-time" aria-label="Jump to a part of this match"></nav>
       </div>
     </section>
     ${scene("0'", "Kick-off", "The question", `<p class="q">${p.q}</p><div class="txt"><p>${p.desc}</p></div>${factsBox}`)}
@@ -151,22 +148,18 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -10% 0px" });
   document.querySelectorAll(".rv").forEach(e => io.observe(e));
-  const wo = document.getElementById("walkout"), lamps = [...document.querySelectorAll("#lamps i")];
   const clockEl = document.getElementById("mclock"), lab = document.getElementById("mlabel"), scenes = [...document.querySelectorAll(".scene")];
   let lastKey = null, l3t = null, ticking = false; const heard = new Set(); const l3 = document.getElementById("l3");
-  const exitEl = document.getElementById("exit"), walkEl = document.getElementById("walktxt"), fadeEl = document.getElementById("whiteout");
+  // chapter bar in the opener: one stop per scene, built from the scenes themselves
+  scenes.forEach((sc, k) => sc.id = "sc" + k);
+  document.getElementById("op-time").innerHTML = scenes.map((sc, k) => {
+    const kk = sc.querySelector(".kicker"), lbl = kk ? kk.textContent.split("·").pop().trim() : "";
+    return `<a href="#sc${k}" style="--d:${(1 + k * .07).toFixed(2)}s"><b>${sc.dataset.min === "FT" ? "FT" : sc.dataset.min}</b><span>${sc.dataset.min === "FT" ? "After the match" : lbl}</span></a>`; }).join("");
   function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
   function frame() {
     ticking = false;
     // read everything first, then write, so the browser lays out once per frame
-    const r = wo.getBoundingClientRect(), tops = scenes.map(sc => sc.getBoundingClientRect().top);
-    const pr = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
-    if (!reduce && r.bottom > 0) {
-      lamps.forEach((l, k) => { const z = (k / lamps.length + pr * 1.2) % 1; l.style.transform = `translate(-50%, ${4 + z * z * 30}vh) scale(${.3 + z * z * 3.2})`; l.style.opacity = Math.min(.9, z * 1.6); });
-      exitEl.style.transform = `translate(-50%,-50%) scale(${1 + pr * 2.4})`;
-      walkEl.style.opacity = Math.max(0, 1 - Math.max(0, pr - .35) * 2.2);
-      fadeEl.style.opacity = Math.max(0, Math.min(1, (pr - .62) * 2.8));
-    }
+    const tops = scenes.map(sc => sc.getBoundingClientRect().top);
     let cur = null;
     tops.forEach((t, k) => { if (t < innerHeight * .45) cur = scenes[k]; if (t < innerHeight * .8 && !scenes[k].classList.contains("cut")) scenes[k].classList.add("cut"); });
     const key = cur ? cur.dataset.min : "PRE";
@@ -175,9 +168,9 @@
       if (!heard.has(key)) { heard.add(key); sfx(key === "0'" ? "whistle" : key === "70'" && done ? "swell" : done && (key === "90'" || (key === "FT" && !heard.has("90'"))) ? "fulltime" : ""); }
       const k = cur && cur.querySelector(".kicker");
       document.getElementById("l3k").textContent = cur ? (k ? k.textContent.trim() : "Full time") : "Pre-match";
-      lab.textContent = cur ? (say(key) || (k ? k.textContent.split("·").pop().trim() : "")) : "The tunnel. Scroll to walk out.";
-      l3.classList.remove("on"); void l3.offsetWidth; l3.classList.add("on");
-      clearTimeout(l3t); l3t = setTimeout(() => l3.classList.remove("on"), 5200);
+      lab.textContent = cur ? (say(key) || (k ? k.textContent.split("·").pop().trim() : "")) : "Pre-match. Kick off when ready.";
+      l3.classList.remove("on"); clearTimeout(l3t);
+      if (cur) { void l3.offsetWidth; l3.classList.add("on"); l3t = setTimeout(() => l3.classList.remove("on"), 5200); }
     }
   }
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
