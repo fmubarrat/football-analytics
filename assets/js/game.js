@@ -84,7 +84,7 @@
     foes.forEach(f => player(f.x, f.y, "#d23a3a", "", null, "", clock));
     player(keeper.x, keeper.y, "#ffb020", "", null, "", clock);
     mates.forEach(m => player(m.x, m.y, m.unlocked ? "#c8ff3a" : "#e9f0ea", PRJ[m.id].id, m.id === holder ? "#c8ff3a" : (m.unlocked ? null : "rgba(200,255,58,.6)"), ["Benchmark", "Emotion", "Attendance", "£66", "Pulse", "Privacy"][m.id], clock));
-    player(me.x, me.y, "#c8ff3a", "FJ", holder < 0 ? "#fff" : null, "You", clock);
+    player(me.x, me.y, "#c8ff3a", "FJ", holder < 0 ? "#fff" : null, "Tap me", clock);
     const [bx, by] = P(ball.x, ball.y); cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(bx, by, Math.max(4.5, sc * .8), 0, 7); cx.fill(); cx.strokeStyle = "#000"; cx.lineWidth = 1; cx.stroke();
     requestAnimationFrame(frame);
   }
@@ -118,9 +118,15 @@
       if (src.x < 60) { say("Too far out. Work it into the final third first (past the dashed line)."); return; }
       ball.fx = ball.x; ball.fy = ball.y; ball.tx = 101; ball.ty = Math.max(28, Math.min(36, y)); ball.t = 0; ball.shot = true; holder = -1; gameCloseCard(); say("He shoots..."); return;
     }
+    if (Math.hypot(me.x - x, me.y - y) < (vert ? 5 : 4) && window.FJCard) { window.FJCard.open(); return; }
     let best = null, bd = vert ? 8 : 6;
     mates.forEach(m => { const d = Math.hypot(m.x - x, m.y - y); if (d < bd && m.id !== holder) { bd = d; best = m; } });
     if (best) { gameCloseCard(); pass(best); }
+  });
+  cv.addEventListener("pointermove", e => {
+    const r = cv.getBoundingClientRect(), [x, y] = inv(e.clientX - r.left, e.clientY - r.top);
+    const hot = Math.hypot(me.x - x, me.y - y) < 4 || mates.some(m => Math.hypot(m.x - x, m.y - y) < 4) || (x > 91 && y > 20 && y < 44);
+    cv.style.cursor = hot ? "pointer" : "";
   });
   // pause when off-screen
   new IntersectionObserver(es => { running = es[0].isIntersecting; last = performance.now(); }).observe(sec);
