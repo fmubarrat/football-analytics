@@ -1,5 +1,5 @@
-/* Opening trailer. A gate first ("Enter the stadium"): that tap is what lets the browser play sound.
-   Then about ten seconds of title cards under floodlights, scored: each floodlight clunks on, the crowd builds,
+/* Opening trailer: plays straight away, silently (browsers allow sound only after a tap); a tap turns the sound on.
+   About ten seconds of title cards under floodlights, scored: each floodlight clunks on, the crowd builds,
    a hit under each card, the kick-off whistle and a roar. Once per visit; any click or key skips it. */
 (function () {
   const t = document.getElementById("trailer"), html = document.documentElement, SND = () => window.FJSound;
@@ -19,28 +19,15 @@
     svg.appendChild(g);
   });
 
-  // the gate
-  t.classList.add("tr-wait");
-  const gate = document.createElement("div"); gate.className = "tr-gate";
-  gate.innerHTML = `<div class="tr-gate-in"><small>Season 2026 · Matchday</small>
-    <button class="tr-in" type="button"><span aria-hidden="true">🔊</span> Enter the stadium</button>
-    <button class="tr-quiet" type="button">Enter without sound</button>
-    <p id="tr-count">Starting without sound in 3…</p></div><button class="tr-pill" type="button" hidden><span aria-hidden="true">🔊</span> Tap for sound</button>`;
-  t.appendChild(gate);
-  setTimeout(() => { try { gate.querySelector(".tr-in").focus({ preventScroll: true }); } catch (e) {} }, 50);
-
+  // no gate: the intro plays straight away, silently, with a small "tap for sound" pill
   let begun = false, done = false, heard = false; const timers = [];
-  // nobody waits at the gate: after three seconds the intro starts on its own, silently
-  let left = 3; const cnt = gate.querySelector("#tr-count"), pill = gate.querySelector(".tr-pill");
-  const tick = setInterval(() => { left--; if (left > 0) cnt.textContent = `Starting without sound in ${left}…`; else { clearInterval(tick); begin(false, true); } }, 1000);
+  const pill = document.createElement("button"); pill.className = "tr-pill"; pill.type = "button"; pill.hidden = true;
+  pill.innerHTML = `<span aria-hidden="true">🔊</span> Tap for sound`;
   const at = (s, f) => timers.push(setTimeout(f, s * 1000));
   function begin(withSound, auto) {
-    if (begun) return; begun = true; clearInterval(tick);
+    if (begun) return; begun = true;
     const S = SND(); if (S && !auto) S.unlock(withSound); heard = withSound && !auto;
-    gate.querySelector(".tr-gate-in").remove(); gate.classList.add("out");
-    if (auto && S && S.on) { t.appendChild(pill); pill.hidden = false; }   // the pill lives on above the trailer
-    setTimeout(() => gate.remove(), 450);
-    t.classList.remove("tr-wait");
+    if (auto && S && S.on) { t.appendChild(pill); pill.hidden = false; }
     window.fjEvent && fjEvent(auto ? "intro-auto" : withSound ? "intro-sound" : "intro-quiet");
     if (S) {   // the score is always scheduled; it is silent until sound is unlocked
       S.ambience(0, .05);
@@ -61,8 +48,11 @@
     if (done) return; done = true;
     timers.forEach(clearTimeout);
     const S = SND();
-    clearInterval(tick);
-    if (!heard && S && e) S.unlock(S.on);           // skipped at the gate: the click still counts as the go-ahead for sound
+    if (!heard && S && e) { heard = true; S.unlock(S.on); }   // a click or key that skips the intro also counts as the go-ahead for sound
+    if (!heard && S && S.on) {   // watched silently to the end: start the crowd on the first tap on the page
+      const go = () => { removeEventListener("pointerdown", go, true); removeEventListener("keydown", go, true); S.unlock(true); S.ambience(.05, 1.2); S.play("flood"); };
+      addEventListener("pointerdown", go, true); addEventListener("keydown", go, true);
+    }
     if (S) S.ambience(.05, 1.2);
     window.fjEvent && fjEvent(e ? "trailer-skipped" : "trailer-watched");
     try { sessionStorage.setItem("fj-intro", "1"); } catch (er) {}
@@ -71,14 +61,12 @@
     setTimeout(() => t.remove(), 650);
   }
   function onKey(e) {
-    if (!begun && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); begin(!(e.target && e.target.classList && e.target.classList.contains("tr-quiet"))); return; }
     if (e.key === "Tab") return;
     end(e);
   }
-  gate.querySelector(".tr-in").addEventListener("click", e => { e.stopPropagation(); begin(true); });
-  gate.querySelector(".tr-quiet").addEventListener("click", e => { e.stopPropagation(); begin(false); });
   t.querySelector(".tr-skip").addEventListener("click", e => { e.stopPropagation(); end(e); });
   pill.addEventListener("click", e => { e.stopPropagation(); soundNow(); });
-  t.addEventListener("click", e => { if (!begun) begin(true); else if (!heard && SND() && SND().on) soundNow(); else end(e); });
+  t.addEventListener("click", e => { if (!heard && SND() && SND().on) soundNow(); else end(e); });
   addEventListener("keydown", onKey);
+  begin(false, true);
 })();
