@@ -4,7 +4,7 @@
   const id = document.body.dataset.id, i = P.findIndex(p => p.id === id), p = P[i];
   const root = document.getElementById("report");
   const prev = P[i - 1], next = P[i + 1];
-  const STORY = { "01": "Reading the terraces", "02": "The goal that changes everything", "03": "Before the gates open", "04": "The protest", "05": "The view from the directors\u2019 box", "06": "Full time" };
+  const STORY = { "01": "Reading the terraces", "02": "The goal that changes everything", "03": "Before the gates open", "04": "The protest", "05": "The view from the directors\u2019 box", "06": "Full time", "07": "The last fifteen minutes", "08": "Fresh legs", "09": "The last line" };
   const done = !!(S["p" + +id] && (S["p" + +id].results || S["p" + +id].data)) && !(id === "01" && !(S.p1 && S.p1.results && !S.p1.results.pilot));
   // a scene of the film: minute on the clock, label, heading, body
   const scene = (min, label, title, html, wide) => `<section class="scene" data-min="${min}"><div class="ghost" aria-hidden="true">${min}</div>
@@ -102,6 +102,9 @@
     "04": () => S.p4 && S.p4.results ? p4Results() : `<div class="note">The dated events come straight from r/reddevils post titles. The size and duration of the reaction will be estimated once the ${n(S.counts.reddevils_daily)} sampled comments are scored.</div>`,
     "05": () => "",
     "06": () => p6Results(),
+    "07": () => S.p7 && S.p7.results ? p7Results() : "",
+    "08": () => S.p8 && S.p8.results ? p8Results() : "",
+    "09": () => S.p9 && S.p9.results ? p9Results() : "",
   };
 
   const C = S.counts || {};
@@ -130,12 +133,30 @@
            ["Method", "HMAC-SHA256 pseudonyms, linkage by match and segment, k-anonymity audit, small-cell suppression"],
            ["Evaluation", "Re-identification risk and effect estimates before and after protection"],
            ["Club use", "A template for sharing fan data with researchers without exposing individuals"]],
+    "07": [["Data", "SkillCorner open broadcast tracking: 20 A-League 2024/25 matches, 10 frames a second"],
+           ["Method", "Distance, high-speed running and sprinting per tracked minute, by 15-minute block; transient fatigue after each player's peak 5 minutes"],
+           ["Evaluation", "Players resampled for 95% intervals"],
+           ["Player use", "Spotting when output drops, to plan substitutions, recovery and conditioning"]],
+    "08": [["Data", "StatsBomb open event data: 879 matches, 2004 to 2024"],
+           ["Method", "Same player as late substitute and as full-match starter; player and team-match fixed effects"],
+           ["Evaluation", "Errors clustered by match; checks by competition type and time window"],
+           ["Player use", "Evidence on how much late-match work is lost to fatigue, for rotation and substitution timing"]],
+    "09": [["Data", "21,545 non-penalty shots with freeze frames from the same 879 matches"],
+           ["Method", "Goal probability with and without three goalkeeper position measures"],
+           ["Evaluation", "Match-grouped cross-validation (AUC, log loss); odds ratios with match-clustered errors"],
+           ["Player use", "Positioning evidence for goalkeepers and goalkeeper coaches"]],
   };
   const factsBox = `<dl class="mfacts">${FACTS[id].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}<div><dt>Status</dt><dd>${window.Season.STATUS[id][1]}</dd></div></dl>`;
   const resHTML = RESULTS[id]();
   const limits = `<ul class="l"><li>The data is synthetic, so the effect sizes are chosen, not discovered. The point is the method, not the numbers.</li><li>A real release also needs a data protection impact assessment, a data-sharing agreement and ethical approval.</li><li>Differential privacy would add formal guarantees on top of suppression; it is a natural next step.</li></ul>`;
+  const LIMITS = {
+    "07": ["Broadcast tracking misses replays and close-ups (about a fifth of each block) and only 59% of positions are seen on camera; the rest are estimated by SkillCorner.", "Twenty matches from one league. The pattern matches earlier tracking studies, but the exact numbers are this sample's.", "Part of the dip after a peak spell may be the game calming down, not only tired players."],
+    "08": ["Substitutes may be told to press, so part of the gap may be role, not fatigue.", "Starters tired enough to be taken off are not in the comparison, which if anything makes the gap smaller than the true effect.", "Pressures are on-ball defensive actions recorded by analysts, not a physical measure."],
+    "09": ["These are associations: a keeper covering little of the goal is often a keeper already beaten by a pass or a cross.", "The freeze frame is one instant; it does not show the keeper's stance, balance or movement.", "Penalties are excluded: they need a different study."],
+  };
   const ending = id === "06"
     ? scene("90'", "Full time", "Findings", p6Findings()) + scene("90+'", "Post-match", "Limits", limits)
+    : LIMITS[id] && done ? scene("90'", "Full time", "Final whistle", `<p>The results above are final for this match.</p>`) + scene("90+'", "Post-match", "Limits", `<ul class="l">${LIMITS[id].map(t => `<li>${t}</li>`).join("")}</ul>`)
     : done ? scene("90'", "Full time", "Final whistle", `<p>The results above are final for this match.</p>`) : "";
   const nextCard = next
     ? `<a class="nu" href="${next.slug}"><span class="kicker">Next match · ${next.no}</span><b>${next.title}</b><span class="arrow">Walk out →</span></a>`
@@ -209,6 +230,12 @@
             "90'": r4 ? "Final whistle" : "No final whistle yet" },
     "05": { "0'": "A weekly supporter-mood briefing for a club", "15'": "One season, scored week by week",
             "45'": "Replay the 2023/24 season: press play", "90'": "Live with real data" },
+    "07": { "0'": "Do players run less as the match goes on?", "15'": "Every player as a speed trace", "45'": "Running by 15-minute block",
+            "70'": "Output falls late, and dips after every intense spell", "90'": "Final whistle", "90+'": "Post-match: the limits" },
+    "08": { "0'": "Fresh legs or tired legs: same player, last 15 minutes", "15'": "The player compared with himself", "45'": "Fresh vs full match",
+            "70'": "Fresh substitutes press about a fifth more", "90'": "Final whistle", "90+'": "Post-match: the limits" },
+    "09": { "0'": "Where was the keeper when the shot was struck?", "15'": "Pitch geometry from the freeze frame", "45'": "Goal rate by distance and cover",
+            "70'": "The keeper's position adds real information", "90'": "Final whistle", "90+'": "Post-match: the limits" },
     "06": { "0'": "Can fan data be linked without exposing anyone?", "15'": "Pseudonyms, k-anonymity and suppression",
             "45'": "How the linkage works", "70'": "Effects survive protection", "90'": "Full time: findings", "90+'": "Post-match: the limits" },
   };
@@ -245,6 +272,27 @@
     }
   }
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  /* ---------- Matches 07 to 09: player research ---------- */
+  function p7Results() {
+    const r = S.p7.results, B = r.blocks, pc = v => Math.round(v * 100), ci = (k, b) => `${pc(B[k].ci[b][0])} to ${pc(B[k].ci[b][1])}%`, t = r.transient, L = r.last15;
+    return `<p><b>Running falls late in the match.</b> In the last 15 minutes, full-match players covered ${pc(B.dist.relative[5])}% of the distance per minute they covered in the first 15 (95% interval ${ci("dist", 5)}), did ${pc(B.hsr.relative[5])}% of the high-speed running (${ci("hsr", 5)}) and ${pc(B.spr.relative[5])}% of the sprinting (${ci("spr", 5)}). ${Math.round(B.dist.second_half_change_pct.share_players_lower * 100)}% of players covered less ground per minute after half-time.</p>
+      <p><b>Intense spells are followed by a dip.</b> In the 5 minutes after each player's most intense 5 minutes, his high-speed running was ${pc(t.next_vs_avg)}% of his own average (${pc(t.ci[0])} to ${pc(t.ci[1])}%, ${n(t.n)} player-halves).</p>
+      <p><b>Substitutes bring the intensity back.</b> In the last 15 minutes, substitutes did ${L.sub.hsr_pm.toFixed(1)} m of high-speed running per minute against ${L.full.hsr_pm.toFixed(1)} m for players who had played the whole match (${n(L.sub.n)} substitute appearances; descriptive only).</p>`;
+  }
+  function p8Results() {
+    const r = S.p8.results, x = r.late_75_90.pressures, y = r.late_60_75.pressures, ps = (k, q) => (100 * q[k] / q.starter_mean).toFixed(0);
+    const T = r.late_75_90_tournaments.pressures, Lg = r.late_75_90_leagues.pressures;
+    return `<div class="facts" style="margin-top:0"><div><b>+${x.pct_vs_starter.toFixed(1)}%</b><span>pressures per 15 minutes when fresh, same player</span></div><div><b>${n(r.late_75_90.n_players_both_roles)}</b><span>players seen in both roles</span></div><div><b>${n(r.n_matches)}</b><span>matches</span></div></div>
+      <p><b>The same player presses more when fresh.</b> In the last 15 minutes of normal time a player made ${x.coef.toFixed(2)} more pressures per 15 minutes when he had just come on than when he had played the whole match, on a starter average of ${x.starter_mean.toFixed(2)} (95% interval ${ps("lo", x)} to ${ps("hi", x)}%).</p>
+      <p><b>The gap grows as the match goes on.</b> Between minutes 60 and 75 it was ${y.pct_vs_starter.toFixed(0)}% (${ps("lo", y)} to ${ps("hi", y)}%). It holds in leagues (${Lg.pct_vs_starter.toFixed(0)}%) and international tournaments (${T.pct_vs_starter.toFixed(0)}%).</p>`;
+  }
+  function p9Results() {
+    const r = S.p9.results, a = r.all_shots, o = r.on_target, c = a.odds_ratio_per_sd.covered, co = o.odds_ratio_per_sd.covered;
+    return `<p><b>The keeper's position adds information.</b> A model that knows only the shot (distance, angle, body part, set piece, first time, under pressure) reaches an AUC of ${a.base.auc.toFixed(3)}; adding where the keeper stands raises it to ${a.with_gk.auc.toFixed(3)}, close to StatsBomb's own xG (${a.sb_xg_auc.toFixed(3)}).</p>
+      <p><b>Covering the goal matters most.</b> Each extra ${Math.round(c.sd * 100)} percentage points of goal covered went with ${Math.round((1 - c.or_) * 100)}% lower odds of a goal (odds ratio ${c.or_.toFixed(2)}, 95% interval ${c.lo.toFixed(2)} to ${c.hi.toFixed(2)}), and ${Math.round((1 - co.or_) * 100)}% lower odds on shots on target (${co.or_.toFixed(2)}, ${co.lo.toFixed(2)} to ${co.hi.toFixed(2)}).</p>
+      <p><b>Off the line is a warning sign, not a cause.</b> Keepers further off their line conceded more, mostly because they are off it when already beaten or rushing out in a one-on-one.</p>`;
+  }
 
   /* ---------- Match 06 extras ---------- */
   function p6Results() {

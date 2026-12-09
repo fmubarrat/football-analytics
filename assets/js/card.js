@@ -17,6 +17,9 @@
     "03": r3 ? `${r3.n_matches} matches, ${r3.n_clubs} clubs: mood adds nothing out of sample. A clean null result.` : "Pre-match mood vs attendance.",
     "04": r4 ? `Pricing talk ×${r4.events.E1.relative_week1.toFixed(1)} the forecast after £66; anger flat.` : "Event study of the £66 tickets.",
     "05": d5 ? `${n(d5.n_comments)} comments scored week by week; ${d5.alerts.length} alerts across 2023/24.` : "Weekly supporter-mood briefing.",
+    "07": S.p7 && S.p7.results ? `High-speed running in the last 15 minutes: ${Math.round(S.p7.results.blocks.hsr.relative[5] * 100)}% of the first 15.` : "Running output across a match.",
+    "08": S.p8 && S.p8.results ? `Same player, last 15 minutes: +${S.p8.results.late_75_90.pressures.pct_vs_starter.toFixed(0)}% pressures when fresh.` : "Fresh substitutes vs tired starters.",
+    "09": S.p9 && S.p9.results ? `Keeper position lifts goal prediction from ${S.p9.results.all_shots.base.auc.toFixed(2)} to ${S.p9.results.all_shots.with_gk.auc.toFixed(2)} AUC.` : "Goalkeeper position and goals.",
     "06": r6 ? "Pseudonyms, k-anonymity and suppression; effects survive protection." : "Privacy-safe linkage template.",
   };
   const season = PR.map(p => `<li><a href="${up}matches/${p.slug}"><b>${p.no}</b><span><em>${p.short}</em>${LINE[p.id] || ""}</span><i class="${(ST[p.id] || ["live"])[0]}">${(ST[p.id] || ["", ""])[0] === "ft" ? "FT" : "LIVE"}</i></a></li>`).join("");

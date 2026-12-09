@@ -18,11 +18,15 @@
     "04": S.p4 && S.p4.results ? ["ft", "Full time"] : ["live", "Data collected · scoring pending"],
     "05": S.p5 && S.p5.data ? ["ft", "Live with real data"] : ["live", "Dashboard built · data integration pending"],
     "06": S.p6 && S.p6.results ? ["ft", "Full time · complete"] : ["wait", "Pending"],
+    "07": S.p7 && S.p7.results ? ["ft", "Full time"] : ["wait", "Pending"],
+    "08": S.p8 && S.p8.results ? ["ft", "Full time"] : ["wait", "Pending"],
+    "09": S.p9 && S.p9.results ? ["ft", "Full time"] : ["wait", "Pending"],
   };
+  const FAN_IDS = ["01", "02", "03", "04", "05", "06"];
   const pill = id => `<span class="pill ${STATUS[id][0]}">${STATUS[id][1]}</span>`;
 
   const P = [
-    { id: "02", no: "01", slug: "01-match-emotion-leeds", short: "Match Emotion · Leeds",
+    { id: "02", group: "fans", no: "01", slug: "01-match-emotion-leeds", short: "Match Emotion · Leeds",
       title: "Match Minute-by-Minute Emotion: Leeds United",
       q: "When a goal goes in, how fast and how far does supporter mood swing, and does it recover?",
       sub: "Live match threads aligned with goal minutes",
@@ -32,7 +36,7 @@
                "Each comment scored for sentiment (Twitter-RoBERTa) and emotion (GoEmotions RoBERTa).",
                "Event study: sentiment and comment volume in the 12 minutes either side of each goal, against the pre-goal baseline, with bootstrap intervals."],
       tech: ["Arctic Shift Reddit archive", "Wikipedia API", "Twitter-RoBERTa", "GoEmotions", "pandas", "Bootstrap CIs"] },
-    { id: "01", no: "02", slug: "02-sentiment-benchmark", short: "Sentiment Benchmark",
+    { id: "01", group: "fans", no: "02", slug: "02-sentiment-benchmark", short: "Sentiment Benchmark",
       title: "Football Fan Sentiment Benchmark",
       q: "How well do general sentiment tools read supporter banter and sarcasm, and does a football-tuned model do better?",
       sub: "Five systems, one human-labelled test set",
@@ -43,7 +47,7 @@
                "Systems compared: VADER, Twitter-RoBERTa, zero-shot DeBERTa-v3, the AI-drafted labels themselves, and DistilRoBERTa fine-tuned on the drafted labels.",
                "Macro-F1 with bootstrap 95% intervals; accuracy on sarcastic vs plain comments; error analysis."],
       tech: ["Python", "PyTorch", "Hugging Face Transformers", "scikit-learn", "VADER", "DeBERTa-v3 zero-shot", "Annotation tool (HTML/JS)"] },
-    { id: "03", no: "03", slug: "03-sentiment-attendance", short: "Sentiment & Attendance",
+    { id: "03", group: "fans", no: "03", slug: "03-sentiment-attendance", short: "Sentiment & Attendance",
       title: "Does Fan Sentiment Predict Attendance?",
       q: "Does pre-match supporter sentiment add anything to an attendance model once form, opponent and fixture timing are known?",
       sub: "13 Championship clubs, 2023/24",
@@ -53,7 +57,7 @@
                "Baseline features: the opponent's average home crowd, derby, midweek, evening kick-off, holiday fixture, month, points per game and recent form.",
                "Tests: fixed-effects regression with club-clustered errors, and leave-one-club-out forecasts with and without sentiment features."],
       tech: ["statsmodels", "scikit-learn", "Gradient boosting", "Ridge regression", "Wikipedia API", "Arctic Shift"] },
-    { id: "04", no: "04", slug: "04-ticket-price-66", short: "£66 Ticket Price Study",
+    { id: "04", group: "fans", no: "04", slug: "04-ticket-price-66", short: "£66 Ticket Price Study",
       title: "Ticket Price Protest Event Study: Manchester United £66",
       q: "How did supporter conversation change when remaining match tickets went to £66, and how long did the reaction last?",
       sub: "r/reddevils, October 2024 to April 2025",
@@ -63,7 +67,7 @@
                "Outcome: the daily share of comments about tickets and prices, from a transparent keyword rule checked against the topic model.",
                "Structural time-series model fitted on the six weeks before each event with match-day controls, forecast forward; the gap is the estimated excess (the CausalImpact approach)."],
       tech: ["statsmodels UnobservedComponents", "Event study", "Twitter-RoBERTa", "GoEmotions", "pandas"] },
-    { id: "05", no: "05", slug: "05-club-pulse", short: "Club Pulse Dashboard",
+    { id: "05", group: "fans", no: "05", slug: "05-club-pulse", short: "Club Pulse Dashboard",
       title: "Club Pulse Dashboard",
       q: "What would a supporter-sentiment tool for club staff look like, and what should it watch?",
       sub: "A football intelligence prototype",
@@ -73,7 +77,7 @@
                "Alerts when the negative share rises two standard deviations above the previous four weeks, labelled with the dominant topic and nearest match.",
                "A drift panel tracking the share of low-confidence predictions, the signal to re-label and retrain."],
       tech: ["Vanilla JS", "SVG charts", "Python aggregation", "Twitter-RoBERTa", "GoEmotions", "DistilRoBERTa topic model"] },
-    { id: "06", no: "06", slug: "06-privacy-safe-linking", short: "Privacy-Safe Linking",
+    { id: "06", group: "fans", no: "06", slug: "06-privacy-safe-linking", short: "Privacy-Safe Linking",
       title: "Privacy-Safe Fan Data Linking",
       q: "Can a club learn how supporter mood relates to ticket sales without ever linking a post to a named supporter?",
       sub: "Synthetic club, 20,000 supporters, 23 home matches",
@@ -83,6 +87,37 @@
                "Release pipeline: keyed HMAC-SHA256 pseudonyms, aggregation to match × segment cells, suppression of cells under 10.",
                "Utility check: the effect of mood on attendance estimated from individual records and from the released aggregates only."],
       tech: ["Python", "pandas", "statsmodels", "HMAC-SHA256", "k-anonymity audit", "Small-cell suppression"] },
+    { id: "07", group: "players", no: "07", slug: "07-workload-fatigue", short: "Workload & Fatigue",
+      title: "How Running Output Changes Across a Match",
+      q: "Do players run less as a match goes on, and how quickly do they recover after their most intense spell?",
+      sub: "Broadcast tracking, 20 A-League matches",
+      desc: "Coaches and sports scientists plan training and substitutions around how much players can repeat high-intensity work. Tracking data turns every player into a speed trace, so the drop in running late in a match, and the dip after an intense spell, can be measured player by player.",
+      method: ["SkillCorner open broadcast tracking data: 20 Australian A-League 2024/25 matches at 10 frames per second (MIT licence).",
+               "Speeds from positions smoothed over half a second; jumps above 12 m/s treated as tracking errors.",
+               "Distance, high-speed running (above 19.8 km/h) and sprinting (above 25.2 km/h) per minute of tracked time, in six 15-minute blocks.",
+               "Full-match outfield players compared with their own first 15 minutes; players resampled for 95% intervals.",
+               "Transient fatigue: high-speed running in the 5 minutes after each player's most intense 5 minutes, against his own average."],
+      tech: ["Python", "pandas", "NumPy", "SkillCorner tracking", "Bootstrap CIs"] },
+    { id: "08", group: "players", no: "08", slug: "08-fresh-substitutes", short: "Fresh Legs",
+      title: "Fresh Legs: Substitutes Against Tired Starters",
+      q: "In the last 15 minutes, does the same player do more when he has just come on than when he has played the whole match?",
+      sub: "Event data, 879 matches",
+      desc: "Substitutions are the main tool a coach has to manage fatigue during a match. Comparing each player with himself, fresh off the bench and at the end of a full match, shows how much work is lost to tiredness while holding the player and the match fixed.",
+      method: ["StatsBomb open event data: 879 matches (World Cups 2018 and 2022, Euros 2020 and 2024, Copa America 2024, Bundesliga 2023/24, and La Liga, Ligue 1 and MLS matches).",
+               "For every outfield player: minutes on the pitch and actions in each 15-minute window of normal time.",
+               "Pressures (pressing an opponent on the ball), on-ball actions, duels and ball recoveries per 15 minutes on the pitch.",
+               "Same player, same team and match: player and team-match fixed effects, with errors clustered by match. 918 players appear both as late substitutes and as full-match starters."],
+      tech: ["Python", "pandas", "Fixed-effects regression", "Clustered errors", "StatsBomb open data"] },
+    { id: "09", group: "players", no: "09", slug: "09-goalkeeper-position", short: "Goalkeeper Position",
+      title: "Where the Goalkeeper Stands",
+      q: "Does the goalkeeper's position at the moment of the shot change the chance of a goal, beyond where the shot is taken from?",
+      sub: "21,545 shots with freeze frames",
+      desc: "Goalkeeper coaches work on positioning: how far off the line to stand and how to narrow the angle. Event data records where the keeper was at the instant of every shot, so the link between position and goals can be measured across thousands of shots.",
+      method: ["Every non-penalty shot in the same 879 StatsBomb matches whose freeze frame shows the defending goalkeeper.",
+               "Keeper measures: distance off the goal line, distance from the line between ball and goal centre, and the share of the goal mouth his body covers as seen from the ball.",
+               "Goal probability from shot features alone (distance, angle, head or foot, set piece, volley, first time, under pressure), then with the keeper measures added.",
+               "Match-grouped 5-fold cross-validation; odds ratios with match-clustered errors."],
+      tech: ["Python", "scikit-learn", "statsmodels", "Logistic regression", "Pitch geometry"] },
   ];
 
   /* ---------------- visuals ---------------- */
@@ -211,7 +246,41 @@
       </svg>`;
   }
 
-  const VIS = { "01": vBenchmark, "02": vTimeline, "03": vClubs, "04": vTicket, "05": vPulse, "06": vPrivacy };
+  function vWorkload(el) {
+    const r = S.p7 && S.p7.results;
+    if (!r || !window.Charts) { el.innerHTML = await_("Results pending"); return; }
+    const B = r.blocks, x = [0, 1, 2, 3, 4, 5], pc = v => Math.round(v * 100);
+    const ser = (k, name, color) => [{ name, y: x.map(b => B[k].relative[b]), color, width: 2.5 },
+      { name: "", y: x.map(b => B[k].ci[b][0]), color, width: 1, opacity: .3, noTip: true }, { name: "", y: x.map(b => B[k].ci[b][1]), color, width: 1, opacity: .3, noTip: true }];
+    el.innerHTML = `<h4>Running per minute in each 15-minute block · first block = 100%</h4><p class="chart-cap">${n(r.n_full_match_players)} full-match outfield performances in ${r.n_matches} matches. Faint lines: 95% intervals.</p><div class="c"></div>
+      <div class="facts"><div><b>${pc(B.dist.relative[5])}%</b><span>distance per minute, last 15 vs first 15</span></div><div><b>${pc(B.hsr.relative[5])}%</b><span>high-speed running, last 15 vs first 15</span></div><div><b>${pc(r.transient.next_vs_avg)}%</b><span>high-speed running in the 5 minutes after a player's peak spell, vs his average</span></div></div>`;
+    const lab = ["0-15'", "15-30'", "30-45'", "45-60'", "60-75'", "75-90'"];
+    Charts.line(el.querySelector(".c"), { x, height: 270, xTicks: x, xFormat: v => lab[v], yFormat: v => pc(v) + "%", marks: [{ x: 2.5, label: "HT" }],
+      series: [...ser("dist", "Distance", "var(--chalk)"), ...ser("hsr", "High-speed running", "var(--lime)"), ...ser("spr", "Sprinting", "var(--red)")] });
+  }
+  function vSubs(el) {
+    const r = S.p8 && S.p8.results;
+    if (!r || !window.Charts) { el.innerHTML = await_("Results pending"); return; }
+    const L = r.late_75_90, ks = ["pressures", "onball", "duels", "recoveries"], nm = ["Pressures", "On-ball actions", "Duels", "Ball recoveries"];
+    const pct = k => L[k].pct_vs_starter, lo = k => 100 * L[k].lo / L[k].starter_mean, hi = k => 100 * L[k].hi / L[k].starter_mean;
+    el.innerHTML = `<h4>Same player, last 15 minutes: fresh substitute vs full-match starter</h4><p class="chart-cap">Difference per 15 minutes on the pitch, as a share of the starter average, after holding the player and the match fixed. ${n(r.late_75_90.n_players_both_roles)} players appear in both roles.</p><div class="c"></div>
+      <table class="bench" style="margin-top:12px"><thead><tr><th>Action</th><th style="text-align:center">Starter avg</th><th style="text-align:center">Fresh vs starter</th><th style="text-align:center">95% interval</th></tr></thead>
+      <tbody>${ks.map((k, i) => `<tr><td class="sys">${nm[i]}</td><td class="v">${L[k].starter_mean.toFixed(2)}</td><td class="v">${pct(k) > 0 ? "+" : ""}${pct(k).toFixed(1)}%</td><td class="v">${lo(k).toFixed(1)} to ${hi(k).toFixed(1)}%</td></tr>`).join("")}</tbody></table>`;
+    Charts.bars(el.querySelector(".c"), { horizontal: true, cats: nm, labelWidth: 130, series: [{ name: "Fresh vs starter", v: ks.map(k => +pct(k).toFixed(1)), colors: ks.map(k => L[k].lo > 0 ? "var(--lime)" : "var(--muted)") }], valueFormat: v => (v > 0 ? "+" : "") + v + "%" });
+  }
+  function vKeeper(el) {
+    const r = S.p9 && S.p9.results;
+    if (!r) { el.innerHTML = await_("Results pending"); return; }
+    const rows = r.goal_rate_by_cover, dists = [...new Set(rows.map(d => d.dist_band))], covs = ["<10%", "10-20%", "20-30%", "30-45%", "45%+"];
+    const cell = (d, c) => { const x = rows.find(q => q.dist_band === d && q.cov_band === c); if (!x || x.size < 30) return `<td class="v"><span class="dash">n&lt;30</span></td>`;
+      return `<td class="v" style="background:rgba(200,255,58,${Math.min(.85, x.mean * 1.6).toFixed(2)});color:${x.mean > .3 ? "#06110a" : "inherit"}">${Math.round(x.mean * 100)}%<small style="display:block;opacity:.7;font-size:.65rem">${n(x.size)}</small></td>`; };
+    el.innerHTML = `<h4>Goal rate by shot distance and how much of the goal the keeper covers</h4><p class="chart-cap">Share of the goal mouth the keeper's body blocks as seen from the ball, at the moment of the shot. Non-penalty shots; small numbers are shot counts.</p>
+      <div class="bench-wrap"><table class="bench"><thead><tr><th>Distance (yards)</th>${covs.map(c => `<th style="text-align:center">${c} covered</th>`).join("")}</tr></thead>
+      <tbody>${dists.map(d => `<tr><td class="sys">${d}</td>${covs.map(c => cell(d, c)).join("")}</tr>`).join("")}</tbody></table></div>
+      <div class="facts"><div><b>${r.all_shots.base.auc.toFixed(3)} → ${r.all_shots.with_gk.auc.toFixed(3)}</b><span>goal prediction (AUC) without → with the keeper's position</span></div><div><b>${r.all_shots.sb_xg_auc.toFixed(3)}</b><span>StatsBomb's own xG, which also uses the keeper</span></div><div><b>${n(r.n_used)}</b><span>shots, ${n(r.n_goals)} goals</span></div></div>`;
+  }
+
+  const VIS = { "01": vBenchmark, "02": vTimeline, "03": vClubs, "04": vTicket, "05": vPulse, "06": vPrivacy, "07": vWorkload, "08": vSubs, "09": vKeeper };
   /* "Call it": one prediction per match. The answer is computed from the data, so it is null (locked in) until a result exists. */
   const inc0 = c => c && c[0] <= 0 && c[1] >= 0;
   const CALLS = {
@@ -243,10 +312,22 @@
             ans: S.p6 && S.p6.results ? (v => v < 5 ? 0 : v < 40 ? 1 : 2)(Object.values(S.p6.results.risk)[1].unique_pct) : null,
             why: () => `${Math.round(Object.values(S.p6.results.risk)[1].unique_pct)}% are still unique, and ${Math.round(Object.values(S.p6.results.risk)[1].k_lt5_pct)}% sit in a group smaller than five. Only segment-level releases are safe.` },
   };
+  CALLS["07"] = { q: "In the last 15 minutes, how much high-speed running do full-match players do, compared with the first 15?",
+    opts: ["About the same", "About 70% of it", "About 40% of it"],
+    ans: S.p7 && S.p7.results ? (v => v > .9 ? 0 : v > .55 ? 1 : 2)(S.p7.results.blocks.hsr.relative[5]) : null,
+    why: () => { const b = S.p7.results.blocks; return `High-speed running fell to ${Math.round(b.hsr.relative[5] * 100)}% of the first 15 minutes, and sprinting to ${Math.round(b.spr.relative[5] * 100)}%.`; } };
+  CALLS["08"] = { q: "Same player, last 15 minutes: how many more pressures does he make fresh off the bench than after a full match?",
+    opts: ["About the same", "About 20% more", "About twice as many"],
+    ans: S.p8 && S.p8.results ? (v => v < 8 ? 0 : v < 60 ? 1 : 2)(S.p8.results.late_75_90.pressures.pct_vs_starter) : null,
+    why: () => { const x = S.p8.results.late_75_90.pressures; return `${x.pct_vs_starter.toFixed(1)}% more pressures per 15 minutes (95% interval ${(100 * x.lo / x.starter_mean).toFixed(0)} to ${(100 * x.hi / x.starter_mean).toFixed(0)}%).`; } };
+  CALLS["09"] = { q: "Add the goalkeeper's position to a model that knows where every shot was taken. What happens to its accuracy?",
+    opts: ["Nothing changes", "It improves clearly", "It becomes almost perfect"],
+    ans: S.p9 && S.p9.results ? (g => g < .005 ? 0 : g < .1 ? 1 : 2)(S.p9.results.all_shots.with_gk.auc - S.p9.results.all_shots.base.auc) : null,
+    why: () => { const r = S.p9.results.all_shots; return `AUC rose from ${r.base.auc.toFixed(3)} to ${r.with_gk.auc.toFixed(3)}, close to StatsBomb's own xG (${r.sb_xg_auc.toFixed(3)}). Shots stay hard to predict: most chances are decided by the strike itself.`; } };
   const myCalls = () => { try { return JSON.parse(localStorage.getItem("fj-calls") || "{}"); } catch (e) { return {}; } };
   const callTally = () => { const m = myCalls(), ids = Object.keys(m).filter(k => CALLS[k]);
     const res = ids.filter(k => CALLS[k].ans != null);
     return { made: ids.length, decided: res.length, right: res.filter(k => m[k] === CALLS[k].ans).length, locked: ids.length - res.length }; };
 
-  window.Season = { P, S, STATUS, pill, VIS, n, esc, await_, fmtDate, CALLS, myCalls, callTally };
+  window.Season = { P, S, STATUS, FAN_IDS, pill, VIS, n, esc, await_, fmtDate, CALLS, myCalls, callTally };
 })();
