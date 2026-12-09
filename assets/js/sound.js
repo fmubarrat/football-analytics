@@ -1,12 +1,11 @@
-/* Stadium sound. On by default; everything is synthesised with Web Audio (no files).
-   Browsers only allow audio after the visitor's first tap, click or key, so the sound starts then
-   (the home-page intro asks for that tap itself). The toggle switches it off and remembers the choice.
-   window.FJSound.play(name, delaySeconds) · .ambience(level) · .unlock(on) */
+/* Intro sound only. Everything is synthesised with Web Audio (no files).
+   Browsers allow audio only after the visitor's first tap, so the home-page intro asks for that tap with a pill.
+   When the intro ends, the sound fades out and the rest of the site stays silent: there is no toggle,
+   no crowd bed and no effects on the match pages (visitors found sound on the pages annoying).
+   window.FJSound.play(name, delaySeconds) · .ambience(level) · .unlock(on) · .stop() */
 (function () {
-  const KEY = "fj-sound";
-  let on = true; try { on = localStorage.getItem(KEY) !== "off"; } catch (e) {}
-  let ctx = null, master = null, amb = null, noise = null, started = false, crowdTimer = null;
-  const AMB = .05;
+  let on = true, ended = false;
+  let ctx = null, master = null, amb = null, noise = null;
 
   function init() {
     if (ctx) { if (ctx.state === "suspended") ctx.resume(); return; }
@@ -71,49 +70,22 @@
     // three claps from the stand
     claps: t => [0, .32, .64].forEach(k => burst(t + k, .12, 1800, 1400, .22, .9)),
   };
-  function play(name, delay) { if (!on || !ctx || ctx.state !== "running" || !SFX[name]) return; SFX[name](ctx.currentTime + .02 + (delay || 0)); }
+  function play(name, delay) { if (ended || !on || !ctx || ctx.state !== "running" || !SFX[name]) return; SFX[name](ctx.currentTime + .02 + (delay || 0)); }
 
-  // the crowd now and then: a swell or a burst of clapping, every 15 to 30 seconds
-  function crowdLife() {
-    clearTimeout(crowdTimer);
-    crowdTimer = setTimeout(() => { if (on && !document.hidden) play(Math.random() < .6 ? "swell" : "claps"); crowdLife(); }, 15000 + Math.random() * 15000);
-  }
-  function start(withFlood) {
-    if (started) return; started = true; init(); if (!ctx) return;
-    ambience(AMB, 1.2); if (withFlood) play("flood", .05); crowdLife(); hideHint();
+  // the intro is over: fade out, then release the audio device; nothing plays after this
+  function stop() {
+    ended = true;
+    if (!ctx) return;
+    if (amb) ambience(0, .25);
+    master.gain.setTargetAtTime(0, ctx.currentTime, .25);
+    setTimeout(() => { if (ctx && ctx.state !== "closed") ctx.suspend(); }, 1500);
   }
 
-  // toggle button, bottom right of every page
-  const btn = document.createElement("button");
-  btn.className = "snd"; btn.type = "button";
-  const paint = () => { btn.setAttribute("aria-pressed", on); btn.innerHTML = `<span aria-hidden="true">${on ? "🔊" : "🔈"}</span> Sound ${on ? "on" : "off"}`; btn.classList.toggle("on", on); };
-  const setOn = v => { on = v; try { localStorage.setItem(KEY, on ? "on" : "off"); } catch (er) {} paint(); };
-  btn.addEventListener("pointerdown", e => e.stopPropagation());
-  btn.addEventListener("click", e => {
-    e.stopPropagation(); setOn(!on);
-    window.fjEvent && fjEvent(on ? "sound-on" : "sound-off");
-    if (on) { started = false; start(false); play("whistle", .1); } else { ambience(0, .2); clearTimeout(crowdTimer); }
-  });
-  paint(); document.body.appendChild(btn);
-
-  // a small prompt while the browser is still holding the sound back
-  let hint = null;
-  function hideHint() { if (hint) { hint.classList.add("out"); setTimeout(() => hint && hint.remove(), 400); } }
-  const introGate = document.documentElement.classList.contains("intro-on");
-  if (on && !introGate) {
-    hint = document.createElement("div"); hint.className = "snd-hint"; hint.setAttribute("role", "status");
-    hint.innerHTML = `<span aria-hidden="true">🔊</span> Tap anywhere for stadium sound`;
-    document.body.appendChild(hint);
-    setTimeout(hideHint, 7000);
-  }
-  // start on the first gesture (the intro gate calls unlock itself)
-  const go = () => { removeEventListener("pointerdown", go, true); removeEventListener("keydown", go, true); if (on) start(true); };
-  if (!introGate) { addEventListener("pointerdown", go, true); addEventListener("keydown", go, true); }
-  addEventListener("visibilitychange", () => { if (ctx) document.hidden ? ctx.suspend() : (on && ctx.resume()); });
+  addEventListener("visibilitychange", () => { if (ctx && !ended) document.hidden ? ctx.suspend() : (on && ctx.resume()); });
 
   window.FJSound = {
-    play, ambience: (l, tc) => ambience(l, tc),
-    unlock(v) { setOn(v); if (v) { started = true; init(); crowdLife(); } },   // call inside a click
-    get on() { return on; }, get running() { return !!ctx && ctx.state === "running"; },
+    play, stop, ambience: (l, tc) => { if (!ended) ambience(l, tc); },
+    unlock(v) { on = !!v; if (v && !ended) init(); },   // call inside a click
+    get on() { return on && !ended; }, get running() { return !ended && !!ctx && ctx.state === "running"; },
   };
 })();

@@ -20,7 +20,7 @@ tools/build_data.py        Builds data/season.js from D:/fan-sentiment-research
 ## No invented results
 
 Every number on the site comes from `data/season.js`, which `tools/build_data.py` builds from the research folder.
-A project shows an "awaiting" state until its output file exists; Match 01 stays pending until the human-labelled
+A project shows an "awaiting" state until its output file exists; the benchmark (Match 02) stays a pilot until the human-labelled
 test set has been used. After any analysis finishes, refresh the site with:
 
 ```bash
@@ -35,3 +35,9 @@ Open `index.html` in a browser, or serve the folder: `python -m http.server 8000
 
 Create a new repository (for example `football-analytics`), push this folder, and enable Pages on the main branch.
 The site is plain HTML, CSS and JavaScript with no build step.
+
+## Order and sound
+
+- The Leeds working paper is shown first. Each project keeps an internal `id` (which links it to its data, `p1` to `p6`)
+  and has a display number `no`; pages, fixtures and the game show `no`. Old URLs for the first two reports redirect.
+- Sound plays only during the home-page intro (after a tap). When the intro ends it fades out; the rest of the site is silent.

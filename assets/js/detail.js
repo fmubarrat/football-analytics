@@ -4,7 +4,7 @@
   const id = document.body.dataset.id, i = P.findIndex(p => p.id === id), p = P[i];
   const root = document.getElementById("report");
   const prev = P[i - 1], next = P[i + 1];
-  const STORY = { "01": "The opening whistle", "02": "The goal that changes everything", "03": "Before the gates open", "04": "The protest", "05": "The view from the directors\u2019 box", "06": "Full time" };
+  const STORY = { "01": "Reading the terraces", "02": "The goal that changes everything", "03": "Before the gates open", "04": "The protest", "05": "The view from the directors\u2019 box", "06": "Full time" };
   const done = !!(S["p" + +id] && (S["p" + +id].results || S["p" + +id].data)) && !(id === "01" && !(S.p1 && S.p1.results && !S.p1.results.pilot));
   // a scene of the film: minute on the clock, label, heading, body
   const scene = (min, label, title, html, wide) => `<section class="scene" data-min="${min}"><div class="ghost" aria-hidden="true">${min}</div>
@@ -138,17 +138,17 @@
     ? scene("90'", "Full time", "Findings", p6Findings()) + scene("90+'", "Post-match", "Limits", limits)
     : done ? scene("90'", "Full time", "Final whistle", `<p>The results above are final for this match.</p>`) : "";
   const nextCard = next
-    ? `<a class="nu" href="${next.slug}"><span class="kicker">Next match · ${next.id}</span><b>${next.title}</b><span class="arrow">Walk out →</span></a>`
+    ? `<a class="nu" href="${next.slug}"><span class="kicker">Next match · ${next.no}</span><b>${next.title}</b><span class="arrow">Walk out →</span></a>`
     : `<a class="nu" href="../#season"><span class="kicker">Season over</span><b>Back to the fixtures</b><span class="arrow">→</span></a>`;
   root.innerHTML = `
-    <div class="bug"><button class="b-fj" type="button" data-card aria-label="Open Fayek Jamee's player card" title="Open my player card">FJ</button><span class="b-m">Match ${p.id}</span><b class="b-t" id="mclock">PRE</b><span class="b-s ${done ? "ft" : "live"}">${done ? "FT" : "● LIVE"}</span></div>
+    <div class="bug"><button class="b-fj" type="button" data-card aria-label="Open Fayek Jamee's player card" title="Open my player card">FJ</button><span class="b-m">Match ${p.no}</span><b class="b-t" id="mclock">PRE</b><span class="b-s ${done ? "ft" : "live"}">${done ? "FT" : "● LIVE"}</span></div>
     <div class="l3" id="l3" role="status"><b id="l3k">Pre-match</b><span id="mlabel">The tunnel. Scroll to walk out.</span></div>
-    <section class="opener" id="opener" aria-label="Match ${p.id} introduction">
+    <section class="opener" id="opener" aria-label="Match ${p.no} introduction">
       <div class="op-lights" aria-hidden="true"></div>
       ${opArt()}
       <div class="wrap op-txt">
         <a class="back" href="../#season">← The Season</a>
-        <div class="op-strip"><b>Match ${p.id}</b><span>${STORY[id]}</span></div>
+        <div class="op-strip"><b>Match ${p.no}</b><span>${STORY[id]}</span></div>
         <h1>${p.title}</h1>
         <p class="op-q">${p.q}</p>
         <div class="op-meta">${pill(p.id)}<a class="op-ko" href="#sc0">Kick off ↓</a></div>
@@ -166,7 +166,7 @@
       <div class="tech rv">${p.tech.map(t => `<span>${t}</span>`).join("")}</div>
       <p class="chart-cap rv" style="margin-top:12px">Code lives in my research repository and will be published alongside the results.</p>
       <div class="next-up rv">${nextCard}<a class="nu ghosty" href="../#matchday"><span class="kicker">Back to the pitch</span><b>Play the opening game</b><span class="arrow">⚽</span></a></div>
-      ${prev ? `<p style="margin-top:18px"><a class="more" href="${prev.slug}">← Previous: Match ${prev.id} · ${prev.short}</a></p>` : ""}
+      ${prev ? `<p style="margin-top:18px"><a class="more" href="${prev.slug}">← Previous: Match ${prev.no} · ${prev.short}</a></p>` : ""}
     </div></section>`;
 
   root.classList.toggle("is-ft", done);
@@ -368,7 +368,7 @@
     const D = S.p5 && S.p5.data;
     if (!D) {
       VIS["05"](el, true);
-      el.insertAdjacentHTML("beforeend", `<div class="note">This is the dashboard's layout with no data behind it. It will switch on automatically when the football topic model from Match 01 has scored the Leeds United sample. Nothing shown here is a result.</div>`);
+      el.insertAdjacentHTML("beforeend", `<div class="note">This is the dashboard's layout with no data behind it. It will switch on automatically when the football topic model from Match 02 has scored the Leeds United sample. Nothing shown here is a result.</div>`);
       return;
     }
     const W = D.weekly, nW = W.week.length;
@@ -379,7 +379,7 @@
         <div><div class="l">Top concern</div><div class="v txt" id="t3"></div><div class="d" id="t3d"></div></div><div><div class="l">Model confidence</div><div class="v" id="t4"></div><div class="d" id="t4d"></div></div></div>
       <div class="dash-grid"><div class="panel"><h4>Mood over the season</h4><div id="cm"></div></div><div class="panel"><h4>Alerts</h4><div class="alerts" id="al"></div></div></div>
       <div class="dash-grid"><div class="panel"><h4>Topics this week · colour = how negative</h4><div id="ct"></div></div><div class="panel"><h4>Model monitoring · unsure predictions</h4><div id="cd"></div></div></div>
-      <p class="chart-cap" style="margin-top:12px">Independent prototype, not affiliated with Leeds United. No comment text is published here, only aggregates. Topics come from the football topic model in Match 01, which was trained on AI-drafted labels and is still awaiting human validation, so read the topic split as provisional.</p>`;
+      <p class="chart-cap" style="margin-top:12px">Independent prototype, not affiliated with Leeds United. No comment text is published here, only aggregates. Topics come from the football topic model in Match 02, which was trained on AI-drafted labels and is still awaiting human validation, so read the topic split as provisional.</p>`;
     const sl = el.querySelector("#wk"), day0 = new Date(D.daily.date[0]), di = s => Math.round((new Date(s) - day0) / 864e5);
     const res = { W: "var(--lime)", D: "var(--amber)", L: "var(--red)" };
     const negCol = v => `hsl(${Math.round(100 - 100 * Math.max(0, Math.min(1, (v - .2) / .4)))} 85% 55%)`;

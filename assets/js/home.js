@@ -13,7 +13,7 @@
   // fixtures
   document.getElementById("fixtures").innerHTML = P.map(p => `
     <a class="fx" href="matches/${p.slug}">
-      <span class="md">MATCH<b>${p.id}</b></span>
+      <span class="md">MATCH<b>${p.no}</b></span>
       <span class="t">${p.title}${seen.includes(p.id) ? '<span class="seen">✓ WATCHED</span>' : ""}${callTag(p.id)}<small>${p.sub}</small></span>
       ${pill(p.id)}<span class="go" aria-hidden="true">→</span>
     </a>`).join("");
@@ -60,7 +60,7 @@
     passes.forEach(ps => ps.el.classList.toggle("hot", ps.a === i || ps.b === i));
     const titles = Object.fromEntries(P.map(x => [x.id, x]));
     card.innerHTML = `<div class="pos">No. ${p.k} · ${p.pos}</div><h3>${p.t}</h3><p>${p.d}</p>
-      <div class="links">${p.m.map(id => `<a href="matches/${titles[id].slug}">Match ${id} · ${titles[id].short}</a>`).join("")}</div>`;
+      <div class="links">${p.m.map(id => titles[id]).sort((a, b) => a.no.localeCompare(b.no)).map(t => `<a href="matches/${t.slug}">Match ${t.no} · ${t.short}</a>`).join("")}</div>`;
   }
   select(5);
 })();

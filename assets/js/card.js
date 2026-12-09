@@ -19,7 +19,7 @@
     "05": d5 ? `${n(d5.n_comments)} comments scored week by week; ${d5.alerts.length} alerts across 2023/24.` : "Weekly supporter-mood briefing.",
     "06": r6 ? "Pseudonyms, k-anonymity and suppression; effects survive protection." : "Privacy-safe linkage template.",
   };
-  const season = PR.map(p => `<li><a href="${up}matches/${p.slug}"><b>${p.id}</b><span><em>${p.short}</em>${LINE[p.id] || ""}</span><i class="${(ST[p.id] || ["live"])[0]}">${(ST[p.id] || ["", ""])[0] === "ft" ? "FT" : "LIVE"}</i></a></li>`).join("");
+  const season = PR.map(p => `<li><a href="${up}matches/${p.slug}"><b>${p.no}</b><span><em>${p.short}</em>${LINE[p.id] || ""}</span><i class="${(ST[p.id] || ["live"])[0]}">${(ST[p.id] || ["", ""])[0] === "ft" ? "FT" : "LIVE"}</i></a></li>`).join("");
 
   const sec = (h, body) => `<section class="sr-sec"><h4>${h}</h4>${body}</section>`;
   const rows = a => `<ul class="sr-rows">${a.map(([k, v]) => `<li><span>${k}</span><div>${v}</div></li>`).join("")}</ul>`;

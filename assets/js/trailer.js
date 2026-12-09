@@ -1,4 +1,5 @@
 /* Opening trailer: plays straight away, silently (browsers allow sound only after a tap); a tap turns the sound on.
+   The sound stops when the trailer ends: the rest of the site has none.
    About ten seconds of title cards under floodlights, scored: each floodlight clunks on, the crowd builds,
    a hit under each card, the kick-off whistle and a roar. Once per visit; any click or key skips it. */
 (function () {
@@ -48,12 +49,7 @@
     if (done) return; done = true;
     timers.forEach(clearTimeout);
     const S = SND();
-    if (!heard && S && e) { heard = true; S.unlock(S.on); }   // a click or key that skips the intro also counts as the go-ahead for sound
-    if (!heard && S && S.on) {   // watched silently to the end: start the crowd on the first tap on the page
-      const go = () => { removeEventListener("pointerdown", go, true); removeEventListener("keydown", go, true); S.unlock(true); S.ambience(.05, 1.2); S.play("flood"); };
-      addEventListener("pointerdown", go, true); addEventListener("keydown", go, true);
-    }
-    if (S) S.ambience(.05, 1.2);
+    if (S) S.stop();   // the sound belongs to the intro only; the rest of the site is silent
     window.fjEvent && fjEvent(e ? "trailer-skipped" : "trailer-watched");
     try { sessionStorage.setItem("fj-intro", "1"); } catch (er) {}
     t.classList.add("out"); html.classList.remove("intro-on");

@@ -1,25 +1,26 @@
 """Writes the six match report pages from one template. Content is rendered by assets/js/detail.js."""
 import os
-PAGES = [("01", "01-sentiment-benchmark", "Football Fan Sentiment Benchmark"),
-         ("02", "02-match-emotion-leeds", "Match Minute-by-Minute Emotion: Leeds United"),
-         ("03", "03-sentiment-attendance", "Does Fan Sentiment Predict Attendance?"),
-         ("04", "04-ticket-price-66", "Ticket Price Protest Event Study: Manchester United £66"),
-         ("05", "05-club-pulse", "Club Pulse Dashboard"),
-         ("06", "06-privacy-safe-linking", "Privacy-Safe Fan Data Linking")]
+# (internal id, display number, slug, title); the Leeds paper is shown first
+PAGES = [("02", "01", "01-match-emotion-leeds", "Match Minute-by-Minute Emotion: Leeds United"),
+         ("01", "02", "02-sentiment-benchmark", "Football Fan Sentiment Benchmark"),
+         ("03", "03", "03-sentiment-attendance", "Does Fan Sentiment Predict Attendance?"),
+         ("04", "04", "04-ticket-price-66", "Ticket Price Protest Event Study: Manchester United £66"),
+         ("05", "05", "05-club-pulse", "Club Pulse Dashboard"),
+         ("06", "06", "06-privacy-safe-linking", "Privacy-Safe Fan Data Linking")]
 T = """<!DOCTYPE html>
 <html lang="en-GB">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Match {id}: {title} · Fayek Jamee</title>
-  <meta name="description" content="Match {id} of an independent football analytics season by Md Fayek Mubarrat Jamee: {title}.">
+  <title>Match {no}: {title} · Fayek Jamee</title>
+  <meta name="description" content="Match {no} of an independent football analytics season by Md Fayek Mubarrat Jamee: {title}.">
   <meta name="theme-color" content="#040806">
   <link rel="icon" href="../assets/img/crest.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/site.css?v=20261202i">
-  <link rel="stylesheet" href="../assets/css/film.css?v=20261202i">
+  <link rel="stylesheet" href="../assets/css/site.css?v=20261210a">
+  <link rel="stylesheet" href="../assets/css/film.css?v=20261210a">
   <script data-goatcounter="https://fayekportfolio.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body data-id="{id}">
@@ -48,17 +49,17 @@ T = """<!DOCTYPE html>
       <span><a href="mailto:fmubarrat@gmail.com">fmubarrat@gmail.com</a></span>
     </div>
   </footer>
-  <script src="../data/season.js?v=20261202i"></script>
-  <script src="../assets/js/charts.js?v=20261202i"></script>
-  <script src="../assets/js/season.js?v=20261202i"></script>
-  <script src="../assets/js/main.js?v=20261202i"></script>
-  <script src="../assets/js/sound.js?v=20261202i"></script>
-  <script src="../assets/js/card.js?v=20261202i"></script>
-  <script src="../assets/js/detail.js?v=20261202i"></script>
+  <script src="../data/season.js?v=20261210a"></script>
+  <script src="../assets/js/charts.js?v=20261210a"></script>
+  <script src="../assets/js/season.js?v=20261210a"></script>
+  <script src="../assets/js/main.js?v=20261210a"></script>
+  <script src="../assets/js/sound.js?v=20261210a"></script>
+  <script src="../assets/js/card.js?v=20261210a"></script>
+  <script src="../assets/js/detail.js?v=20261210a"></script>
 </body>
 </html>
 """
 here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "matches")
-for i, slug, title in PAGES:
-    open(os.path.join(here, slug + ".html"), "w", encoding="utf-8").write(T.format(id=i, title=title))
+for i, no, slug, title in PAGES:
+    open(os.path.join(here, slug + ".html"), "w", encoding="utf-8").write(T.format(id=i, no=no, title=title))
 print("wrote", len(PAGES), "pages")

@@ -106,7 +106,7 @@
     }
     if (replay) drawReplay();
     if (ft) drawShotMap();
-    mates.forEach(m => player(m.x, m.y, m.unlocked ? "#c8ff3a" : "#e9f0ea", PRJ[m.id].id, m.id === holder ? "#c8ff3a" : (m.unlocked ? null : "rgba(200,255,58,.6)"), ["Benchmark", "Emotion", "Attendance", "£66", "Pulse", "Privacy"][m.id], clock));
+    mates.forEach(m => player(m.x, m.y, m.unlocked ? "#c8ff3a" : "#e9f0ea", PRJ[m.id].no, m.id === holder ? "#c8ff3a" : (m.unlocked ? null : "rgba(200,255,58,.6)"), ["Emotion", "Benchmark", "Attendance", "£66", "Pulse", "Privacy"][m.id], clock));
     player(me.x, me.y, "#c8ff3a", "FJ", holder < 0 ? "#fff" : null, "Tap me", clock);
     // coaching: where to tap next
     if (ball.t >= 1 && running) {
@@ -180,10 +180,10 @@
       log.shots.push(S); log.moves.push(S.passes); replay = { pts: move.slice(), S }; showAna(S);
       return;
     }
-    const m = ball.to; ball.to = null; holder = m.id; log.passes++; move.push({ x: m.x, y: m.y, who: PRJ[m.id].id, t: clock });
+    const m = ball.to; ball.to = null; holder = m.id; log.passes++; move.push({ x: m.x, y: m.y, who: PRJ[m.id].no, t: clock });
     if (!m.unlocked) { m.unlocked = true; updUnlocked(); }
     openCard(m.id);
-    say(m.x >= 60 ? `Into the final third: Match ${PRJ[m.id].id} has it. Now tap the goal to shoot!` : `Lovely ball to Match ${PRJ[m.id].id}. Keep passing: get it to 05 or 06, past the dashed line, then shoot.`);
+    say(m.x >= 60 ? `Into the final third: Match ${PRJ[m.id].no} has it. Now tap the goal to shoot!` : `Lovely ball to Match ${PRJ[m.id].no}. Keep passing: get it to 05 or 06, past the dashed line, then shoot.`);
   }
   function drawShotMap() {
     log.shots.forEach(S => {
@@ -224,7 +224,7 @@
       <p><b>Verdict.</b> ${verdict}</p>
       ${best ? `<p><b>Best chance:</b> ${best.chain.join(" → ")}, xG ${best.xg.toFixed(2)} from ${best.dist.toFixed(1)} m, ${best.outcome === "goal" ? "scored" : best.outcome === "caught" ? "caught by the keeper" : "saved"}. ${tip}</p>` : ""}
       ${log.lost ? `<p>${log.lost} pass${log.lost === 1 ? " was" : "es were"} intercepted: the defenders read passes played across their path.</p>` : ""}
-      ${goals && r2 ? `<p class="ga-data"><b>In the real data</b> (Match 02): each Leeds goal lifted net supporter sentiment by about ${r2.effect.for.mean.toFixed(2)}, and wins ended matches at ${r2.end_of_match_by_result.W.mean.toFixed(2)} against ${r2.end_of_match_by_result.L.mean.toFixed(2)} in defeats. <a href="matches/02-match-emotion-leeds">See Match 02 →</a></p>` : ""}
+      ${goals && r2 ? `<p class="ga-data"><b>In the real data</b> (Match 01): each Leeds goal lifted net supporter sentiment by about ${r2.effect.for.mean.toFixed(2)}, and wins ended matches at ${r2.end_of_match_by_result.W.mean.toFixed(2)} against ${r2.end_of_match_by_result.L.mean.toFixed(2)} in defeats. <a href="matches/01-match-emotion-leeds">See Match 01 →</a></p>` : ""}
       <small>On the pitch: every shot, sized by xG. Filled = goal, outlined = saved. xG here is a simple distance-and-angle formula for the game.</small>
       <div class="ft-btns"><button type="button" class="ft-again">Play again</button><a href="#season">Explore the six matches ↓</a></div>`;
     ftEl.querySelector(".x").addEventListener("click", () => ftEl.classList.remove("show"));
@@ -243,7 +243,7 @@
   function flash() { const g = $("g-goal"); g.classList.remove("on"); void g.offsetWidth; g.classList.add("on"); }
   function openCard(i) {
     const p = PRJ[i], s = STATUS[p.id];
-    $("gc-k").textContent = "MATCH " + p.id + " · UNLOCKED"; $("gc-h").textContent = p.title; $("gc-p").textContent = p.q;
+    $("gc-k").textContent = "MATCH " + p.no + " · UNLOCKED"; $("gc-h").textContent = p.title; $("gc-p").textContent = p.q;
     const st = $("gc-s"); st.textContent = s[1]; st.className = "pill " + s[0];
     $("gc-a").href = "matches/" + p.slug; $("g-card").classList.add("show");
   }
@@ -261,7 +261,7 @@
         .map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>
       <p>${goal ? `It was ${kind}, placed ${m(S.placed)} from where the keeper stood. He dived ${m(S.dive)} and finished ${m(S.short)} short.`
                : `It was ${kind}, placed ${m(S.placed)} from the keeper. He dived ${m(S.dive)} and got ${S.outcome === "caught" ? "his body behind it" : "a glove to it"}. Closer in, or further from where he stands, beats him.`}</p>
-      ${goal && r2 ? `<p class="ga-data"><b>In the real data</b> (Match 02): after a Leeds goal, net supporter sentiment rises ${r2.effect.for.mean > 0 ? "+" : ""}${r2.effect.for.mean.toFixed(2)} and the live match thread is loudest about ${r2.lag_minutes.for} minutes later. <a href="matches/02-match-emotion-leeds">See Match 02 →</a></p>` : ""}
+      ${goal && r2 ? `<p class="ga-data"><b>In the real data</b> (Match 01): after a Leeds goal, net supporter sentiment rises ${r2.effect.for.mean > 0 ? "+" : ""}${r2.effect.for.mean.toFixed(2)} and the live match thread is loudest about ${r2.lag_minutes.for} minutes later. <a href="matches/01-match-emotion-leeds">See Match 01 →</a></p>` : ""}
       <small>Dashed line: the move. Arrow: the shot. Circle: xG. xG here is a simple distance-and-angle formula for the game, not a model fitted to real shots.</small>`;
     ana.querySelector(".x").addEventListener("click", hideAna);
     ana.classList.add("show");
@@ -295,6 +295,6 @@
   new IntersectionObserver(es => { running = es[0].isIntersecting; last = performance.now(); }).observe(sec);
   addEventListener("resize", resize); resize(); if (document.fonts) document.fonts.ready.then(resize); updUnlocked();
   // accessible route: the match chips open the same card
-  document.querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.pick; if (ft) { ftEl.classList.remove("show"); restart(); } passes++; hideAna(); move = [{ x: me.x, y: me.y, who: "FJ", t: clock }, { x: mates[i].x, y: mates[i].y, who: PRJ[i].id, t: clock }]; mates[i].unlocked = true; updUnlocked(); holder = i; openCard(i); say(`Straight to Match ${PRJ[i].id}: ${PRJ[i].title}.`); }));
+  document.querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.pick; if (ft) { ftEl.classList.remove("show"); restart(); } passes++; hideAna(); move = [{ x: me.x, y: me.y, who: "FJ", t: clock }, { x: mates[i].x, y: mates[i].y, who: PRJ[i].no, t: clock }]; mates[i].unlocked = true; updUnlocked(); holder = i; openCard(i); say(`Straight to Match ${PRJ[i].no}: ${PRJ[i].title}.`); }));
   requestAnimationFrame(frame);
 })();

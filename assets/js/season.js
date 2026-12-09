@@ -22,7 +22,17 @@
   const pill = id => `<span class="pill ${STATUS[id][0]}">${STATUS[id][1]}</span>`;
 
   const P = [
-    { id: "01", slug: "01-sentiment-benchmark", short: "Sentiment Benchmark",
+    { id: "02", no: "01", slug: "01-match-emotion-leeds", short: "Match Emotion · Leeds",
+      title: "Match Minute-by-Minute Emotion: Leeds United",
+      q: "When a goal goes in, how fast and how far does supporter mood swing, and does it recover?",
+      sub: "Live match threads aligned with goal minutes",
+      desc: "Reddit match threads are a live record of how supporters feel while the ball is in play. Aligning every comment with the match clock turns them into an emotion trace for each game, and averaging across goals shows the typical response to scoring and conceding.",
+      method: ["Every comment in r/LeedsUnited's live match threads for 2023/24, league, cups and play-offs.",
+               "Kick-off times and goal minutes from Wikipedia season pages; comments placed on the match clock allowing for half-time and stoppage time.",
+               "Each comment scored for sentiment (Twitter-RoBERTa) and emotion (GoEmotions RoBERTa).",
+               "Event study: sentiment and comment volume in the 12 minutes either side of each goal, against the pre-goal baseline, with bootstrap intervals."],
+      tech: ["Arctic Shift Reddit archive", "Wikipedia API", "Twitter-RoBERTa", "GoEmotions", "pandas", "Bootstrap CIs"] },
+    { id: "01", no: "02", slug: "02-sentiment-benchmark", short: "Sentiment Benchmark",
       title: "Football Fan Sentiment Benchmark",
       q: "How well do general sentiment tools read supporter banter and sarcasm, and does a football-tuned model do better?",
       sub: "Five systems, one human-labelled test set",
@@ -33,17 +43,7 @@
                "Systems compared: VADER, Twitter-RoBERTa, zero-shot DeBERTa-v3, the AI-drafted labels themselves, and DistilRoBERTa fine-tuned on the drafted labels.",
                "Macro-F1 with bootstrap 95% intervals; accuracy on sarcastic vs plain comments; error analysis."],
       tech: ["Python", "PyTorch", "Hugging Face Transformers", "scikit-learn", "VADER", "DeBERTa-v3 zero-shot", "Annotation tool (HTML/JS)"] },
-    { id: "02", slug: "02-match-emotion-leeds", short: "Match Emotion · Leeds",
-      title: "Match Minute-by-Minute Emotion: Leeds United",
-      q: "When a goal goes in, how fast and how far does supporter mood swing, and does it recover?",
-      sub: "Live match threads aligned with goal minutes",
-      desc: "Reddit match threads are a live record of how supporters feel while the ball is in play. Aligning every comment with the match clock turns them into an emotion trace for each game, and averaging across goals shows the typical response to scoring and conceding.",
-      method: ["Every comment in r/LeedsUnited's live match threads for 2023/24, league, cups and play-offs.",
-               "Kick-off times and goal minutes from Wikipedia season pages; comments placed on the match clock allowing for half-time and stoppage time.",
-               "Each comment scored for sentiment (Twitter-RoBERTa) and emotion (GoEmotions RoBERTa).",
-               "Event study: sentiment and comment volume in the 12 minutes either side of each goal, against the pre-goal baseline, with bootstrap intervals."],
-      tech: ["Arctic Shift Reddit archive", "Wikipedia API", "Twitter-RoBERTa", "GoEmotions", "pandas", "Bootstrap CIs"] },
-    { id: "03", slug: "03-sentiment-attendance", short: "Sentiment & Attendance",
+    { id: "03", no: "03", slug: "03-sentiment-attendance", short: "Sentiment & Attendance",
       title: "Does Fan Sentiment Predict Attendance?",
       q: "Does pre-match supporter sentiment add anything to an attendance model once form, opponent and fixture timing are known?",
       sub: "13 Championship clubs, 2023/24",
@@ -53,7 +53,7 @@
                "Baseline features: the opponent's average home crowd, derby, midweek, evening kick-off, holiday fixture, month, points per game and recent form.",
                "Tests: fixed-effects regression with club-clustered errors, and leave-one-club-out forecasts with and without sentiment features."],
       tech: ["statsmodels", "scikit-learn", "Gradient boosting", "Ridge regression", "Wikipedia API", "Arctic Shift"] },
-    { id: "04", slug: "04-ticket-price-66", short: "£66 Ticket Price Study",
+    { id: "04", no: "04", slug: "04-ticket-price-66", short: "£66 Ticket Price Study",
       title: "Ticket Price Protest Event Study: Manchester United £66",
       q: "How did supporter conversation change when remaining match tickets went to £66, and how long did the reaction last?",
       sub: "r/reddevils, October 2024 to April 2025",
@@ -63,17 +63,17 @@
                "Outcome: the daily share of comments about tickets and prices, from a transparent keyword rule checked against the topic model.",
                "Structural time-series model fitted on the six weeks before each event with match-day controls, forecast forward; the gap is the estimated excess (the CausalImpact approach)."],
       tech: ["statsmodels UnobservedComponents", "Event study", "Twitter-RoBERTa", "GoEmotions", "pandas"] },
-    { id: "05", slug: "05-club-pulse", short: "Club Pulse Dashboard",
+    { id: "05", no: "05", slug: "05-club-pulse", short: "Club Pulse Dashboard",
       title: "Club Pulse Dashboard",
       q: "What would a supporter-sentiment tool for club staff look like, and what should it watch?",
       sub: "A football intelligence prototype",
       desc: "Models are only useful if someone at a club can read them in a minute. Club Pulse replays a season week by week: supporter mood, the topics behind it, alerts on unusual days, and a monitor of the model's own confidence so language drift is caught early.",
       method: ["Leeds United's 2023/24 season replayed from a daily sample of up to 100 r/LeedsUnited comments.",
-               "Sentiment, emotion and the football topic classifier from Match 01 applied to every comment.",
+               "Sentiment, emotion and the football topic classifier from Match 02 applied to every comment.",
                "Alerts when the negative share rises two standard deviations above the previous four weeks, labelled with the dominant topic and nearest match.",
                "A drift panel tracking the share of low-confidence predictions, the signal to re-label and retrain."],
       tech: ["Vanilla JS", "SVG charts", "Python aggregation", "Twitter-RoBERTa", "GoEmotions", "DistilRoBERTa topic model"] },
-    { id: "06", slug: "06-privacy-safe-linking", short: "Privacy-Safe Linking",
+    { id: "06", no: "06", slug: "06-privacy-safe-linking", short: "Privacy-Safe Linking",
       title: "Privacy-Safe Fan Data Linking",
       q: "Can a club learn how supporter mood relates to ticket sales without ever linking a post to a named supporter?",
       sub: "Synthetic club, 20,000 supporters, 23 home matches",
@@ -183,7 +183,7 @@
           <div class="wide">Mood over the season · match results</div><div class="tall">Alerts feed</div>
           <div class="half">Topics this week</div><div class="half">Model monitoring</div>
         </div>
-        ${live ? "" : `<div class="bc-stamp"><span>Layout preview · no data connected<br>Waiting for the topic model from Match 01</span></div>`}
+        ${live ? "" : `<div class="bc-stamp"><span>Layout preview · no data connected<br>Waiting for the topic model from Match 02</span></div>`}
       </div>`;
   }
 
