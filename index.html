@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=20261210c">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261210d">
   <script>try{if(sessionStorage.getItem('fj-intro')||location.hash||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('no-intro');else document.documentElement.classList.add('intro-on')}catch(e){document.documentElement.classList.add('no-intro')}</script>
   <script data-goatcounter="https://fayekportfolio.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -52,24 +52,26 @@
 
   <main>
     <!-- ══════════ MATCHDAY: the opening game ══════════ -->
-    <section class="xi-hero" id="matchday" aria-label="The squad: eleven finished studies">
-      <div class="xi-wrap">
-        <div class="xi-head">
-          <div class="kicker">Matchday · Season 2026 · Independent research</div>
-          <h1 class="display">Eleven studies.<span>One team.</span></h1>
-          <p class="g-who"><b>Md Fayek Mubarrat Jamee</b> · Football analytics | Data &amp; research | Technology</p>
-          <p class="xi-lede">Every player on this pitch is a finished study built on real data. Fans' studies play up front and in midfield; player studies hold the back line and the goal. <b>Tap a shirt</b> to open the match, make your call, and beat the game inside.</p>
-          <p class="g-cta"><a class="btn lime" href="matches/01-match-emotion-leeds">Kick off with Match 01</a><a class="btn ghost-btn" href="#season">All fixtures ↓</a></p>
-        </div>
-        <div class="xi-pitch" id="xi-pitch">
-          <svg class="xi-lines" viewBox="0 0 68 100" preserveAspectRatio="none" aria-hidden="true">
-            <rect x="2" y="2" width="64" height="96"/><line x1="2" y1="50" x2="66" y2="50"/><circle cx="34" cy="50" r="8"/>
-            <rect x="16" y="2" width="36" height="15"/><rect x="25" y="2" width="18" height="5"/>
-            <rect x="16" y="83" width="36" height="15"/><rect x="25" y="93" width="18" height="5"/>
-          </svg>
-        </div>
-        <aside class="xi-hud" id="xi-hud"></aside>
+    <section class="game" id="matchday" aria-label="Opening game: your eleven studies against eleven rivals">
+      <canvas id="pitch" aria-label="Football pitch, eleven against eleven. Tap a teammate to pass, tap the goal to shoot, tap a defender to close down."></canvas>
+      <div class="g-hud" aria-live="off"><button class="t" type="button" data-card aria-label="Open my player card" title="Open my player card">FJ</button><span class="sc" id="g-score">0</span><small>FJ XI</small><span class="sc op" id="g-opp">0</span><small>RIVALS</small><span class="cl" id="g-clock">KO</span><small><b id="g-unl">0/11</b> SIGNED</small></div>
+      <div class="g-title">
+        <div class="kicker">Matchday · Season 2026 · Independent research</div>
+        <h1 class="display">Reading the game<span>beyond the pitch.</span></h1>
+        <p class="g-who"><b>Md Fayek Mubarrat Jamee</b> · Football analytics | Data &amp; research | Technology</p>
+        <p class="g-cta"><a class="btn lime" href="#season">Explore the eleven matches ↓</a><a class="btn ghost-btn" href="matches/01-match-emotion-leeds">Start with Match 01</a></p>
+        <p class="g-how"><span class="lng">Your eleven players are my eleven studies. <b>Tap a teammate</b> to pass, <b>tap open grass</b> to dribble. Every first touch signs that player and unlocks their match. The rivals press, so move it quickly. In range, <b>tap the goal</b>: every shot is priced by the real shot model from Match 09. When they break, tap a defender to close them down.</span><span class="sht"><b>Tap a teammate</b> to pass, <b>tap grass</b> to dribble, <b>tap the goal</b> to shoot.</span></p>
       </div>
+      <div class="g-card" id="g-card" role="dialog" aria-live="polite" aria-label="Signed player">
+        <button class="x" aria-label="Close" onclick="gameCloseCard()">✕</button>
+        <div class="k" id="gc-k"></div><h2 id="gc-h"></h2><p id="gc-p"></p><span id="gc-s" class="pill"></span>
+        <a class="btn lime" id="gc-a" href="#">Watch the match →</a>
+      </div>
+      <div class="g-goal" id="g-goal" aria-hidden="true">GOAL!</div>
+      <div class="g-pick"><span>Or pick a match</span>
+        <button data-no="01">01</button><button data-no="02">02</button><button data-no="03">03</button><button data-no="04">04</button><button data-no="05">05</button><button data-no="06">06</button><button data-no="07">07</button><button data-no="08">08</button><button data-no="09">09</button><button data-no="10">10</button><button data-no="11">11</button>
+        <a href="#season">Skip the game ↓</a></div>
+      <div class="g-ticker"><b id="g-min">KO</b><span id="g-say">Your kick-off. Tap a teammate to pass.</span></div>
     </section>
 
     <!-- ══════════ THE SEASON ══════════ -->
@@ -220,14 +222,14 @@
     </div>
   </footer>
 
-  <script src="data/season.js?v=20261210c"></script>
-  <script src="assets/js/charts.js?v=20261210c"></script>
-  <script src="assets/js/season.js?v=20261210c"></script>
-  <script src="assets/js/main.js?v=20261210c"></script>
-  <script src="assets/js/sound.js?v=20261210c"></script>
-  <script src="assets/js/card.js?v=20261210c"></script>
-  <script src="assets/js/home.js?v=20261210c"></script>
-  <script src="assets/js/squad.js?v=20261210c"></script>
-  <script src="assets/js/trailer.js?v=20261210c"></script>
+  <script src="data/season.js?v=20261210d"></script>
+  <script src="assets/js/charts.js?v=20261210d"></script>
+  <script src="assets/js/season.js?v=20261210d"></script>
+  <script src="assets/js/main.js?v=20261210d"></script>
+  <script src="assets/js/sound.js?v=20261210d"></script>
+  <script src="assets/js/card.js?v=20261210d"></script>
+  <script src="assets/js/home.js?v=20261210d"></script>
+  <script src="assets/js/game.js?v=20261210d"></script>
+  <script src="assets/js/trailer.js?v=20261210d"></script>
 </body>
 </html>

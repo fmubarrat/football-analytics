@@ -249,7 +249,7 @@
       <div class="kicker rv">After the match</div>
       <div class="tech rv">${p.tech.map(t => `<span>${t}</span>`).join("")}</div>
       <p class="chart-cap rv" style="margin-top:12px">Code lives in my research repository and will be published alongside the results.</p>
-      <div class="next-up rv">${nextCard}<a class="nu ghosty" href="../#matchday"><span class="kicker">Back to the pitch</span><b>See your squad</b><span class="arrow">⚽</span></a></div>
+      <div class="next-up rv">${nextCard}<a class="nu ghosty" href="../#matchday"><span class="kicker">Back to the pitch</span><b>Play the opening game</b><span class="arrow">⚽</span></a></div>
       ${prev ? `<p style="margin-top:18px"><a class="more" href="${prev.slug}">← Previous: Match ${prev.no} · ${prev.short}</a></p>` : ""}
     </div></section>`;
 

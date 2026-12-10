@@ -723,64 +723,8 @@ button.mono-big:hover { text-shadow: 0 0 24px rgba(200,255,62,.5); }
 .g-cell:focus { outline: none; }
 .g-cell text { font: 700 22px var(--f-display); fill: var(--chalk); pointer-events: none; }
 
-/* ==========================================================================
-   Home hero: the squad (eleven studies as a 4-3-3)
-   ========================================================================== */
-.xi-hero { position: relative; min-height: 100svh; padding: calc(var(--nav-h) + 36px) 0 48px; overflow: hidden;
-  background: radial-gradient(ellipse at 70% 10%, rgba(200,255,58,.07), transparent 55%), var(--night); }
-.xi-wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; display: grid; gap: 22px 40px;
-  grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "head pitch" "hud pitch"; align-items: start; }
-.xi-head { grid-area: head; }
-.xi-head h1 { font-size: clamp(2.6rem, 5vw, 4.6rem); margin: 10px 0 12px; line-height: .92; }
-.xi-head h1 span { display: block; color: var(--lime); }
-.xi-lede { color: var(--chalk-2); max-width: 520px; margin-top: 12px; line-height: 1.55; }
-.xi-lede b { color: var(--chalk); }
-.xi-pitch { grid-area: pitch; position: relative; height: min(calc(100svh - var(--nav-h) - 84px), 760px); min-height: 520px; aspect-ratio: 68 / 100;
-  border-radius: 16px; overflow: hidden; background: repeating-linear-gradient(180deg, #0f3a23 0 10%, #123f27 10% 20%);
-  box-shadow: 0 30px 90px rgba(0,0,0,.55), inset 0 0 120px rgba(0,0,0,.45); }
-.xi-lines { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: rgba(240,255,235,.45); stroke-width: .35; }
-.xt { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 4px;
-  color: var(--chalk); text-decoration: none; z-index: 2; animation: xin .32s cubic-bezier(.2,.9,.3,1.3) both; animation-delay: var(--d); }
-@keyframes xin { from { opacity: 0; transform: translate(-50%, -30%) scale(.6); } }
-.xt .sh { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; position: relative;
-  font: 700 21px var(--f-mono); background: rgba(4,8,6,.7); border: 2px dashed rgba(200,255,58,.55); transition: transform .15s ease, box-shadow .15s ease; }
-.xt.on .sh { background: var(--lime); color: #061006; border: 2px solid var(--lime); box-shadow: 0 0 0 6px rgba(200,255,58,.14); }
-.xt:hover .sh, .xt:focus-visible .sh { transform: scale(1.1); box-shadow: 0 0 0 4px var(--night), 0 0 0 6px var(--lime); }
-.xt:focus-visible { outline: none; }
-.xt.cap .sh::after { content: "C"; position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%;
-  background: var(--amber); color: #1a1300; font: 800 11px var(--f-mono); display: grid; place-items: center; }
-.xt.nx .sh { animation: xpulse 1.4s ease-in-out infinite; }
-@keyframes xpulse { 50% { box-shadow: 0 0 0 9px rgba(200,255,58,0), 0 0 0 3px rgba(200,255,58,.5); } }
-.xt .dots { position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%); display: flex; gap: 3px; }
-.xt .dots i { width: 9px; height: 9px; border-radius: 50%; background: #0a140e; border: 1px solid rgba(255,255,255,.35); }
-.xt .dots i.y { background: var(--amber); border-color: var(--amber); }
-.xt .nm { font: 800 13px/1.05 var(--f-display); text-transform: uppercase; letter-spacing: .04em; text-align: center; max-width: 112px; text-shadow: 0 1px 4px #000; }
-.xt .ps { font: 600 10px var(--f-mono); color: var(--chalk-2); opacity: .8; }
-.xball { position: absolute; width: 14px; height: 14px; border-radius: 50%; z-index: 3; transform: translate(-50%, -50%);
-  background: radial-gradient(circle at 35% 30%, #fff, #cfd8d0 60%, #7d8a80); box-shadow: 0 3px 6px rgba(0,0,0,.6); animation: xbob .9s ease-in-out infinite alternate; }
-@keyframes xbob { to { transform: translate(-50%, -80%); } }
-.xi-hud { grid-area: hud; background: var(--turf-2); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; max-width: 520px; }
-.xh-top { display: flex; justify-content: space-between; align-items: start; }
-.xrate { font: 900 72px/1 var(--f-display); color: var(--lime); }
-.xrate small { font-size: 20px; color: var(--muted); }
-.xcard { width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--lime); background: transparent; color: var(--lime);
-  font: 700 15px var(--f-mono); cursor: pointer; }
-.xcard:hover { background: var(--lime); color: #061006; }
-.xr { display: flex; justify-content: space-between; font: 500 12.5px var(--f-mono); padding-top: 10px; margin-top: 8px; border-top: 1px solid var(--line); color: var(--chalk-2); }
-.xr b { color: var(--chalk); }
-.xb { height: 5px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 6px; }
-.xb span { display: block; height: 100%; background: var(--lime); transition: width .6s ease; }
-.xscout { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line-2); min-height: 190px; }
-.xscout h3 { font: 800 1.35rem/1.05 var(--f-display); text-transform: uppercase; margin: 8px 0 6px; }
-.xscout p { color: var(--chalk-2); font-size: .92rem; line-height: 1.45; }
-.xs-row { display: flex; gap: 8px; align-items: center; margin: 10px 0 14px; flex-wrap: wrap; }
-.xs-g { font: 600 11px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--amber); border: 1px solid var(--amber); border-radius: 99px; padding: 3px 9px; }
-@media (max-width: 899px) {
-  .xi-wrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "pitch" "hud"; padding: 0 16px; }
-  .xi-pitch { height: auto; width: 100%; min-height: 0; }
-  .xi-hud { max-width: none; }
-  .xt .sh { width: 44px; height: 44px; font-size: 17px; }
-  .xt .nm { font-size: 11px; max-width: 84px; }
-  .xi-head .g-who { display: none; }
-}
-@media (prefers-reduced-motion: reduce) { .xt, .xt.nx .sh, .xball { animation: none; } }
+
+.g-hud .sc.op { color: var(--red); }
+@media (max-width: 900px) { .g-hud small:nth-of-type(2) { display: none; } .g-pick button { padding: 5px 7px; font-size: .68rem; } }
+@media (max-width: 900px) { .g-pick a { display: none; } }
+.g-goal.them { font-size: clamp(3rem, 11vw, 8rem); }
