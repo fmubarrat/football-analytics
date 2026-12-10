@@ -416,7 +416,7 @@ footer.foot a { color: var(--chalk-2); }
 .g-hud small { font-size: .6rem; letter-spacing: .14em; color: var(--muted); }
 .g-hud small b { color: var(--chalk); font-size: .8rem; }
 .g-title { position: absolute; left: 32px; top: calc(var(--nav-h) + 70px); z-index: 2; width: min(440px, 30vw); pointer-events: none; }
-@media (max-width: 1099px) { .g-title { width: auto; right: 32px; max-width: 760px; } }
+@media (max-width: 959px), (max-aspect-ratio: 20/21) { .g-title { width: auto; right: 32px; max-width: 760px; } }
 .g-title h1 { font-size: clamp(2.4rem, 4.6vw, 4.4rem); margin: 10px 0 12px; text-shadow: 0 4px 30px rgba(0,0,0,.8); }
 .g-title h1 span { display: block; color: var(--lime); }
 .g-title p { color: var(--chalk-2); text-shadow: 0 2px 12px #000; font-size: .98rem; margin-top: 8px; }
@@ -425,8 +425,7 @@ footer.foot a { color: var(--chalk-2); }
 .g-card { position: absolute; right: 22px; top: calc(var(--nav-h) + 64px); z-index: 4; width: min(380px, calc(100% - 32px)); background: #0b1a11; border: 1px solid var(--lime);
   border-radius: 8px; padding: 20px; transform: translateX(calc(100% + 40px)); transition: transform .28s ease-out; }
 .g-card.show { transform: none; }
-@media (min-width: 1100px) and (min-aspect-ratio: 1/1) { .g-card { right: auto; left: 32px; top: calc(var(--nav-h) + 64px); width: min(440px, 30vw); transform: translateX(calc(-100% - 60px)); } }
-.g-card { max-height: calc(100vh - var(--nav-h) - 90px); overflow-y: auto; }
+
 .g-card .x { position: absolute; top: 8px; right: 10px; background: none; border: 0; color: var(--muted); font-size: 1.1rem; cursor: pointer; padding: 4px; }
 .g-card .k { font-family: var(--f-mono); font-size: .7rem; color: var(--lime); letter-spacing: .14em; }
 .g-card h2 { font-family: var(--f-display); font-weight: 900; font-size: 1.85rem; line-height: .95; text-transform: uppercase; margin: 8px 0; }
@@ -729,3 +728,43 @@ button.mono-big:hover { text-shadow: 0 0 24px rgba(200,255,62,.5); }
 @media (max-width: 900px) { .g-pick button { padding: 5px 7px; font-size: .68rem; } }
 @media (max-width: 900px) { .g-pick a { display: none; } }
 .g-goal.them { font-size: clamp(3rem, 11vw, 8rem); }
+
+/* ── hero, December 2026: name card, three steps, an "on the ball" study panel ── */
+.g-me { pointer-events: auto; display: flex; align-items: center; gap: 12px; width: 100%; margin: 4px 0 0; padding: 10px 14px 10px 10px; text-align: left; cursor: pointer;
+  background: rgba(11,26,17,.88); border: 1px solid var(--line-2); border-radius: 10px; color: var(--chalk); font: inherit; transition: border-color .2s, transform .2s; }
+.g-me:hover, .g-me:focus-visible { border-color: var(--lime); transform: translateY(-1px); outline: none; }
+.g-me .b { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; background: var(--lime); color: #061006; font-family: var(--f-display); font-weight: 900; font-size: 1.25rem; }
+.g-me .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.g-me .t b { font-family: var(--f-display); font-weight: 800; font-size: 1.12rem; letter-spacing: .02em; text-transform: uppercase; line-height: 1.05; }
+.g-me .t small { font-family: var(--f-mono); font-size: .64rem; color: var(--muted); letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-me .go { flex: none; font-family: var(--f-mono); font-size: .66rem; color: var(--lime); letter-spacing: .06em; }
+.g-steps { list-style: none; counter-reset: st; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; }
+.g-steps li { counter-increment: st; display: flex; align-items: center; gap: 10px; color: var(--chalk-2); font-size: .9rem; text-shadow: 0 2px 10px #000; }
+.g-steps li::before { content: counter(st); flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--lime); color: var(--lime); font-family: var(--f-mono); font-size: .7rem; }
+.g-steps b { color: var(--chalk); }
+.g-card .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+.g-card .row .btn { margin-top: 0; flex: 1; }
+.g-card .pill:empty { display: none; }
+.g-card { max-height: calc(100svh - var(--nav-h) - 80px); overflow-y: auto; }
+@media (min-width: 960px) and (min-aspect-ratio: 20/21) {
+  .g-title { top: calc(var(--nav-h) + 24px); width: min(420px, 29vw); }
+  .g-title h1 { font-size: clamp(2.2rem, 3.2vw, 3.5rem); margin: 8px 0 16px; line-height: .95; }
+  .g-cta { margin: 14px 0 0; } .g-cta .btn { padding: 11px 16px; font-size: .95rem; }
+  .g-card { left: 32px; right: auto; top: auto; bottom: 62px; width: min(420px, 29vw); padding: 16px 18px; transform: none; opacity: 0; pointer-events: none; transition: opacity .25s ease-out, border-color .4s; }
+  .g-card.show { opacity: 1; pointer-events: auto; }
+  .g-card.ping { border-color: #fff; }
+  .g-card h2 { font-size: 1.4rem; margin: 6px 0; }
+  .g-card p { font-size: .86rem; margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .g-card .btn { padding: 9px 12px; font-size: .9rem; }
+  .g-pick { display: none; }
+}
+@media (min-width: 960px) and (min-aspect-ratio: 20/21) and (max-height: 820px) { .g-steps { display: none; } }
+@media (min-width: 960px) and (min-aspect-ratio: 20/21) and (max-height: 700px) { .g-title .kicker { display: none; } .g-card p { -webkit-line-clamp: 2; } }
+@media (min-width: 960px) and (min-aspect-ratio: 20/21) and (max-height: 620px) { .g-card p { display: none; } }
+@media (max-width: 959px), (max-aspect-ratio: 20/21) {
+  .g-steps { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; } .g-steps li { font-size: .82rem; gap: 6px; } .g-steps li::before { width: 18px; height: 18px; font-size: .62rem; }
+  .g-me { max-width: 460px; padding: 7px 10px 7px 7px; } .g-me .b { width: 34px; height: 34px; font-size: 1rem; } .g-me .t b { font-size: .98rem; }
+}
+@media (max-width: 900px) { .g-me .t small, .g-me .go { display: none; } .g-me { margin-top: 6px; } .g-steps { display: none; } }
+@media (min-width: 960px) and (min-aspect-ratio: 20/21) and (max-width: 1499px), (min-width: 960px) and (min-aspect-ratio: 20/21) and (max-height: 760px) { .g-cta .ghost-btn { display: none; } }
+@media (min-width: 960px) and (max-width: 1299px) and (min-aspect-ratio: 20/21) { .g-me .go { display: none; } .g-me .t small { white-space: normal; } }

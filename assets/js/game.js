@@ -28,7 +28,7 @@
   const OPP = [[116, 40], [100, 13], [102, 31], [102, 49], [100, 67], [84, 13], [86, 31], [86, 49], [84, 67], [68, 32], [68, 48]]
     .map(([x, y], i) => mk(x, y, i + 2, { mine: false, gk: i === 0, face: Math.PI }));
   const myGK = MINE[0], oppGK = OPP[0], kickTaker = MINE[6];
-  const FJ = mk(50, -1.4, 4, { fj: true, face: Math.PI / 2 });   // me, the manager, in the technical area: tap for my player card
+  const FJ = mk(44, 81.9, 4, { fj: true, face: Math.PI / 2 });   // me, the manager, in the technical area: tap for my player card
   const name = p => byNo[p.no] ? byNo[p.no].short.replace(" · Leeds", "") : "";
   const tag = p => `#${+p.no} ${name(p)}`;
 
@@ -41,22 +41,28 @@
   let W = 0, H = 0, DPR = 1, sc = 6, ox = 0, oy = 0, vert = false, last = performance.now();
 
   // ── layout ────────────────────────────────────────────────────────────────
+  const WIDE = () => !vert && W >= 960;
   function resize() {
-    { const tb = sec.querySelector(".g-title"), w0 = sec.clientWidth, v0 = innerHeight > w0 * 1.05, wide0 = !v0 && w0 >= 1100;
-      sec.style.minHeight = "";
-      const tEnd0 = tb ? tb.getBoundingClientRect().bottom - sec.getBoundingClientRect().top : 0;
-      const need = wide0 ? tEnd0 + 140 : tEnd0 + 14 + (v0 ? 330 : 260) + (v0 ? 100 : 94);
-      if (need > sec.clientHeight) sec.style.minHeight = Math.ceil(need) + "px"; }
+    sec.style.minHeight = "";
+    const w0 = sec.clientWidth, v0 = innerHeight > w0 * 1.05, wide0 = !v0 && w0 >= 960;
+    if (!wide0) {   // stacked layouts: the title sits above the pitch, so make room for both
+      const tb = sec.querySelector(".g-title"), tEnd0 = tb ? tb.getBoundingClientRect().bottom - sec.getBoundingClientRect().top : 0;
+      const need = tEnd0 + 14 + (v0 ? 330 : 260) + (v0 ? 100 : 94);
+      if (need > sec.clientHeight) sec.style.minHeight = Math.ceil(need) + "px";
+    }
     const r = sec.getBoundingClientRect();
     DPR = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; vert = H > W * 1.05;
     cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    const wide = !vert && W >= 1100, mid = !vert && !wide;
-    const tb = sec.querySelector(".g-title"), tEnd = tb ? tb.getBoundingClientRect().bottom - r.top + 14 : 250;
-    const top = vert || mid ? Math.max(vert ? 190 : 170, tEnd) : 118, bottom = vert ? 100 : mid ? 94 : 76;
-    if (vert) { sc = Math.min((W - 44) / 80, (H - top - bottom) / 127); ox = (W - 80 * sc) / 2; oy = top + ((H - top - bottom) - 127 * sc) / 2; }
-    else {
-      const left = wide ? Math.min(480, W * .32) : 0, avail = W - left - 36;
-      sc = Math.min(avail / 127, (H - top - bottom) / 80); ox = left + 18 + (avail - 127 * sc) / 2; oy = top + ((H - top - bottom) - 80 * sc) / 2;
+    const hud = sec.querySelector(".g-hud"), hudEnd = hud ? hud.getBoundingClientRect().bottom - r.top + 8 : 120;
+    const tb = sec.querySelector(".g-title"), tEnd = tb ? tb.getBoundingClientRect().bottom - r.top + 12 : 250;
+    const M = 5;   // yards kept around the pitch for the boards and for FJ on the touchline
+    if (vert) {
+      const top = Math.max(hudEnd, tEnd), bottom = 96;
+      sc = Math.min((W - 24) / (80 + 2 * M), (H - top - bottom) / 127); ox = (W - 80 * sc) / 2; oy = top + ((H - top - bottom) - 127 * sc) / 2;
+    } else {
+      const wide = WIDE(), left = wide ? Math.min(420, W * .29) + 44 : 0, top = wide ? hudEnd : Math.max(hudEnd, tEnd), bottom = wide ? 50 : 90, avail = W - left - 28;
+      sc = Math.min(avail / 127, (H - top - bottom) / (80 + 2 * M));
+      ox = left + (avail - 127 * sc) / 2; oy = top + M * sc + ((H - top - bottom) - (80 + 2 * M) * sc) / 2;
     }
     buildPitch();
   }
@@ -146,9 +152,14 @@
     const a = $("gc-a"); a.href = href; a.textContent = cta; $("g-card").classList.add("show");
     clearTimeout(cardT); if (autoClose) cardT = setTimeout(() => { if (!$("g-card").matches(":hover")) gameCloseCard(); }, autoClose);
   }
-  function openCard(no, fresh) {
+  function openCard(no, fresh, onBall) {
     const p = byNo[no]; if (!p) return;
-    card(`MATCH ${p.no} · ${fresh ? "NEW TEAMMATE " + signed.size + "/11" : "IN YOUR XI"}`, p.title, p.q || p.sub, STATUS[p.id] || null, "matches/" + p.slug, "Watch the match →", fresh ? 4200 : 0);
+    card(`${onBall ? "ON THE BALL · " : ""}MATCH ${p.no}${fresh ? " · NEW TEAMMATE " + signed.size + "/11" : ""}`, p.title, p.q || p.sub, STATUS[p.id] || null, "matches/" + p.slug, "Watch the match →", fresh && !WIDE() ? 4200 : 0);
+    const c = $("g-card"); c.classList.remove("ping"); void c.offsetWidth; c.classList.add("ping"); setTimeout(() => c.classList.remove("ping"), 450);
+  }
+  function present(m, fresh) {   // wide screens: the panel follows the ball; small screens: a pop-up for new teammates
+    if (m.fj || signed.size === 11 && fresh) return;
+    if (WIDE()) openCard(m.no, fresh, true); else if (fresh) openCard(m.no, true, false);
   }
   window.gameCloseCard = () => $("g-card").classList.remove("show");
   function sign(p) {
@@ -159,7 +170,7 @@
       flash("FULL SQUAD!"); burst(p.x, p.y, 90, ["#c8ff3a", "#ffffff", "#ffc53d"], 1.3);
       card("SQUAD COMPLETE · 11/11", "You have met all eleven studies", "Every player on this pitch is one piece of research. Scroll down to watch any of the eleven matches in full.", null, "#season", "See all eleven matches ↓", 0);
       window.fjEvent && fjEvent("game-full-squad");
-    } else openCard(p.no, true);
+    }
     return true;
   }
   function burst(x, y, n, cols, power) {
@@ -183,7 +194,7 @@
   // ── actions ───────────────────────────────────────────────────────────────
   function pass(m) {
     const h = G.holder; if (!h || m === h || G.mode !== "play") return;
-    G.carry = null; gameCloseCard(); G.passes++;
+    G.carry = null; if (!WIDE()) gameCloseCard(); G.passes++;
     const r = risk(h, m), L = hyp(m.x - h.x, m.y - h.y), arc = L > 26 ? L * .08 : L * .015;
     G.holder = null; G.mode = "pass";
     if (rnd() < r.p && r.who) { G.target = null; G.cut = r.who; kick(r.at.x, r.at.y, 34, arc * .5); say(`Read by the rival! That lane was ${Math.round(r.p * 100)}% risky.`); }
@@ -191,7 +202,7 @@
   }
   function receive(m) {
     G.mode = "play"; G.holder = m; G.target = null;
-    const fresh = sign(m), xg = m.x > 80 ? xgOf(m, oppGK) : 0;
+    const fresh = sign(m), xg = m.x > 80 ? xgOf(m, oppGK) : 0; present(m, fresh);
     if (fresh) { if (signed.size < 11) say(`${tag(m)} joins in: Match ${m.no} unlocked. ${11 - signed.size} teammates still to meet.`); }
     else if (xg >= .08) say(`${tag(m)} is in the glow: xG ${xg.toFixed(2)}, ${oneIn(xg)} go in from here. Tap the goal!`);
     else if (G.passes >= 4 && !G.dribbles) tip("dribble", "Tip: tap open grass to dribble. Nobody will tackle you.");
@@ -206,7 +217,7 @@
     const h = G.holder; if (!h || G.mode !== "play") return;
     const d = hyp(120 - h.x, 40 - h.y);
     if (d > 40) { say(`${Math.round(d)} yards is too far. Get within 40 yards, ideally into the glow.`); return; }
-    gameCloseCard(); G.carry = null; G.shots++;
+    if (!WIDE()) gameCloseCard(); G.carry = null; G.shots++;
     const xg = xgOf(h, oppGK), win = clamp(.4 + xg * 2.2, .4, .95), r = rnd(), out = r < win ? "goal" : r < win + (1 - win) * .6 ? "saved" : "wide";
     const ky = oppGK.y, aim = out === "goal" ? (ky > 40 ? 36.9 + rnd() * 1.3 : 41.8 + rnd() * 1.3) : out === "saved" ? clamp(ky + (rnd() - .5) * 3, 36.6, 43.4) : (rnd() < .5 ? 34.5 - rnd() * 3 : 45.5 + rnd() * 3);
     G.shotInfo = { who: h, xg, out, aim }; G.mode = "shot"; G.holder = null;
@@ -242,7 +253,7 @@
   function restart(who, line) {
     G.dive = null; G.cele = null; G.runner = null; G.cut = null; G.target = null; G.carry = null;
     if (who === kickTaker) { MINE.forEach(p => { p.x = p.bx - 6; p.y = p.by; }); OPP.forEach(o => { o.x = o.bx + 2; o.y = o.by; }); kickTaker.x = 56; kickTaker.y = 40; }
-    G.mode = "play"; G.holder = who; ball.x = who.x + 1; ball.y = who.y; ball.t = 1; ball.h = 0;
+    G.mode = "play"; G.holder = who; ball.x = who.x + 1; ball.y = who.y; ball.t = 1; ball.h = 0; if (WIDE()) present(who, false);
     say(line || "Your ball. Tap a teammate to pass.");
   }
 
@@ -259,7 +270,7 @@
       if (G.mode === "pass" && G.cut) steer(G.cut, ball.tx, ball.ty, 12, dt);
       if (ball.t >= 1) {
         if (G.mode === "pass") { if (G.target) receive(G.target); else { const at = { x: ball.x, y: ball.y }; burst(at.x, at.y, 8, ["#ff6b6b", "#ffffff"], .4); recover(at); } }
-        else if (G.mode === "loose") { const m = G.target; G.target = null; G.mode = "play"; G.holder = m; const fresh = sign(m); if (!fresh && !/rebound/i.test($("g-say").textContent)) say(`${tag(m)} wins it straight back. Try a lime lane.`); }
+        else if (G.mode === "loose") { const m = G.target; G.target = null; G.mode = "play"; G.holder = m; const fresh = sign(m); present(m, fresh); if (!fresh && !/rebound/i.test($("g-say").textContent)) say(`${tag(m)} wins it straight back. Try a lime lane.`); }
         else if (G.mode === "shot") shotLands();
       }
     }
@@ -429,7 +440,7 @@
       else drawPlayer(p, p.gk ? KIT.oppGk : KIT.opp, "");
     });
     if (h && G.mode === "play") label(h, name(h), "#c8ff3a");
-    { const [sx, sy] = P(FJ.x, FJ.y); bubble(sx, sy - U() * 3.3 - 10 + (reduce ? 0 : Math.sin(t * 3) * 2), G.hover === FJ ? "MY PLAYER CARD" : "FJ · TAP ME", "#0b1a11", "#c8ff3a"); }
+    { const [sx, sy] = P(FJ.x, FJ.y); bubble(sx, sy - U() * 3.1 - 8 + (reduce ? 0 : Math.sin(t * 3) * 2), G.hover === FJ ? "MY PLAYER CARD" : "FJ · TAP ME", "#0b1a11", "#c8ff3a"); }
     if (G.hover && G.hover !== h && G.hover.mine) { const m = G.hover; label(m, name(m)); if (choosing && m._risk != null) { const [sx, sy] = P(m.x, m.y); bubble(sx, sy - U() * 3.3 - 14, `PASS RISK ${Math.round(m._risk * 100)}%`, `rgb(${riskCol(m._risk)})`); } }
     // ball: trail, shadow, spinning ball lifted by its height
     { const [gx, gy] = P(ball.x, ball.y), lift = ball.h * sc * .6, rb = Math.max(3.8, .78 * sc) * (1 + ball.h * .05);
@@ -492,7 +503,7 @@
     requestAnimationFrame(frame);
   }
   addEventListener("resize", resize); resize(); if (document.fonts) document.fonts.ready.then(resize);
-  hud(); heat(); restart(kickTaker, "I'm FJ, on the touchline. Tap a teammate to pass, tap grass to dribble. No clock, no tackles. Tap me for my player card.");
+  hud(); heat(); restart(kickTaker, "I'm FJ, the manager on the touchline. Tap a teammate to pass, tap the grass to dribble. No clock, no tackles. Tap me for my player card.");
   window.__fjGame = { G, MINE, OPP, pass, shoot, ball, xgOf, P, step: dt => { update(dt); draw(performance.now()); } };   // used by the automated test only
   requestAnimationFrame(frame);
 })();

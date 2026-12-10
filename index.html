@@ -57,15 +57,15 @@
       <div class="g-hud" aria-live="off"><button class="t" type="button" data-card aria-label="Open my player card" title="Open my player card">FJ</button><span class="sc" id="g-score">0</span><small>GOALS</small><span class="cl"><b id="g-unl">0/11</b></span><small>TEAMMATES MET</small></div>
       <div class="g-title">
         <div class="kicker">Matchday · Season 2026 · Independent research</div>
-        <h1 class="display">Reading the game<span>beyond the pitch.</span></h1>
-        <p class="g-who"><b>Md Fayek Mubarrat Jamee</b> · Football analytics | Data &amp; research | Technology</p>
+        <h1 class="display">Reading the game <span>beyond the pitch.</span></h1>
+        <button class="g-me" type="button" data-card aria-label="Open my player card"><span class="b">FJ</span><span class="t"><b>Md Fayek Mubarrat Jamee</b><small>Football analytics researcher</small></span><span class="go">Player card ↗</span></button>
         <p class="g-cta"><a class="btn lime" href="#season">Explore the eleven matches ↓</a><a class="btn ghost-btn" href="matches/01-match-emotion-leeds">Start with Match 01</a></p>
-        <p class="g-how"><span class="lng">A relaxed kickabout: no clock, no tackles, no conceding. I am <b>FJ</b>, the manager on the touchline: tap me for my player card. My eleven players are my eleven studies. <b>Tap a teammate</b> to pass (lime lanes are safe), <b>tap grass</b> to dribble. Each new teammate introduces their study. Near their goal the pitch <b>glows</b> where the real shot model from Match 09 rates chances highest: get in the glow and <b>tap the goal</b>. The kickabout is kinder than real football; the xG numbers show the real odds.</span><span class="sht">No clock, no tackles. Tap <b>FJ</b> for my card. <b>Tap a teammate</b> to pass, <b>tap grass</b> to dribble, shoot from the <b>glow</b>.</span></p>
+        <ol class="g-steps" aria-label="How to play"><li><b>Tap a teammate</b> to pass</li><li><b>Tap the grass</b> to dribble</li><li><b>Shoot from the glow</b>: the real xG map</li></ol>
       </div>
-      <div class="g-card" id="g-card" role="dialog" aria-live="polite" aria-label="Signed player">
-        <button class="x" aria-label="Close" onclick="gameCloseCard()">✕</button>
-        <div class="k" id="gc-k"></div><h2 id="gc-h"></h2><p id="gc-p"></p><span id="gc-s" class="pill"></span>
-        <a class="btn lime" id="gc-a" href="#">Watch the match →</a>
+      <div class="g-card" id="g-card" role="region" aria-live="polite" aria-label="Study on the ball">
+        <button class="x" type="button" aria-label="Close" onclick="gameCloseCard()">✕</button>
+        <div class="k" id="gc-k"></div><h2 id="gc-h"></h2><p id="gc-p"></p>
+        <div class="row"><span id="gc-s" class="pill"></span><a class="btn lime" id="gc-a" href="#">Watch the match →</a></div>
       </div>
       <div class="g-goal" id="g-goal" aria-hidden="true">GOAL!</div>
       <div class="g-pick"><span>Or pick a match</span>
