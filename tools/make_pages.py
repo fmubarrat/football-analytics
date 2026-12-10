@@ -9,6 +9,8 @@ PAGES = [("02", "01", "01-match-emotion-leeds", "Match Minute-by-Minute Emotion:
          ("07", "07", "07-workload-fatigue", "How Running Output Changes Across a Match"),
          ("08", "08", "08-fresh-substitutes", "Fresh Legs: Substitutes Against Tired Starters"),
          ("09", "09", "09-goalkeeper-position", "Where the Goalkeeper Stands"),
+         ("10", "10", "10-penalties-under-pressure", "Penalties Under Pressure"),
+         ("11", "11", "11-technique-late-in-matches", "Does Technique Hold Up Late in Matches?"),
          ("06", "06", "06-privacy-safe-linking", "Privacy-Safe Fan Data Linking")]
 T = """<!DOCTYPE html>
 <html lang="en-GB">
@@ -22,8 +24,8 @@ T = """<!DOCTYPE html>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/site.css?v=20261210b">
-  <link rel="stylesheet" href="../assets/css/film.css?v=20261210b">
+  <link rel="stylesheet" href="../assets/css/site.css?v=20261210c">
+  <link rel="stylesheet" href="../assets/css/film.css?v=20261210c">
   <script data-goatcounter="https://fayekportfolio.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body data-id="{id}">
@@ -52,13 +54,14 @@ T = """<!DOCTYPE html>
       <span><a href="mailto:fmubarrat@gmail.com">fmubarrat@gmail.com</a></span>
     </div>
   </footer>
-  <script src="../data/season.js?v=20261210b"></script>
-  <script src="../assets/js/charts.js?v=20261210b"></script>
-  <script src="../assets/js/season.js?v=20261210b"></script>
-  <script src="../assets/js/main.js?v=20261210b"></script>
-  <script src="../assets/js/sound.js?v=20261210b"></script>
-  <script src="../assets/js/card.js?v=20261210b"></script>
-  <script src="../assets/js/detail.js?v=20261210b"></script>
+  <script src="../data/season.js?v=20261210c"></script>
+  <script src="../assets/js/charts.js?v=20261210c"></script>
+  <script src="../assets/js/season.js?v=20261210c"></script>
+  <script src="../assets/js/main.js?v=20261210c"></script>
+  <script src="../assets/js/sound.js?v=20261210c"></script>
+  <script src="../assets/js/card.js?v=20261210c"></script>
+  <script src="../assets/js/detail.js?v=20261210c"></script>
+  <script src="../assets/js/games.js?v=20261210c"></script>
 </body>
 </html>
 """

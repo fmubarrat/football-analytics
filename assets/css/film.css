@@ -161,3 +161,14 @@
   .opener *, .op-lights { animation: none !important; opacity: 1 !important; clip-path: none !important; stroke-dashoffset: 0 !important; }
 }
 .op-art .lbl.sm { font-size: 18px; }
+
+/* ---------- player-research openers (07 to 11) ---------- */
+@keyframes opgrowy { to { transform: scaleY(1); } }
+.op-art .col { fill: rgba(200,255,58,.12); stroke: rgba(200,255,58,.55); stroke-width: 2; transform-box: fill-box; transform-origin: bottom; transform: scaleY(0); animation: opgrowy .9s var(--d, .4s) cubic-bezier(.2,.7,.2,1) forwards; }
+.op-art .col.end { fill: rgba(200,255,58,.32); stroke: var(--lime); }
+.op-art .hz { opacity: 0; animation: opfade .7s var(--d, 1s) ease-out forwards; }
+.op-art .cone { fill: rgba(200,255,58,.12); opacity: 0; animation: opfade .6s var(--d, 1s) forwards; }
+.op-art .cone.blk { fill: rgba(242,246,241,.42); }
+.op-art .gate.kp { fill: var(--chalk); }
+.op-art .price.r { fill: var(--red); }
+@media (prefers-reduced-motion: reduce) { .op-art .col { transform: none; animation: none; } .op-art .hz, .op-art .cone { opacity: 1; animation: none; } }

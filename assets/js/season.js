@@ -1,5 +1,5 @@
 /* ==========================================================================
-   The Season: content for the six projects and the visual for each one.
+   The Season: content for the eleven projects and the visual for each one.
    Numbers come only from window.SEASON (data/season.js, built by tools/build_data.py).
    When a result is missing, the visual shows an explicit "awaiting" state.
    ========================================================================== */
@@ -21,6 +21,8 @@
     "07": S.p7 && S.p7.results ? ["ft", "Full time"] : ["wait", "Pending"],
     "08": S.p8 && S.p8.results ? ["ft", "Full time"] : ["wait", "Pending"],
     "09": S.p9 && S.p9.results ? ["ft", "Full time"] : ["wait", "Pending"],
+    "10": S.p10 && S.p10.results ? ["ft", "Full time"] : ["wait", "Pending"],
+    "11": S.p11 && S.p11.results ? ["ft", "Full time"] : ["wait", "Pending"],
   };
   const FAN_IDS = ["01", "02", "03", "04", "05", "06"];
   const pill = id => `<span class="pill ${STATUS[id][0]}">${STATUS[id][1]}</span>`;
@@ -118,6 +120,27 @@
                "Goal probability from shot features alone (distance, angle, head or foot, set piece, volley, first time, under pressure), then with the keeper measures added.",
                "Match-grouped 5-fold cross-validation; odds ratios with match-clustered errors."],
       tech: ["Python", "scikit-learn", "statsmodels", "Logistic regression", "Pitch geometry"] },
+    { id: "10", group: "players", no: "10", slug: "10-penalties-under-pressure", short: "Penalties Under Pressure",
+      title: "Penalties Under Pressure",
+      q: "Do penalty takers score less often in a shoot-out than during a match, and where does the ball go when they do?",
+      sub: "464 penalties, 20 shoot-outs",
+      desc: "A penalty is the same kick from the same spot whatever the moment, so any change in how often it goes in comes from the taker and the keeper, not the situation on the pitch. Comparing match penalties with shoot-out kicks, and kicks that decide a shoot-out with ordinary ones, is a direct look at pressure. Placement shows what takers can control.",
+      method: ["Every penalty in the same 879 StatsBomb matches: 283 taken during play and 181 in 20 shoot-outs (World Cups 2018 and 2022, Euros 2020 and 2024, Copa America 2024).",
+               "For each shoot-out kick: its order and the score before it, which tells whether a goal would win the shoot-out or a miss would lose it.",
+               "Placement from where the ball crossed the line, in six zones of the goal seen from the taker: left, centre and right, low and high.",
+               "Wilson 95% intervals for each rate; the shoot-out gap resampled by match (2,000 draws)."],
+      tech: ["Python", "pandas", "Bootstrap CIs", "Wilson intervals", "StatsBomb open data"] },
+    { id: "11", group: "players", no: "11", slug: "11-technique-late-in-matches", short: "Technique Late On",
+      title: "Does Technique Hold Up Late in Matches?",
+      q: "Do players pass less accurately as they tire, once the difficulty of each pass is taken into account?",
+      sub: "760,950 passes, 33,713 dribbles",
+      desc: "Running falls late in a match (Match 07), but coaches also worry about touch and decisions. Raw pass completion is misleading, because teams play differently when they lead or chase a game. Scoring every pass against how hard it was separates technique from tactics, and following substitutes from the moment they come on shows how long it takes to settle.",
+      method: ["Every open-play pass and dribble in regulation time in the same 879 StatsBomb matches.",
+               "Expected completion from pass length, direction, start and end points, height, body part and pressure: a gradient-boosting model, cross-fitted so no pass is scored by a model that saw its match.",
+               "Completion above expected per player per 15 minutes; full-match outfield players compared with their own first 15 minutes (appearance fixed effects, errors clustered by match).",
+               "Last 15 minutes: substitutes who came on at 60' or later against full-match starters, same player across matches and same team and match.",
+               "Dribble success by pitch zone and by period of the match."],
+      tech: ["Python", "scikit-learn", "Gradient boosting", "Fixed-effects regression", "Clustered errors", "StatsBomb open data"] },
   ];
 
   /* ---------------- visuals ---------------- */
@@ -280,7 +303,45 @@
       <div class="facts"><div><b>${r.all_shots.base.auc.toFixed(3)} → ${r.all_shots.with_gk.auc.toFixed(3)}</b><span>goal prediction (AUC) without → with the keeper's position</span></div><div><b>${r.all_shots.sb_xg_auc.toFixed(3)}</b><span>StatsBomb's own xG, which also uses the keeper</span></div><div><b>${n(r.n_used)}</b><span>shots, ${n(r.n_goals)} goals</span></div></div>`;
   }
 
-  const VIS = { "01": vBenchmark, "02": vTimeline, "03": vClubs, "04": vTicket, "05": vPulse, "06": vPrivacy, "07": vWorkload, "08": vSubs, "09": vKeeper };
+  /* goal mouth from the taker's view: six zones, conversion and share of kicks */
+  function goalMouth(zs, opts) {
+    const o = opts || {}, W = 600, H = 250, gx = 40, gy = 30, gw = 520, gh = 200;
+    const z = (r, c) => zs.find(q => q.row === r && q.col === c);
+    const cells = ["high", "low"].map((r, ri) => ["left", "centre", "right"].map((c, ci) => {
+      const q = z(r, c), x = gx + ci * gw / 3, y = gy + ri * gh / 2, a = q && q.rate != null ? Math.max(.08, (q.rate - .55) * 2.2) : 0;
+      return `<g class="gz${o.pick ? " pickable" : ""}" data-r="${r}" data-c="${c}"${o.pick ? ` tabindex="0" role="button" aria-label="Shoot ${r} ${c}"` : ""}>
+        <rect x="${x + 3}" y="${y + 3}" width="${gw / 3 - 6}" height="${gh / 2 - 6}" rx="4" fill="rgba(200,255,58,${a.toFixed(2)})" stroke="var(--line-2)"/>
+        ${q ? `<text x="${x + gw / 6}" y="${y + gh / 4 - 2}" text-anchor="middle" class="gzv">${Math.round(q.rate * 100)}%</text><text x="${x + gw / 6}" y="${y + gh / 4 + 20}" text-anchor="middle" class="gzn">${q.n} kicks · ${Math.round(q.share * 100)}% of all</text>` : ""}</g>`; }).join("")).join("");
+    return `<svg class="goalmouth" viewBox="0 0 ${W} ${H + 20}" role="img" aria-label="${o.label || "Penalty conversion by zone of the goal"}">
+      <rect x="0" y="${gy + gh}" width="${W}" height="4" fill="var(--line-2)"/>
+      ${cells}
+      <path d="M${gx} ${gy + gh}V${gy}H${gx + gw}V${gy + gh}" fill="none" stroke="var(--chalk)" stroke-width="7" stroke-linejoin="round"/>
+      <text x="${gx}" y="${H + 16}" class="gzl">Taker's left</text><text x="${gx + gw}" y="${H + 16}" class="gzl" text-anchor="end">Taker's right</text></svg>`;
+  }
+  function vPenalty(el) {
+    const r = S.p10 && S.p10.results;
+    if (!r) { el.innerHTML = await_("Results pending"); return; }
+    const pc = v => Math.round(v * 100), ig = r.in_game, so = r.shootout, d = r.shootout_minus_in_game;
+    el.innerHTML = `<h4>Where penalties go in, from the taker's view</h4><p class="chart-cap">All ${n(r.n)} penalties. Each zone shows the share scored and how many kicks went there; brighter means more often scored. Kicks wide or over count against the nearest zone.</p>
+      ${goalMouth(r.zones)}
+      <div class="facts"><div><b>${pc(ig.rate)}%</b><span>scored during matches (${ig.goals} of ${ig.n})</span></div><div><b>${pc(so.rate)}%</b><span>scored in shoot-outs (${so.goals} of ${so.n})</span></div><div><b>${pc(d.diff)} pts</b><span>shoot-out gap, 95% interval ${pc(d.ci[0])} to ${pc(d.ci[1])}</span></div><div><b>${pc(r.high_vs_low.high.rate)}% vs ${pc(r.high_vs_low.low.rate)}%</b><span>high kicks vs low kicks scored</span></div></div>`;
+  }
+  function vTechnique(el) {
+    const r = S.p11 && S.p11.results;
+    if (!r || !window.Charts) { el.innerHTML = await_("Results pending"); return; }
+    const W = r.full_match.window_vs_first, x = [0, 1, 2, 3, 4, 5], pt = v => (v * 100).toFixed(1);
+    const y = [0, ...W.map(w => w.coef * 100)], lo = [0, ...W.map(w => w.lo * 100)], hi = [0, ...W.map(w => w.hi * 100)];
+    const L = r.last15_sub_vs_full.effect, st = r.settling;
+    el.innerHTML = `<h4>Passing above expected, full-match players · change from their first 15 minutes</h4><p class="chart-cap">Percentage points of completion above what each pass's difficulty predicts, inside the same player's same match. ${n(r.full_match.n_passes)} passes by ${n(r.full_match.n_appearances)} full-match performances. Faint lines: 95% intervals.</p><div class="c"></div>
+      <h4 style="margin-top:22px">Substitutes settling in · passing above expected by minutes since coming on</h4><p class="chart-cap">Substitutes who came on at 60' or later. Zero is exactly as accurate as the passes' difficulty predicts.</p><div class="c2"></div>
+      <div class="facts"><div><b>+${pt(W[4].coef)} pts</b><span>last 15 vs first 15, same full-match player (${pt(W[4].lo)} to ${pt(W[4].hi)})</span></div><div><b>${pt(L.coef)} pts</b><span>fresh substitute vs the same player after a full match, last 15 (${pt(L.lo)} to ${pt(L.hi)})</span></div><div><b>${r.xc_auc.toFixed(3)}</b><span>accuracy (AUC) of the pass-difficulty model</span></div></div>`;
+    const lab = ["0-15'", "15-30'", "30-45'", "45-60'", "60-75'", "75-90'"];
+    Charts.line(el.querySelector(".c"), { x, height: 250, xTicks: x, xFormat: v => lab[v], yFormat: v => (v > 0 ? "+" : "") + v.toFixed(1), tipFormat: v => (v > 0 ? "+" : "") + v.toFixed(2) + " pts", marks: [{ x: 2.5, label: "HT" }],
+      series: [{ name: "Above expected vs first 15", y, color: "var(--lime)", width: 2.5, dots: x }, { name: "", y: lo, color: "var(--lime)", width: 1, opacity: .3, noTip: true }, { name: "", y: hi, color: "var(--lime)", width: 1, opacity: .3, noTip: true }] });
+    Charts.bars(el.querySelector(".c2"), { horizontal: true, labelWidth: 120, max: .5, cats: st.map(s => s.since + " min on"), series: [{ name: "Above expected", v: st.map(s => +(s.above * 100).toFixed(2)), colors: st.map(s => s.hi < 0 ? "var(--red)" : "var(--muted)") }], valueFormat: v => (v > 0 ? "+" : "") + v + " pts" });
+  }
+
+  const VIS = { "01": vBenchmark, "02": vTimeline, "03": vClubs, "04": vTicket, "05": vPulse, "06": vPrivacy, "07": vWorkload, "08": vSubs, "09": vKeeper, "10": vPenalty, "11": vTechnique };
   /* "Call it": one prediction per match. The answer is computed from the data, so it is null (locked in) until a result exists. */
   const inc0 = c => c && c[0] <= 0 && c[1] >= 0;
   const CALLS = {
@@ -324,10 +385,18 @@
     opts: ["Nothing changes", "It improves clearly", "It becomes almost perfect"],
     ans: S.p9 && S.p9.results ? (g => g < .005 ? 0 : g < .1 ? 1 : 2)(S.p9.results.all_shots.with_gk.auc - S.p9.results.all_shots.base.auc) : null,
     why: () => { const r = S.p9.results.all_shots; return `AUC rose from ${r.base.auc.toFixed(3)} to ${r.with_gk.auc.toFixed(3)}, close to StatsBomb's own xG (${r.sb_xg_auc.toFixed(3)}). Shots stay hard to predict: most chances are decided by the strike itself.`; } };
+  CALLS["10"] = { q: "Penalties scored during matches against penalties in shoot-outs. What happens in the shoot-out?",
+    opts: ["Scored as often", "Scored a little less often", "Scored far less often"],
+    ans: S.p10 && S.p10.results ? (d => d.ci[1] >= 0 ? 0 : d.diff > -.2 ? 1 : 2)(S.p10.results.shootout_minus_in_game) : null,
+    why: () => { const r = S.p10.results; return `${Math.round(r.shootout.rate * 100)}% in shoot-outs against ${Math.round(r.in_game.rate * 100)}% during matches: ${Math.round(-r.shootout_minus_in_game.diff * 100)} points lower (95% interval ${Math.round(-r.shootout_minus_in_game.ci[1] * 100)} to ${Math.round(-r.shootout_minus_in_game.ci[0] * 100)}).`; } };
+  CALLS["11"] = { q: "In the last 15 minutes, once pass difficulty is accounted for, how accurate is the same player's passing compared with his first 15?",
+    opts: ["Clearly worse", "No worse, slightly better", "Much better"],
+    ans: S.p11 && S.p11.results ? (w => w.hi < 0 ? 0 : w.coef < .03 ? 1 : 2)(S.p11.results.full_match.window_vs_first[4]) : null,
+    why: () => { const w = S.p11.results.full_match.window_vs_first[4]; return `${(w.coef * 100).toFixed(1)} percentage points above his first 15 minutes (95% interval ${(w.lo * 100).toFixed(1)} to ${(w.hi * 100).toFixed(1)}). Legs tire; technique holds.`; } };
   const myCalls = () => { try { return JSON.parse(localStorage.getItem("fj-calls") || "{}"); } catch (e) { return {}; } };
   const callTally = () => { const m = myCalls(), ids = Object.keys(m).filter(k => CALLS[k]);
     const res = ids.filter(k => CALLS[k].ans != null);
     return { made: ids.length, decided: res.length, right: res.filter(k => m[k] === CALLS[k].ans).length, locked: ids.length - res.length }; };
 
-  window.Season = { P, S, STATUS, FAN_IDS, pill, VIS, n, esc, await_, fmtDate, CALLS, myCalls, callTally };
+  window.Season = { P, S, STATUS, FAN_IDS, pill, VIS, n, esc, await_, fmtDate, CALLS, myCalls, callTally, goalMouth };
 })();

@@ -4,7 +4,7 @@
   const id = document.body.dataset.id, i = P.findIndex(p => p.id === id), p = P[i];
   const root = document.getElementById("report");
   const prev = P[i - 1], next = P[i + 1];
-  const STORY = { "01": "Reading the terraces", "02": "The goal that changes everything", "03": "Before the gates open", "04": "The protest", "05": "The view from the directors\u2019 box", "06": "Full time", "07": "The last fifteen minutes", "08": "Fresh legs", "09": "The last line" };
+  const STORY = { "01": "Reading the terraces", "02": "The goal that changes everything", "03": "Before the gates open", "04": "The protest", "05": "The view from the directors\u2019 box", "06": "Full time", "07": "The last fifteen minutes", "08": "Fresh legs", "09": "The last line", "10": "Twelve yards", "11": "The final touch" };
   const done = !!(S["p" + +id] && (S["p" + +id].results || S["p" + +id].data)) && !(id === "01" && !(S.p1 && S.p1.results && !S.p1.results.pilot));
   // a scene of the film: minute on the clock, label, heading, body
   const scene = (min, label, title, html, wide) => `<section class="scene" data-min="${min}"><div class="ghost" aria-hidden="true">${min}</div>
@@ -79,6 +79,55 @@
         ${segs.map(([x, y], k) => T(x + 18, y + 48, ["SEASON TICKET", "LOCAL MATCH-BY-MATCH", "DISTANT MATCH-BY-MATCH"][k], 1 + k * .1, "sm")).join("")}
         ${T(965, 334, "RELEASE", 1.5, "lime", 'text-anchor="middle"')}${T(965, 366, "k ≥ 10", 1.6, "", 'text-anchor="middle"')}`);
     }
+    const zc = (v, lo, hi) => Math.max(.06, Math.min(.85, (v - lo) / (hi - lo))).toFixed(2);
+    if (id === "07" && S.p7 && S.p7.results) {   // six blocks of a match: high-speed running falls, sprinting falls further
+      const B = S.p7.results.blocks, k6 = [0, 1, 2, 3, 4, 5], lab = ["0'", "15'", "30'", "45'", "60'", "75'"];
+      return svg("wall", `<g class="ln">${L("M0 600H1050", .05, "goal")}${[0, 1, 2, 3].map(k => L(`M0 ${180 + k * 105}H1050`, .1 + k * .05, "grid")).join("")}</g>
+        ${k6.map(k => { const v = B.hsr.relative[k], h = 420 * v;
+          return `<rect class="col${k === 5 ? " end" : ""}" x="${40 + k * 170}" y="${(600 - h).toFixed(1)}" width="120" height="${h.toFixed(1)}" style="--d:${(.4 + k * .12).toFixed(2)}s"/>` +
+            T(100 + k * 170, 640, lab[k], .6 + k * .1, "", 'text-anchor="middle"') + T(100 + k * 170, 585 - h, Math.round(v * 100) + "%", 1 + k * .1, k === 5 ? "lime" : "", 'text-anchor="middle"'); }).join("")}
+        <g class="ln">${L(path(k6.map(k => B.spr.relative[k]), 100, 950, 180, 600, [0, 1]), 1.3, "red")}</g>
+        ${T(0, 60, "HIGH-SPEED RUNNING PER MINUTE · FIRST 15 = 100%", .5)}${T(1050, 130, "SPRINTING", 1.7, "redt", 'text-anchor="end"')}`);
+    }
+    if (id === "08" && S.p8 && S.p8.results) {   // the fourth official's board, held up high
+      const x = S.p8.results.late_75_90.pressures.pct_vs_starter;
+      return svg("wall", `<g class="ln"><rect pathLength="1" x="230" y="0" width="590" height="330" rx="24" style="--d:.05s"/><rect pathLength="1" class="thin" x="252" y="22" width="546" height="286" rx="12" style="--d:.25s"/>${L("M525 44V286", .45, "grid")}${L("M505 330V560M545 330V560", .5, "goal")}</g>
+        ${T(378, 84, "OUT", .7, "redt", 'text-anchor="middle"')}${T(672, 84, "IN", .7, "lime", 'text-anchor="middle"')}
+        <text class="price r" x="378" y="230" text-anchor="middle" style="--d:.9s">90'</text><text class="price" x="672" y="230" text-anchor="middle" style="--d:1.1s">0'</text>
+        ${T(378, 280, "IN HIS LEGS", 1.2, "sm", 'text-anchor="middle"')}${T(672, 280, "IN HIS LEGS", 1.3, "sm", 'text-anchor="middle"')}
+        ${T(525, 640, `+${x.toFixed(1)}% PRESSURES IN THE LAST 15, SAME PLAYER`, 1.6, "lime", 'text-anchor="middle"')}`);
+    }
+    if (id === "09" && S.p9 && S.p9.results) {   // the box seen from behind the shooter: the goal the ball can see, and the slice the keeper blocks
+      const k = 22, X = y => (y - 18) * k + 40, Y = x => (120 - x) * k, b = [104, 46], g = [118.2, 41.4];
+      const kd = Math.hypot(g[0] - b[0], g[1] - b[1]), ka = Math.atan2(g[1] - b[1], g[0] - b[0]), hf = Math.atan2(1, kd);
+      const hit = a => Math.min(44, Math.max(36, b[1] + Math.tan(a) * (120 - b[0])));
+      const e1 = hit(ka - hf), e2 = hit(ka + hf), cov = Math.round(S.p9.results.gk_means.covered["50%"] * 100);
+      return svg("floor", `<g class="fillin">${[0, 1, 2, 3, 4, 5].map(j => `<rect x="0" y="${j * 113}" width="1050" height="56"/>`).join("")}</g>
+        <g class="ln">${L("M0 0H1050", .05)}<rect pathLength="1" x="${X(18)}" y="0" width="${X(62) - X(18)}" height="${Y(102)}" style="--d:.15s"/><rect pathLength="1" x="${X(30)}" y="0" width="${X(50) - X(30)}" height="${Y(114)}" style="--d:.3s"/>
+        ${L(`M${X(36)} 0V-34H${X(44)}V0`, .4, "hot")}
+        ${L(`M${X(b[1])} ${Y(b[0])}L${X(36)} 0`, .6, "thin")}${L(`M${X(b[1])} ${Y(b[0])}L${X(44)} 0`, .6, "thin")}</g>
+        <path class="cone" d="M${X(b[1])} ${Y(b[0])}L${X(36)} 0L${X(44)} 0Z" style="--d:.9s"/>
+        <path class="cone blk" d="M${X(b[1])} ${Y(b[0])}L${X(e1)} 0L${X(e2)} 0Z" style="--d:1.2s"/>
+        <circle class="gate" cx="${X(40)}" cy="${Y(108)}" r="5" style="--d:.5s"/>
+        <circle class="gate" cx="${X(b[1])}" cy="${Y(b[0])}" r="14" style="--d:.8s"/><circle class="gate kp" cx="${X(g[1])}" cy="${Y(g[0])}" r="17" style="--d:1.1s"/>
+        ${T(525, 520, `A TYPICAL KEEPER BLOCKS ${cov}% OF THE GOAL`, 1.4, "lime", 'text-anchor="middle"')}${T(525, 570, "AS SEEN FROM THE BALL", 1.5, "", 'text-anchor="middle"')}`);
+    }
+    if (id === "10" && S.p10 && S.p10.results) {   // the goal from the spot, zones lit by how often they are scored
+      const r = S.p10.results, gx = 105, gy = 170, gw = 840, gh = 280;
+      const cells = ["high", "low"].map((rw, ri) => ["left", "centre", "right"].map((c, ci) => { const q = r.zones.find(z => z.row === rw && z.col === c);
+        return `<rect class="hz" x="${gx + ci * gw / 3 + 6}" y="${gy + ri * gh / 2 + 6}" width="${gw / 3 - 12}" height="${gh / 2 - 12}" rx="6" style="fill:rgba(200,255,58,${zc(q.rate, .55, .95)});--d:${(1 + (ri * 3 + ci) * .08).toFixed(2)}s"/>` +
+          T(gx + ci * gw / 3 + gw / 6, gy + ri * gh / 2 + gh / 4 + 8, Math.round(q.rate * 100) + "%", 1.4 + (ri * 3 + ci) * .08, "", 'text-anchor="middle"'); }).join("")).join("");
+      return svg("wall", `${cells}<g class="ln">${L(`M${gx} ${gy + gh}V${gy}H${gx + gw}V${gy + gh}`, .1, "hot")}${L(`M0 ${gy + gh}H1050`, .05, "goal")}${L(`M300 ${gy + gh}L150 680M750 ${gy + gh}L900 680`, .4, "grid")}</g>
+        <circle class="gate" cx="525" cy="610" r="18" style="--d:.7s"/>
+        ${T(0, 80, `SHOOT-OUT ${Math.round(r.shootout.rate * 100)}% · DURING PLAY ${Math.round(r.in_game.rate * 100)}%`, .5, "lime")}${T(1050, 140, "SCORED, BY ZONE", .7, "", 'text-anchor="end"')}`);
+    }
+    if (id === "11" && S.p11 && S.p11.results) {   // the pitch as a take-on map: dribble success by 20 x 20 m zone
+      const Z = S.p11.results.dribble_zones, cw = 1050 / Z.cols, ch = 680 / Z.rows;
+      return svg("floor", `${Z.cells.map((c, j) => `<rect class="hz" x="${c.zx * cw + 4}" y="${c.zy * ch + 4}" width="${cw - 8}" height="${ch - 8}" rx="4" style="fill:rgba(200,255,58,${(zc(c.rate, .4, .85) * .5).toFixed(2)});--d:${(.8 + j * .03).toFixed(2)}s"/>`).join("")}
+        <g class="ln"><rect pathLength="1" x="0" y="0" width="1050" height="680" style="--d:.05s"/>${L("M525 0V680", .3)}<circle pathLength="1" cx="525" cy="340" r="91.5" style="--d:.45s"/>
+        <rect pathLength="1" x="0" y="138.5" width="165" height="403" style="--d:.55s"/><rect pathLength="1" x="885" y="138.5" width="165" height="403" style="--d:.55s"/></g>
+        ${T(1050, -40, `TAKE-ONS THAT BEAT THE MAN · ${Math.round(S.p11.results.dribbles.success * 100)}% OVERALL · ATTACKING →`, 1.4, "lime", 'text-anchor="end"')}`);
+    }
     return pitch();
   }
 
@@ -105,6 +154,8 @@
     "07": () => S.p7 && S.p7.results ? p7Results() : "",
     "08": () => S.p8 && S.p8.results ? p8Results() : "",
     "09": () => S.p9 && S.p9.results ? p9Results() : "",
+    "10": () => S.p10 && S.p10.results ? p10Results() : "",
+    "11": () => S.p11 && S.p11.results ? p11Results() : "",
   };
 
   const C = S.counts || {};
@@ -145,6 +196,14 @@
            ["Method", "Goal probability with and without three goalkeeper position measures"],
            ["Evaluation", "Match-grouped cross-validation (AUC, log loss); odds ratios with match-clustered errors"],
            ["Player use", "Positioning evidence for goalkeepers and goalkeeper coaches"]],
+    "10": [["Data", "464 penalties from the same 879 matches: 283 during play, 181 in 20 shoot-outs"],
+           ["Method", "Conversion by setting, shoot-out situation and zone of the goal"],
+           ["Evaluation", "Wilson 95% intervals; the shoot-out gap resampled by match"],
+           ["Player use", "Penalty practice under pressure, and placement evidence for takers and keepers"]],
+    "11": [["Data", "760,950 open-play passes and 33,713 dribbles from the same 879 matches"],
+           ["Method", "Cross-fitted pass-difficulty model; completion above expected with appearance, player and team-match fixed effects"],
+           ["Evaluation", "Errors clustered by match; substitutes' settling-in resampled by match"],
+           ["Player use", "When technique slips, and how long substitutes need to settle, for warm-ups and match preparation"]],
   };
   const factsBox = `<dl class="mfacts">${FACTS[id].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}<div><dt>Status</dt><dd>${window.Season.STATUS[id][1]}</dd></div></dl>`;
   const resHTML = RESULTS[id]();
@@ -152,12 +211,15 @@
   const LIMITS = {
     "07": ["Broadcast tracking misses replays and close-ups (about a fifth of each block) and only 59% of positions are seen on camera; the rest are estimated by SkillCorner.", "Twenty matches from one league. The pattern matches earlier tracking studies, but the exact numbers are this sample's.", "Part of the dip after a peak spell may be the game calming down, not only tired players."],
     "08": ["Substitutes may be told to press, so part of the gap may be role, not fatigue.", "Starters tired enough to be taken off are not in the comparison, which if anything makes the gap smaller than the true effect.", "Pressures are on-ball defensive actions recorded by analysts, not a physical measure."],
-    "09": ["These are associations: a keeper covering little of the goal is often a keeper already beaten by a pass or a cross.", "The freeze frame is one instant; it does not show the keeper's stance, balance or movement.", "Penalties are excluded: they need a different study."],
+    "09": ["These are associations: a keeper covering little of the goal is often a keeper already beaten by a pass or a cross.", "The freeze frame is one instant; it does not show the keeper's stance, balance or movement.", "Penalties are excluded: they need a different study (Match 10)."],
+    "10": ["Twenty shoot-outs is a small sample: only 14 kicks where a miss lost the shoot-out and 18 where a goal won it, so those two rates are reported but not compared.", "Shoot-out takers are not the same players as in-match takers; part of the gap may be who takes them, not only pressure.", "Placement is where the ball crossed the line, not where the taker aimed, and the keeper's dive direction is not in the data."],
+    "11": ["Players still on the pitch at 90 minutes are the ones coaches chose to keep on, so the full-match group may be those having a good game.", "The difficulty model sees the pass, not the receiver's run or the defender's position, so some late-match changes in risk are not captured.", "Effects are about one to one and a half percentage points: real and consistent, but small next to the 85% of passes that are completed."],
   };
   const ending = id === "06"
     ? scene("90'", "Full time", "Findings", p6Findings()) + scene("90+'", "Post-match", "Limits", limits)
     : LIMITS[id] && done ? scene("90'", "Full time", "Final whistle", `<p>The results above are final for this match.</p>`) + scene("90+'", "Post-match", "Limits", `<ul class="l">${LIMITS[id].map(t => `<li>${t}</li>`).join("")}</ul>`)
     : done ? scene("90'", "Full time", "Final whistle", `<p>The results above are final for this match.</p>`) : "";
+  const GAME_T = { "07": "Make the change", "08": "Make the change", "09": "Put the keeper in position", "10": "The shoot-out", "11": "Take him on" };
   const nextCard = next
     ? `<a class="nu" href="${next.slug}"><span class="kicker">Next match · ${next.no}</span><b>${next.title}</b><span class="arrow">Walk out →</span></a>`
     : `<a class="nu" href="../#season"><span class="kicker">Season over</span><b>Back to the fixtures</b><span class="arrow">→</span></a>`;
@@ -181,12 +243,13 @@
     <section class="scene" data-min="45'"><div class="ghost" aria-hidden="true">HT</div><div class="wrap"><div class="scene-head rv"><div class="kicker">45' · Half-time</div><h2>${id === "05" ? "The dashboard" : "The match in data"}</h2></div><div class="panel rv vis" id="vis"></div></div></section>
     ${scene("60'", "Your call", "Call it before you see it", `<div class="call" id="call"><p class="cq">${CALLS[id].q}</p><div class="opts" role="group" aria-label="Your prediction">${CALLS[id].opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join("")}</div><div class="call-out" id="call-out" aria-live="polite"></div></div>`)}
     ${resHTML ? scene("70'", "Second half", done ? "The result" : id === "01" && S.p1 && S.p1.results ? "Pilot result" : "Where it stands", resHTML) : ""}
+    ${["07", "08", "09", "10", "11"].includes(id) && done ? scene("80'", "Your turn", GAME_T[id], `<div class="mgame" id="game"></div>`, true) : ""}
     ${ending}
     <section class="scene post" data-min="FT"><div class="wrap">
       <div class="kicker rv">After the match</div>
       <div class="tech rv">${p.tech.map(t => `<span>${t}</span>`).join("")}</div>
       <p class="chart-cap rv" style="margin-top:12px">Code lives in my research repository and will be published alongside the results.</p>
-      <div class="next-up rv">${nextCard}<a class="nu ghosty" href="../#matchday"><span class="kicker">Back to the pitch</span><b>Play the opening game</b><span class="arrow">⚽</span></a></div>
+      <div class="next-up rv">${nextCard}<a class="nu ghosty" href="../#matchday"><span class="kicker">Back to the pitch</span><b>See your squad</b><span class="arrow">⚽</span></a></div>
       ${prev ? `<p style="margin-top:18px"><a class="more" href="${prev.slug}">← Previous: Match ${prev.no} · ${prev.short}</a></p>` : ""}
     </div></section>`;
 
@@ -236,10 +299,15 @@
             "70'": "Fresh substitutes press about a fifth more", "90'": "Final whistle", "90+'": "Post-match: the limits" },
     "09": { "0'": "Where was the keeper when the shot was struck?", "15'": "Pitch geometry from the freeze frame", "45'": "Goal rate by distance and cover",
             "70'": "The keeper's position adds real information", "90'": "Final whistle", "90+'": "Post-match: the limits" },
+    "10": { "0'": "Same kick, same spot: what does pressure change?", "15'": "Every penalty, in play and in shoot-outs", "45'": "Where penalties go in",
+            "70'": "Shoot-out kicks are scored less often", "90'": "Final whistle", "90+'": "Post-match: the limits" },
+    "11": { "0'": "Does touch fade with the legs?", "15'": "Every pass scored against its difficulty", "45'": "Passing above expected, minute by minute",
+            "70'": "Technique holds; substitutes need time to settle", "90'": "Final whistle", "90+'": "Post-match: the limits" },
     "06": { "0'": "Can fan data be linked without exposing anyone?", "15'": "Pseudonyms, k-anonymity and suppression",
             "45'": "How the linkage works", "70'": "Effects survive protection", "90'": "Full time: findings", "90+'": "Post-match: the limits" },
   };
   for (const k in SAY) SAY[k]["60'"] = "Your call: predict it before the result";
+  ["07", "08", "09", "10", "11"].forEach(k => { if (SAY[k]) SAY[k]["80'"] = "Your turn: play it with the real numbers"; });
   const say = m => (SAY[id] && SAY[id][m]) || (m === "FT" ? "Full time. Next match, or back to the pitch." : "");
 
   // reveal scenes, run the clock, play the tunnel
@@ -292,6 +360,20 @@
     return `<p><b>The keeper's position adds information.</b> A model that knows only the shot (distance, angle, body part, set piece, first time, under pressure) reaches an AUC of ${a.base.auc.toFixed(3)}; adding where the keeper stands raises it to ${a.with_gk.auc.toFixed(3)}, close to StatsBomb's own xG (${a.sb_xg_auc.toFixed(3)}).</p>
       <p><b>Covering the goal matters most.</b> Each extra ${Math.round(c.sd * 100)} percentage points of goal covered went with ${Math.round((1 - c.or_) * 100)}% lower odds of a goal (odds ratio ${c.or_.toFixed(2)}, 95% interval ${c.lo.toFixed(2)} to ${c.hi.toFixed(2)}), and ${Math.round((1 - co.or_) * 100)}% lower odds on shots on target (${co.or_.toFixed(2)}, ${co.lo.toFixed(2)} to ${co.hi.toFixed(2)}).</p>
       <p><b>Off the line is a warning sign, not a cause.</b> Keepers further off their line conceded more, mostly because they are off it when already beaten or rushing out in a one-on-one.</p>`;
+  }
+
+  function p10Results() {
+    const r = S.p10.results, pc = v => Math.round(v * 100), ci = q => `${pc(q.ci[0])} to ${pc(q.ci[1])}%`, st = r.by_state, d = r.shootout_minus_in_game, rf = r.by_foot["Right Foot"].dir, lf = r.by_foot["Left Foot"].dir;
+    return `<p><b>Shoot-outs are harder.</b> Takers scored ${pc(r.shootout.rate)}% of shoot-out kicks (${ci(r.shootout)}) against ${pc(r.in_game.rate)}% of penalties during play (${ci(r.in_game)}): ${pc(-d.diff)} points lower, 95% interval ${pc(-d.ci[1])} to ${pc(-d.ci[0])}. Keepers saved ${r.shootout.saved} of ${r.shootout.n} shoot-out kicks.</p>
+      <p><b>The decisive kicks are too few to judge.</b> Kicks where a goal won the shoot-out went in ${pc(st.goal_wins.rate)}% of the time (${st.goal_wins.n} kicks) and kicks where a miss lost it ${pc(st.miss_loses.rate)}% (${st.miss_loses.n} kicks). The intervals overlap almost entirely, so this sample cannot say whether "must score" kicks are harder.</p>
+      <p><b>Height beats corners.</b> Kicks above about 1.3 m went in ${pc(r.high_vs_low.high.rate)}% of the time against ${pc(r.high_vs_low.low.rate)}% for low kicks: keepers saved ${r.high_vs_low.high.saved} high kicks and ${r.high_vs_low.low.saved} low ones. Right-footed takers went to their left ${pc(rf.left)}% of the time; left-footed takers to their right ${pc(lf.right)}%.</p>`;
+  }
+  function p11Results() {
+    const r = S.p11.results, W = r.full_match.window_vs_first, L = r.last15_sub_vs_full.effect, st = r.settling, pt = v => (v * 100).toFixed(1), dw = r.dribbles.window_vs_first[4], c0 = r.full_match.curve[0], c5 = r.full_match.curve[5];
+    return `<p><b>Passing does not fade.</b> For full-match outfield players, completion above what each pass's difficulty predicts was ${pt(W[4].coef)} points higher in the last 15 minutes than in the first 15, inside the same player's same match (95% interval ${pt(W[4].lo)} to ${pt(W[4].hi)}). Raw completion barely moved (${pt(c0.comp)}% to ${pt(c5.comp)}%) while the passes attempted got harder (expected ${pt(c0.xc)}% to ${pt(c5.xc)}%).</p>
+      <p><b>Fresh legs, colder touch.</b> In the last 15 minutes the same player passed ${pt(-L.coef)} points less accurately when he had just come on than when he had played the whole match (${pt(-L.hi)} to ${pt(-L.lo)}; ${n(r.last15_sub_vs_full.n_players_both_roles)} players seen in both roles). The gap is largest in a substitute's first 5 minutes (${pt(st[0].above)} points) and has mostly closed after 15 (${pt(st[3].above)}, interval including zero).</p>
+      <p><b>Take-ons hold up too.</b> ${pt(r.dribbles.success)}% of ${n(r.dribbles.n)} dribbles beat the defender, fewer the nearer the goal: ${pt(Math.min(...r.dribble_zones.cells.filter(c => c.zx === r.dribble_zones.cols - 1).map(c => c.rate)))} to ${pt(Math.max(...r.dribble_zones.cells.filter(c => c.zx === r.dribble_zones.cols - 1).map(c => c.rate)))}% in the last 20 metres; for full-match players, success in the last 15 minutes was ${pt(dw.coef)} points from the first 15 (${pt(dw.lo)} to ${pt(dw.hi)}): no sign of decline.</p>
+      <p class="chart-cap">Put together with Match 07: legs tire late in a match, but touch and passing hold up. The cost shows up in substitutes who need a few minutes to settle.</p>`;
   }
 
   /* ---------- Match 06 extras ---------- */

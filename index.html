@@ -6,13 +6,13 @@
   <title>Fayek Jamee · Football Analytics</title>
   <meta name="description" content="Independent football analytics research by Md Fayek Mubarrat Jamee: supporter sentiment, match emotion, attendance, ticket pricing and privacy-safe fan data.">
   <meta property="og:title" content="Reading the game beyond the pitch · Fayek Jamee">
-  <meta property="og:description" content="Six football analytics projects on supporter sentiment, match emotion, attendance, ticket pricing and privacy-safe fan data.">
+  <meta property="og:description" content="Eleven football analytics studies: supporter sentiment, match emotion, attendance, ticket pricing, privacy-safe fan data, workload, substitutes, goalkeepers, penalties and technique.">
   <meta name="theme-color" content="#040806">
   <link rel="icon" href="assets/img/crest.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=20261210b">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261210c">
   <script>try{if(sessionStorage.getItem('fj-intro')||location.hash||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('no-intro');else document.documentElement.classList.add('intro-on')}catch(e){document.documentElement.classList.add('no-intro')}</script>
   <script data-goatcounter="https://fayekportfolio.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -20,9 +20,9 @@
   <div class="trailer" id="trailer">
     <div class="tr-beams" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="tr-card c1"><small>An independent research season</small><b>Season 2026</b></div>
-    <div class="tr-card c2"><b>Six matches.</b></div>
+    <div class="tr-card c2"><b>Eleven matches.</b></div>
     <div class="tr-card c3"><b>One question.</b></div>
-    <div class="tr-card c4"><b>What are supporters<br><em>telling us?</em></b></div>
+    <div class="tr-card c4"><b>What is the game<br><em>telling us?</em></b></div>
     <div class="tr-card c5"><b><em>Kick-off</em></b><small>Md Fayek Mubarrat Jamee · Football analytics</small></div>
     <svg class="tr-crowd" aria-hidden="true" viewBox="0 0 1600 240" preserveAspectRatio="xMidYMax slice"></svg>
     <div class="tr-lb t" aria-hidden="true"></div><div class="tr-lb b" aria-hidden="true"><span class="tr-prog"></span></div>
@@ -52,26 +52,24 @@
 
   <main>
     <!-- ══════════ MATCHDAY: the opening game ══════════ -->
-    <section class="game" id="matchday" aria-label="Opening game: pass to your teammates to unlock the six matches">
-      <canvas id="pitch" aria-label="Football pitch. Tap a numbered teammate to pass; tap the goal to shoot."></canvas>
-      <div class="g-hud" aria-live="off"><button class="t" type="button" data-card aria-label="Open my player card" title="Open my player card">FJ</button><span class="sc" id="g-score">0</span><small>GOALS</small><span class="cl" id="g-clock">0'</span><small><b id="g-unl">0/6</b> UNLOCKED</small></div>
-      <div class="g-title">
-        <div class="kicker">Matchday · Season 2026 · Independent research</div>
-        <h1 class="display">Reading the game<span>beyond the pitch.</span></h1>
-        <p class="g-who"><b>Md Fayek Mubarrat Jamee</b> · Football analytics | Data &amp; research | Technology</p>
-        <p class="g-cta"><a class="btn lime" href="#season">Explore the six projects ↓</a><a class="btn ghost-btn" href="matches/06-privacy-safe-linking">Read a finished study</a></p>
-        <p class="g-how"><span class="lng">Or play: six teammates, six matches. <b>Tap a numbered teammate</b> to pass the ball and open that match. Get the ball to 05 or 06 (past the dashed line), then <b>tap the goal to score</b>. Tap <b>FJ</b> for my player card.</span><span class="sht">Or play: <b>tap a numbered teammate</b> to pass. Reach 05 or 06, then <b>tap the goal</b> to score.</span></p>
+    <section class="xi-hero" id="matchday" aria-label="The squad: eleven finished studies">
+      <div class="xi-wrap">
+        <div class="xi-head">
+          <div class="kicker">Matchday · Season 2026 · Independent research</div>
+          <h1 class="display">Eleven studies.<span>One team.</span></h1>
+          <p class="g-who"><b>Md Fayek Mubarrat Jamee</b> · Football analytics | Data &amp; research | Technology</p>
+          <p class="xi-lede">Every player on this pitch is a finished study built on real data. Fans' studies play up front and in midfield; player studies hold the back line and the goal. <b>Tap a shirt</b> to open the match, make your call, and beat the game inside.</p>
+          <p class="g-cta"><a class="btn lime" href="matches/01-match-emotion-leeds">Kick off with Match 01</a><a class="btn ghost-btn" href="#season">All fixtures ↓</a></p>
+        </div>
+        <div class="xi-pitch" id="xi-pitch">
+          <svg class="xi-lines" viewBox="0 0 68 100" preserveAspectRatio="none" aria-hidden="true">
+            <rect x="2" y="2" width="64" height="96"/><line x1="2" y1="50" x2="66" y2="50"/><circle cx="34" cy="50" r="8"/>
+            <rect x="16" y="2" width="36" height="15"/><rect x="25" y="2" width="18" height="5"/>
+            <rect x="16" y="83" width="36" height="15"/><rect x="25" y="93" width="18" height="5"/>
+          </svg>
+        </div>
+        <aside class="xi-hud" id="xi-hud"></aside>
       </div>
-      <div class="g-card" id="g-card" role="dialog" aria-live="polite" aria-label="Unlocked match">
-        <button class="x" aria-label="Close" onclick="gameCloseCard()">✕</button>
-        <div class="k" id="gc-k"></div><h2 id="gc-h"></h2><p id="gc-p"></p><span id="gc-s" class="pill"></span>
-        <a class="btn lime" id="gc-a" href="#">Watch the match →</a>
-      </div>
-      <div class="g-goal" id="g-goal" aria-hidden="true">GOAL!</div>
-      <div class="g-pick"><span>Or pick a match</span>
-        <button data-pick="0">01</button><button data-pick="1">02</button><button data-pick="2">03</button><button data-pick="3">04</button><button data-pick="4">05</button><button data-pick="5">06</button>
-        <a href="#season">Skip the game ↓</a></div>
-      <div class="g-ticker"><b id="g-min">KO</b><span id="g-say">Kick-off. You have the ball: tap a numbered teammate to pass and open their match.</span></div>
     </section>
 
     <!-- ══════════ THE SEASON ══════════ -->
@@ -90,9 +88,9 @@
     <section class="block" id="players">
       <div class="wrap">
         <div class="rv">
-          <div class="kicker">Player research · three fixtures</div>
-          <h2 class="sec">From the stands <em>to the players:</em><br>workload, fatigue and goalkeeping</h2>
-          <p class="lede">The same methods, turned towards the people on the pitch: how running falls late in a match, how much fresh legs add, and where goalkeepers stand. Public tracking and event data only (SkillCorner, StatsBomb). Work still in progress (abuse aimed at players, phone-camera movement checks) and studies that need players to take part (injury, rehabilitation, interviews) are not shown here until they have results.</p>
+          <div class="kicker">Player research · five fixtures</div>
+          <h2 class="sec">From the stands <em>to the players:</em><br>legs, touch, keepers and penalties</h2>
+          <p class="lede">The same methods, turned towards the people on the pitch: how running falls late in a match, how much fresh legs add, where goalkeepers stand, what pressure does to penalties, and whether touch fades with the legs. Each match ends with a game you play with its real numbers. Public tracking and event data only (SkillCorner, StatsBomb). Work still in progress (abuse aimed at players, phone-camera movement checks) and studies that need players to take part (injury, rehabilitation, interviews) are not shown here until they have results.</p>
         </div>
         <div class="fixtures rv" id="fixtures-players"></div>
       </div>
@@ -119,7 +117,7 @@
         <div class="rv">
           <div class="kicker">Methodology · the tactics board</div>
           <h2 class="sec">Six phases <em>of play</em></h2>
-          <p class="lede">Every project follows the same build-up, from collecting public discussion to presenting something a club could use. These are the tools actually used in the six projects.</p>
+          <p class="lede">Every project follows the same build-up, from collecting public discussion to presenting something a club could use. These are the tools actually used in the projects.</p>
         </div>
         <div class="board-tac rv">
           <p class="chart-cap" style="margin-bottom:12px">Numbers after each tool show the matches that use it.</p>
@@ -146,7 +144,7 @@
         <div class="rv">
           <div class="kicker">Previous season · on the pitch</div>
           <h2 class="sec">Before the stands: <em>Messi in data</em><br>and on video.</h2>
-          <p class="lede">My first football project, and separate from the six matches above. It reads Lionel Messi's career through StatsBomb open event data, and follows players in match video with a computer-vision pipeline.</p>
+          <p class="lede">My first football project, and separate from the eleven matches above. It reads Lionel Messi's career through StatsBomb open event data, and follows players in match video with a computer-vision pipeline.</p>
         </div>
         <div class="prev-grid rv">
           <figure class="panel waffle"><h4>Involved in 77% of his team's goals</h4>
@@ -222,14 +220,14 @@
     </div>
   </footer>
 
-  <script src="data/season.js?v=20261210b"></script>
-  <script src="assets/js/charts.js?v=20261210b"></script>
-  <script src="assets/js/season.js?v=20261210b"></script>
-  <script src="assets/js/main.js?v=20261210b"></script>
-  <script src="assets/js/sound.js?v=20261210b"></script>
-  <script src="assets/js/card.js?v=20261210b"></script>
-  <script src="assets/js/home.js?v=20261210b"></script>
-  <script src="assets/js/game.js?v=20261210b"></script>
-  <script src="assets/js/trailer.js?v=20261210b"></script>
+  <script src="data/season.js?v=20261210c"></script>
+  <script src="assets/js/charts.js?v=20261210c"></script>
+  <script src="assets/js/season.js?v=20261210c"></script>
+  <script src="assets/js/main.js?v=20261210c"></script>
+  <script src="assets/js/sound.js?v=20261210c"></script>
+  <script src="assets/js/card.js?v=20261210c"></script>
+  <script src="assets/js/home.js?v=20261210c"></script>
+  <script src="assets/js/squad.js?v=20261210c"></script>
+  <script src="assets/js/trailer.js?v=20261210c"></script>
 </body>
 </html>
