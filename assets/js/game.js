@@ -28,6 +28,7 @@
   const OPP = [[116, 40], [100, 13], [102, 31], [102, 49], [100, 67], [84, 13], [86, 31], [86, 49], [84, 67], [68, 32], [68, 48]]
     .map(([x, y], i) => mk(x, y, i + 2, { mine: false, gk: i === 0, face: Math.PI }));
   const myGK = MINE[0], oppGK = OPP[0], kickTaker = MINE[6];
+  const FJ = mk(50, -1.4, 4, { fj: true, face: Math.PI / 2 });   // me, the manager, in the technical area: tap for my player card
   const name = p => byNo[p.no] ? byNo[p.no].short.replace(" · Leeds", "") : "";
   const tag = p => `#${+p.no} ${name(p)}`;
 
@@ -52,7 +53,7 @@
     const wide = !vert && W >= 1100, mid = !vert && !wide;
     const tb = sec.querySelector(".g-title"), tEnd = tb ? tb.getBoundingClientRect().bottom - r.top + 14 : 250;
     const top = vert || mid ? Math.max(vert ? 190 : 170, tEnd) : 118, bottom = vert ? 100 : mid ? 94 : 76;
-    if (vert) { sc = Math.min((W - 20) / 80, (H - top - bottom) / 127); ox = (W - 80 * sc) / 2; oy = top + ((H - top - bottom) - 127 * sc) / 2; }
+    if (vert) { sc = Math.min((W - 44) / 80, (H - top - bottom) / 127); ox = (W - 80 * sc) / 2; oy = top + ((H - top - bottom) - 127 * sc) / 2; }
     else {
       const left = wide ? Math.min(480, W * .32) : 0, avail = W - left - 36;
       sc = Math.min(avail / 127, (H - top - bottom) / 80); ox = left + 18 + (avail - 127 * sc) / 2; oy = top + ((H - top - bottom) - 80 * sc) / 2;
@@ -87,9 +88,9 @@
       const t = clamp(((o.x - a.x) * (b.x - a.x) + (o.y - a.y) * (b.y - a.y)) / (L * L), 0, 1);
       const px = a.x + t * (b.x - a.x), py = a.y + t * (b.y - a.y), d = hyp(o.x - px, o.y - py);
       const reach = 1.1 + t * L / 40 * 3.6;   // the longer the ball travels, the further a rival can get across
-      if (d < reach && t > .08 && t < .97) { const c = (1 - d / reach) * .55; keep *= 1 - c; if (c > best) { best = c; who = o; at = { x: px, y: py }; } }
+      if (d < reach && t > .08 && t < .97) { const c = (1 - d / reach) * .35; keep *= 1 - c; if (c > best) { best = c; who = o; at = { x: px, y: py }; } }
     });
-    return { p: clamp(1 - keep + Math.max(0, L - 40) * .003, .02, .85), who, at };
+    return { p: clamp(1 - keep + Math.max(0, L - 45) * .002, .02, .6), who, at };
   }
   const riskCol = p => p < .2 ? "200,255,58" : p < .45 ? "255,197,61" : "255,107,107";
 
@@ -206,18 +207,18 @@
     const d = hyp(120 - h.x, 40 - h.y);
     if (d > 40) { say(`${Math.round(d)} yards is too far. Get within 40 yards, ideally into the glow.`); return; }
     gameCloseCard(); G.carry = null; G.shots++;
-    const xg = xgOf(h, oppGK), r = rnd(), out = r < xg ? "goal" : r < xg + (1 - xg) * .6 ? "saved" : "wide";
+    const xg = xgOf(h, oppGK), win = clamp(.4 + xg * 2.2, .4, .95), r = rnd(), out = r < win ? "goal" : r < win + (1 - win) * .6 ? "saved" : "wide";
     const ky = oppGK.y, aim = out === "goal" ? (ky > 40 ? 36.9 + rnd() * 1.3 : 41.8 + rnd() * 1.3) : out === "saved" ? clamp(ky + (rnd() - .5) * 3, 36.6, 43.4) : (rnd() < .5 ? 34.5 - rnd() * 3 : 45.5 + rnd() * 3);
     G.shotInfo = { who: h, xg, out, aim }; G.mode = "shot"; G.holder = null;
     G.dive = { k: oppGK, ty: out === "goal" ? clamp(ky + (aim > ky ? -1 : 1) * 2.5, 35, 45) : out === "saved" ? aim : ky + (aim > ky ? 1.5 : -1.5), t: 0 };
     kick(out === "wide" ? 123 : 121.6, aim, 60, out === "wide" && rnd() < .5 ? 3 : .7);
-    say(`${tag(h)} shoots! xG ${xg.toFixed(2)}: ${oneIn(xg)} like this go in.`);
+    say(`${tag(h)} shoots!`);
   }
   function shotLands() {
     const S = G.shotInfo;
     if (S.out === "goal") {
       G.goals++; hud(); G.net.t = 1; G.shake = reduce ? 0 : 8; flash("GOAL!"); burst(119, S.aim, 80, ["#c8ff3a", "#ffffff", "#ffc53d"], 1.2);
-      say(S.xg < .1 ? `GOAL! A worldie: only ${oneIn(S.xg)} chances like that go in.` : `GOAL! ${tag(S.who)} scores. xG ${S.xg.toFixed(2)}: the model gave it ${oneIn(S.xg)}.`);
+      say(`GOAL! ${tag(S.who)} scores. In real matches, chances like that go in ${oneIn(S.xg)} (xG ${S.xg.toFixed(2)}).`);
       const s = S.who, fy = s.y < 40 ? 4 : 76, crew = [s, ...MINE.filter(p => p !== s && p !== myGK).sort((a, b) => hyp(a.x - s.x, a.y - s.y) - hyp(b.x - s.x, b.y - s.y)).slice(0, 3)];
       G.cele = { p: s, crew, fx: 112, fy };
       window.fjEvent && fjEvent("game-goal");
@@ -225,15 +226,15 @@
     } else if (S.out === "saved") {
       ball.x = oppGK.x - .8; ball.y = oppGK.y; burst(oppGK.x, oppGK.y, 12, ["#ffffff", "#9fb3a6"], .5);
       const near = MINE.filter(p => p !== myGK && p.x > 96).sort((a, b) => hyp(a.x - 112, a.y - 40) - hyp(b.x - 112, b.y - 40))[0];
-      if (near && rnd() < .4) {   // a parry: the rebound drops to a teammate
-        say(`Parried! The rebound drops to ${tag(near)}. Have another go.`);
+      if (near && rnd() < .6) {   // a parry: the rebound drops to a teammate
+        say(`Parried! The rebound drops to ${tag(near)}. Shoot again!`);
         G.mode = "loose"; G.target = near; kick(clamp(near.x + 1, 100, 114), clamp(near.y, 30, 50), 20, 1);
       } else {
-        say(`Saved. The model gave that ${oneIn(S.xg)}, so most are stopped. Closer and more central is better.`);
+        say(`Saved! Real chances like that go in ${oneIn(S.xg)}. Get closer to the goal, in the brightest glow, for an easier finish.`);
         dead(1.8, () => restart(MINE[2], "Their keeper clears, and #2 brings it down. Build again."));
       }
     } else {
-      say(`Wide. xG ${S.xg.toFixed(2)}: even good chances miss more often than not.`);
+      say(`Just wide! Real chances like that go in ${oneIn(S.xg)}. The closer you get, the better.`);
       dead(1.8, () => restart(MINE[2], "Goal kick to them, straight back to #2. Build again."));
     }
   }
@@ -247,7 +248,7 @@
 
   // ── per-frame update ──────────────────────────────────────────────────────
   function update(dt) {
-    G.t += dt; G.idle += dt;
+    G.t += dt; G.idle += dt; FJ.face = Math.PI / 2; FJ.spd = 0;
     shape(dt);
     if (ball.t < 1) {
       ball.t = Math.min(1, ball.t + dt / ball.dur);
@@ -265,7 +266,7 @@
     if (G.dive) { G.dive.t += dt; const k = G.dive.k, d = G.dive.ty - k.y; if (G.dive.t > .12) k.y += Math.sign(d) * Math.min(Math.abs(d), 22 * dt); }
     if (G.mode === "play" && G.holder) {
       const h = G.holder;
-      if (G.carry) { steer(h, G.carry.x, G.carry.y, 8.5, dt); if (hyp(G.carry.x - h.x, G.carry.y - h.y) < .4) { G.carry = null; receive(h); } }
+      if (G.carry) { steer(h, G.carry.x, G.carry.y, 12, dt); if (hyp(G.carry.x - h.x, G.carry.y - h.y) < .4) { G.carry = null; receive(h); } }
       else h.spd *= .85;
       const off = R() / sc * .9 + .3; ball.x = h.x + Math.cos(h.face) * off; ball.y = h.y + Math.sin(h.face) * off; ball.h = 0; ball.spin += h.spd * dt * .8;
       if (G.idle > 9 && G.passes < 2) say("Tap any teammate to pass. Each new teammate shows you one of the eleven studies.");
@@ -389,6 +390,7 @@
     gk: { shirt: "#f29a10", hi: "#ffd685", trim: "rgba(40,20,0,.5)", sleeve: "#d98a0c", shorts: "#1a1408", sock: "#f29a10", num: "#1a1005" },
     gkNew: { shirt: "#3a2a0c", hi: "#6b5021", trim: "#ffb020", sleeve: "#30230a", shorts: "#1a1408", sock: "#3a2a0c", num: "#ffb020" },
     opp: { shirt: "#cf3a31", hi: "#ff8478", trim: "rgba(255,255,255,.45)", sleeve: "#b42f27", shorts: "#f2f2f2", sock: "#cf3a31", num: "#fff" },
+    fj: { shirt: "#0e1712", hi: "#33473b", trim: "#c8ff3a", sleeve: "#0e1712", shorts: "#0e1712", sock: "#0e1712", num: "#c8ff3a" },
     oppGk: { shirt: "#2384de", hi: "#86c8ff", trim: "rgba(255,255,255,.5)", sleeve: "#1d72c2", shorts: "#0f2a45", sock: "#2384de", num: "#fff" }
   };
 
@@ -420,12 +422,14 @@
     if (h && G.mode === "play") { const [sx, sy] = P(h.x, h.y), u = U(); cx.strokeStyle = "rgba(200,255,58,.95)"; cx.lineWidth = 2.5; ell(sx, sy, u * 1.15 + (reduce ? 0 : Math.sin(t * 5) * 1.5), u * .42, 0); cx.stroke(); }
     if (G.carry && G.mode === "play") { const [a, b] = P(G.carry.x, G.carry.y); cx.strokeStyle = "rgba(255,255,255,.7)"; cx.lineWidth = 1.5; cx.setLineDash([3, 4]); ell(a, b, 9, 5, 0); cx.stroke(); cx.setLineDash([]); }
     // players, back to front
-    const all = [...MINE, ...OPP].sort((a, b) => P(a.x, a.y)[1] - P(b.x, b.y)[1]);
+    const all = [...MINE, ...OPP, FJ].sort((a, b) => P(a.x, a.y)[1] - P(b.x, b.y)[1]);
     all.forEach(p => {
-      if (p.mine) { const sg = signed.has(p.no), gk = p === myGK; drawPlayer(p, gk ? (sg ? KIT.gk : KIT.gkNew) : (sg ? KIT.met : KIT.new), String(+p.no)); }
+      if (p.fj) drawPlayer(p, KIT.fj, "FJ");
+      else if (p.mine) { const sg = signed.has(p.no), gk = p === myGK; drawPlayer(p, gk ? (sg ? KIT.gk : KIT.gkNew) : (sg ? KIT.met : KIT.new), String(+p.no)); }
       else drawPlayer(p, p.gk ? KIT.oppGk : KIT.opp, "");
     });
     if (h && G.mode === "play") label(h, name(h), "#c8ff3a");
+    { const [sx, sy] = P(FJ.x, FJ.y); bubble(sx, sy - U() * 3.3 - 10 + (reduce ? 0 : Math.sin(t * 3) * 2), G.hover === FJ ? "MY PLAYER CARD" : "FJ · TAP ME", "#0b1a11", "#c8ff3a"); }
     if (G.hover && G.hover !== h && G.hover.mine) { const m = G.hover; label(m, name(m)); if (choosing && m._risk != null) { const [sx, sy] = P(m.x, m.y); bubble(sx, sy - U() * 3.3 - 14, `PASS RISK ${Math.round(m._risk * 100)}%`, `rgb(${riskCol(m._risk)})`); } }
     // ball: trail, shadow, spinning ball lifted by its height
     { const [gx, gy] = P(ball.x, ball.y), lift = ball.h * sc * .6, rb = Math.max(3.8, .78 * sc) * (1 + ball.h * .05);
@@ -437,8 +441,8 @@
     // coaching bubbles
     shootBtn = null;
     const xgNow = h && G.mode === "play" && hyp(120 - h.x, 40 - h.y) <= 40 ? xgOf(h, oppGK) : 0;
-    if (xgNow >= .02 && h.x > 80) {
-      const [sx, sy] = P(h.x, h.y), good = xgNow >= .1;
+    if (xgNow >= .02 && h.x > 78) {
+      const [sx, sy] = P(h.x, h.y), good = xgNow >= .06;
       shootBtn = bubble(sx, (vert ? sy + R() * .5 + 40 : sy - U() * 3.3 - 16) + (reduce ? 0 : Math.sin(t * 5) * 2), `⚽ SHOOT · xG ${xgNow.toFixed(2)}`, good ? "#c8ff3a" : "#ffc53d");
       const [gx, gy] = P(121, 40), rr = Math.max(14, 3.4 * sc) + (reduce ? 0 : Math.sin(t * 6) * 3);
       cx.strokeStyle = good ? "#c8ff3a" : "rgba(255,197,61,.8)"; cx.lineWidth = 3; cx.beginPath(); cx.arc(gx, gy, rr, 0, 7); cx.stroke();
@@ -453,16 +457,17 @@
 
   // ── input ─────────────────────────────────────────────────────────────────
   function pickMine(sx, sy) { const u = U(); let b = null, bd = Math.max(24, u * 1.9);
-    MINE.forEach(m => { const [px, py] = P(m.x, m.y), d = hyp(px - sx, py - u * 1.3 - sy); if (d < bd) { bd = d; b = m; } }); return b; }
+    [...MINE, FJ].forEach(m => { const [px, py] = P(m.x, m.y), d = hyp(px - sx, py - u * 1.3 - sy); if (d < bd) { bd = d; b = m; } }); return b; }
   cv.addEventListener("pointerdown", e => {
     const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top, [x, y] = inv(sx, sy);
+    const m0 = pickMine(sx, sy); if (m0 === FJ) { window.FJCard && window.FJCard.open(); return; }
     if (G.mode !== "play") return;
     if (shootBtn && sx >= shootBtn.x && sx <= shootBtn.x + shootBtn.w && sy >= shootBtn.y - 6 && sy <= shootBtn.y + shootBtn.h + 6) return shoot();
     const m = pickMine(sx, sy);
     if (m && m !== G.holder) return pass(m);
     if (x > 108 && Math.abs(y - 40) < 14) return shoot();
     const h = G.holder; if (!h || m === h || x < -2 || x > 122 || y < -2 || y > 82) return;
-    G.carry = { x: clamp(x, h.x - 10, Math.min(h.x + 20, 117)), y: clamp(y, Math.max(2, h.y - 18), Math.min(78, h.y + 18)) };
+    G.carry = { x: clamp(x, h.x - 12, Math.min(h.x + 30, 116)), y: clamp(y, Math.max(2, h.y - 24), Math.min(78, h.y + 24)) };
     if (!G.dribbles++) say(`${tag(h)} carries it forward. Nobody will tackle you, so take your time.`);
   });
   cv.addEventListener("pointermove", e => {
@@ -487,7 +492,7 @@
     requestAnimationFrame(frame);
   }
   addEventListener("resize", resize); resize(); if (document.fonts) document.fonts.ready.then(resize);
-  hud(); heat(); restart(kickTaker, "Your ball. Tap a teammate to pass. No clock, no tackles: play at your own pace.");
+  hud(); heat(); restart(kickTaker, "I'm FJ, on the touchline. Tap a teammate to pass, tap grass to dribble. No clock, no tackles. Tap me for my player card.");
   window.__fjGame = { G, MINE, OPP, pass, shoot, ball, xgOf, P, step: dt => { update(dt); draw(performance.now()); } };   // used by the automated test only
   requestAnimationFrame(frame);
 })();

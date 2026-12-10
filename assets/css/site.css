@@ -425,7 +425,8 @@ footer.foot a { color: var(--chalk-2); }
 .g-card { position: absolute; right: 22px; top: calc(var(--nav-h) + 64px); z-index: 4; width: min(380px, calc(100% - 32px)); background: #0b1a11; border: 1px solid var(--lime);
   border-radius: 8px; padding: 20px; transform: translateX(calc(100% + 40px)); transition: transform .28s ease-out; }
 .g-card.show { transform: none; }
-@media (min-width: 1100px) and (min-aspect-ratio: 1/1) { .g-card { right: auto; left: 32px; top: auto; bottom: 110px; width: min(440px, 30vw); transform: translateX(calc(-100% - 60px)); } }
+@media (min-width: 1100px) and (min-aspect-ratio: 1/1) { .g-card { right: auto; left: 32px; top: calc(var(--nav-h) + 64px); width: min(440px, 30vw); transform: translateX(calc(-100% - 60px)); } }
+.g-card { max-height: calc(100vh - var(--nav-h) - 90px); overflow-y: auto; }
 .g-card .x { position: absolute; top: 8px; right: 10px; background: none; border: 0; color: var(--muted); font-size: 1.1rem; cursor: pointer; padding: 4px; }
 .g-card .k { font-family: var(--f-mono); font-size: .7rem; color: var(--lime); letter-spacing: .14em; }
 .g-card h2 { font-family: var(--f-display); font-weight: 900; font-size: 1.85rem; line-height: .95; text-transform: uppercase; margin: 8px 0; }
