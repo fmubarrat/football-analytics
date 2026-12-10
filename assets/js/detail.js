@@ -260,10 +260,10 @@
     const C = CALLS[id], box = document.getElementById("call"), out = document.getElementById("call-out");
     box.classList.add("made");
     box.querySelectorAll("button").forEach((b, k) => { b.disabled = true; b.classList.toggle("pick", k === pick); if (C.ans != null) b.classList.toggle("ans", k === C.ans); });
-    const t = callTally(), tally = `<span class="tally">Your season: <b>${t.right} of ${t.decided}</b> called right${t.locked ? ` · ${t.locked} locked in` : ""}</span>`;
+    const t = callTally(), tally = `<span class="tally">Your season: <b>${t.right} of ${t.decided}</b> matched the data${t.locked ? ` · ${t.locked} locked in` : ""}</span>`;
     if (C.ans == null) { out.innerHTML = `<p><b class="lk">◷ Locked in.</b> You picked ${C.opts[pick]}. The answer appears here once the human labels are in.</p>${tally}`; if (fresh) sfx("whistle"); }
     else if (pick === C.ans) { out.innerHTML = `<p><b class="ok">✓ Called it.</b> ${C.why()}</p>${tally}`; if (fresh) sfx("roar"); }
-    else { out.innerHTML = `<p><b class="no">✗ Not this time.</b> The answer was ${C.opts[C.ans]}. ${C.why()}</p>${tally}`; if (fresh) sfx("groan"); }
+    else { out.innerHTML = `<p><b class="lk">Good shout.</b> The data says “${C.opts[C.ans]}”. ${C.why()}</p>${tally}`; if (fresh) sfx("whistle"); }
   }
   { const m = myCalls();
     if (m[id] != null) showCall(m[id], false);

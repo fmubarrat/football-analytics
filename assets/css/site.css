@@ -425,6 +425,7 @@ footer.foot a { color: var(--chalk-2); }
 .g-card { position: absolute; right: 22px; top: calc(var(--nav-h) + 64px); z-index: 4; width: min(380px, calc(100% - 32px)); background: #0b1a11; border: 1px solid var(--lime);
   border-radius: 8px; padding: 20px; transform: translateX(calc(100% + 40px)); transition: transform .28s ease-out; }
 .g-card.show { transform: none; }
+@media (min-width: 1100px) and (min-aspect-ratio: 1/1) { .g-card { right: auto; left: 32px; top: auto; bottom: 110px; width: min(440px, 30vw); transform: translateX(calc(-100% - 60px)); } }
 .g-card .x { position: absolute; top: 8px; right: 10px; background: none; border: 0; color: var(--muted); font-size: 1.1rem; cursor: pointer; padding: 4px; }
 .g-card .k { font-family: var(--f-mono); font-size: .7rem; color: var(--lime); letter-spacing: .14em; }
 .g-card h2 { font-family: var(--f-display); font-weight: 900; font-size: 1.85rem; line-height: .95; text-transform: uppercase; margin: 8px 0; }
@@ -448,7 +449,7 @@ footer.foot a { color: var(--chalk-2); }
   .g-title .kicker, .g-who { display: none; }
   .g-title p { font-size: .85rem; margin-top: 4px; }
   .g-hud { top: calc(var(--nav-h) + 8px); left: auto; right: 12px; transform: none; gap: 6px; }
-  .g-hud small:first-of-type { display: none; }
+  .g-hud small { font-size: .5rem; letter-spacing: .08em; }
   .g-card { right: 10px; left: 10px; width: auto; top: auto; bottom: 96px; transform: translateY(calc(100% + 140px)); }
   .g-pick { left: 12px; right: 12px; bottom: 48px; gap: 4px; }
   .g-pick span { display: none; }
@@ -685,7 +686,7 @@ button.mono-big:hover { text-shadow: 0 0 24px rgba(200,255,62,.5); }
 .g-track i { display: block; height: 100%; background: var(--lime); border-radius: 7px; transition: width .35s cubic-bezier(.2,.7,.2,1); }
 .g-par { position: absolute; top: -5px; width: 2px; height: 22px; background: var(--chalk); }
 .g-say { margin-top: 12px; color: var(--chalk-2); min-height: 1.6em; }
-.g-say b.ok, .g-say .ok { color: var(--lime); } .g-say b.bad, .g-say .bad { color: var(--red); }
+.g-say b.ok, .g-say .ok { color: var(--lime); } .g-say b.bad, .g-say .bad { color: #ffc53d; }
 .g-fin { display: block; margin-top: 10px; }
 .g-fin .g-btn { margin-left: 8px; padding: 6px 10px; }
 .g-k { font: 500 .74rem var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
@@ -724,7 +725,6 @@ button.mono-big:hover { text-shadow: 0 0 24px rgba(200,255,62,.5); }
 .g-cell text { font: 700 22px var(--f-display); fill: var(--chalk); pointer-events: none; }
 
 
-.g-hud .sc.op { color: var(--red); }
-@media (max-width: 900px) { .g-hud small:nth-of-type(2) { display: none; } .g-pick button { padding: 5px 7px; font-size: .68rem; } }
+@media (max-width: 900px) { .g-pick button { padding: 5px 7px; font-size: .68rem; } }
 @media (max-width: 900px) { .g-pick a { display: none; } }
 .g-goal.them { font-size: clamp(3rem, 11vw, 8rem); }

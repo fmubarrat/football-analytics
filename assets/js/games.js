@@ -58,10 +58,10 @@
     const inArea = (b, k) => ({ x: Math.min(119.9, Math.max(Math.max(108, b.x + 1.2), k.x)), y: Math.min(52, Math.max(28, k.y)) });
     const bestFor = b => { let best = { p: 1 }; for (let x = Math.max(108, b.x + 1.2); x <= 119.9; x += .25) for (let y = 28; y <= 52; y += .25) { const p = P(F(b, { x, y })); if (p < best.p) best = { p, x, y }; } return best; };
     let i = 0, mine = 0, model = 0, saves = 0, k = { x: 119, y: 40 }, locked = false;
-    host.innerHTML = `<p class="g-lede">Four shots. Drag the keeper (or tap where he should stand), then call the shot. The goal chance comes from the Match 09 model fitted on ${n(S.p9.game.n)} real shots; it is compared with the spot the same model rates best.</p>
+    host.innerHTML = `<p class="g-lede">Four shots, no pressure. Drag the keeper (or tap where he should stand), then let them shoot. You can retry any shot as often as you like. The goal chance comes from the Match 09 model fitted on ${n(S.p9.game.n)} real shots; it is compared with the spot the same model rates best.</p>
       <div class="g-kp"><svg class="g-box" viewBox="16 -2 48 24" tabindex="0" role="application" aria-label="Penalty area seen from above: drag the goalkeeper"></svg>
       <div class="g-side"><div class="g-k">Shot <b class="g-i">1</b> of 4 · <span class="g-t"></span></div><div class="g-big"><b class="g-p">–</b><span>goal chance with your keeper</span></div>
-      <div class="g-cov"></div><button type="button" class="g-btn g-go">Shoot ⚽</button><p class="g-say" aria-live="polite"></p></div></div>
+      <div class="g-cov"></div><div class="g-row"><button type="button" class="g-btn g-go">Shoot ⚽</button><button type="button" class="g-btn g-retry" hidden>Try this shot again</button></div><p class="g-say" aria-live="polite"></p></div></div>
       <p class="chart-cap">Keepers well off their line concede more in the data, mostly because they are off it when already beaten. The model learned that association, so it rewards staying close to the line: read it as "what the data says", not as coaching advice.</p>`;
     const svg = host.querySelector(".g-box"), mk = (tag, a, p) => { const e = document.createElementNS(NS, tag); for (const q in a) e.setAttribute(q, a[q]); (p || svg).appendChild(e); return e; };
     const sx = p => p.y, sy = p => 120.5 - p.x;          // goal at the top of the picture
@@ -88,17 +88,20 @@
     svg.addEventListener("pointermove", ev => { if (!drag || locked) return; k = inArea(SHOTS[i], toPitch(ev)); draw(); });
     svg.addEventListener("pointerup", () => drag = false);
     svg.addEventListener("keydown", ev => { if (locked) return; const st = { ArrowUp: [.5, 0], ArrowDown: [-.5, 0], ArrowLeft: [0, -.5], ArrowRight: [0, .5] }[ev.key]; if (!st) return; ev.preventDefault(); k = inArea(SHOTS[i], { x: k.x + st[0], y: k.y + st[1] }); draw(); });
-    const go = host.querySelector(".g-go"), say = host.querySelector(".g-say");
+    const go = host.querySelector(".g-go"), again = host.querySelector(".g-retry"), say = host.querySelector(".g-say");
+    let last = null;
     go.addEventListener("click", () => {
-      if (locked) { i++; locked = false; if (i >= SHOTS.length) return finish(); k = { x: 119, y: 40 }; go.textContent = "Shoot ⚽"; say.textContent = ""; draw(); return; }
-      const b = SHOTS[i], p = P(F(b, k)), best = bestFor(b), goal = rnd() < p; locked = true;
-      mine += p; model += best.p; if (!goal) saves++;
-      say.innerHTML = `${goal ? "<b class='bad'>Goal.</b>" : "<b class='ok'>Saved.</b>"} Your keeper gave a <b>${pc(p)}%</b> chance; the model's best spot gives <b>${pc(best.p)}%</b>, ${(120 - best.x).toFixed(1)} yards off the line.`;
-      mk("circle", { cx: best.y, cy: 120.5 - best.x, r: .75, class: "g-best" }); go.textContent = i === SHOTS.length - 1 ? "Final whistle →" : "Next shot →";
+      if (locked) { mine += last.p; model += last.best; if (!last.goal) saves++; i++; locked = false; again.hidden = true;
+        if (i >= SHOTS.length) return finish(); k = { x: 119, y: 40 }; go.textContent = "Shoot ⚽"; say.textContent = ""; draw(); return; }
+      const b = SHOTS[i], p = P(F(b, k)), best = bestFor(b), goal = rnd() < p, gap = pc(p) - pc(best.p); locked = true;
+      last = { p, best: best.p, goal };
+      say.innerHTML = `${goal ? "<b class='bad'>It went in this time.</b>" : "<b class='ok'>Saved!</b>"} Your position gave the shooter <b>${pc(p)}%</b>. The model's best spot (the lime ring) gives <b>${pc(best.p)}%</b>, ${(120 - best.x).toFixed(1)} yards off the line. ${gap <= 1 ? "You found it, or near enough." : `You were ${gap} points away: try moving towards the ring.`}`;
+      mk("circle", { cx: best.y, cy: 120.5 - best.x, r: .75, class: "g-best" }); go.textContent = i === SHOTS.length - 1 ? "See how you did →" : "Next shot →"; again.hidden = false;
     });
+    again.addEventListener("click", () => { locked = false; again.hidden = true; go.textContent = "Shoot ⚽"; say.textContent = "Same shot again. Move the keeper and have another go."; draw(); });
     function finish() {
       const score = Math.max(0, Math.round(100 * (1 - (mine - model) / Math.max(.01, mine))));
-      host.querySelector(".g-kp").innerHTML = `<div class="g-end"><div class="g-big"><b>${mine.toFixed(2)}</b><span>expected goals conceded with your positioning</span></div><div class="g-big"><b>${model.toFixed(2)}</b><span>with the model's best spots</span></div><div class="g-big"><b>${saves} / 4</b><span>shots kept out this time</span></div></div><button type="button" class="g-btn g-again">Play again</button>`;
+      host.querySelector(".g-kp").innerHTML = `<div class="g-end"><div class="g-big"><b>${mine.toFixed(2)}</b><span>expected goals conceded with your positioning</span></div><div class="g-big"><b>${model.toFixed(2)}</b><span>with the model's best spots</span></div><div class="g-big"><b>${saves} / 4</b><span>shots kept out this time</span></div></div><p class="g-say">${mine - model < .05 ? "Your positioning matched the model almost exactly." : `Your keeper conceded ${(mine - model).toFixed(2)} more expected goals than the model's best spots. Most of the gap usually comes from standing too far off the line.`}</p><button type="button" class="g-btn g-again">Play again</button>`;
       host.querySelector(".g-again").addEventListener("click", keeper); save(score, `${mine.toFixed(2)} xG conceded`);
     }
     draw();
@@ -125,13 +128,13 @@
     function kick(rw, c) {
       if (k >= 5) return; const z = Z.find(q => q.row === rw && q.col === c), u = rnd();
       const out = u < z.rate ? "goal" : u < z.rate + z.saved / z.n ? "saved" : "missed"; k++; if (out === "goal") score++; log.push(out === "goal");
-      render(); host.querySelector(".g-say").innerHTML = `${rw} ${c}: <b class="${out === "goal" ? "ok" : "bad"}">${out === "goal" ? "GOAL" : out === "saved" ? "SAVED" : "MISSED"}</b>. Real kicks there: ${pc(z.rate)}% scored, ${z.saved} saved, ${z.missed} off target, of ${z.n}.`;
+      render(); host.querySelector(".g-say").innerHTML = `${rw} ${c}: <b class="${out === "goal" ? "ok" : "bad"}">${out === "goal" ? "GOAL!" : out === "saved" ? "Saved this time" : "Just wide this time"}</b>. Real kicks there: ${pc(z.rate)}% scored, ${z.saved} saved, ${z.missed} off target, of ${z.n}.`;
       if (k >= 5) end();
     }
     function dive(foot, c) {
       if (k >= 5) return; const d = F[foot].dir, u = rnd(), went = u < d.left ? "left" : u < d.left + d.centre ? "centre" : "right", read = went === c;
       k++; if (read) score++; log.push(read);
-      render(); host.querySelector(".g-say").innerHTML = `The ${foot === "Right Foot" ? "right" : "left"}-footer went <b>${went === "centre" ? "down the middle" : "to his " + went}</b>: <b class="${read ? "ok" : "bad"}">${read ? "you read it" : "wrong way"}</b>. Real ${foot === "Right Foot" ? "right" : "left"}-footers: ${pc(d.left)}% left, ${pc(d.centre)}% centre, ${pc(d.right)}% right.`;
+      render(); host.querySelector(".g-say").innerHTML = `The ${foot === "Right Foot" ? "right" : "left"}-footer went <b>${went === "centre" ? "down the middle" : "to his " + went}</b>: <b class="${read ? "ok" : "bad"}">${read ? "you read it!" : "it went the other way this time"}</b>. Real ${foot === "Right Foot" ? "right" : "left"}-footers: ${pc(d.left)}% left, ${pc(d.centre)}% centre, ${pc(d.right)}% right.`;
       if (k >= 5) end();
     }
     function end() {
@@ -157,7 +160,7 @@
     host.querySelectorAll(".g-cell").forEach(g => { const c = cells.find(q => `${q.zx}-${q.zy}` === g.dataset.k);
       const f = () => { if (tries >= 5) return; tries++; const ok = rnd() < c.rate; if (ok) wins++; seen.add(g.dataset.k); reveal(g, c);
         host.querySelector(".g-i").textContent = Math.min(tries + 1, 5); host.querySelector(".g-w").textContent = wins;
-        const say = host.querySelector(".g-say"); say.innerHTML = `${ok ? "<b class='ok'>Beaten.</b>" : "<b class='bad'>Tackled.</b>"} Real take-ons in that zone: ${pc(c.rate)}% succeeded (${n(c.n)} tries).`;
+        const say = host.querySelector(".g-say"); say.innerHTML = `${ok ? "<b class='ok'>Beaten him!</b>" : "<b class='bad'>He got a foot in this time.</b>"} Real take-ons in that zone: ${pc(c.rate)}% succeeded (${n(c.n)} tries).`;
         if (tries === 5) { const srt = cells.slice().sort((a, b) => b.rate - a.rate), top = srt[0], low = srt[srt.length - 1];
           const where = z => `${z.zx === Z.cols - 1 ? "in the last 20 metres" : z.zx === 0 ? "in your own last 20 metres" : "in midfield"}${z.zy === 0 || z.zy === Z.rows - 1 ? ", out wide" : ", centrally"}`;
           host.querySelectorAll(".g-cell").forEach(x => reveal(x, cells.find(q => `${q.zx}-${q.zy}` === x.dataset.k)));

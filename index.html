@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=20261210d">
+  <link rel="stylesheet" href="assets/css/site.css?v=20261211a">
   <script>try{if(sessionStorage.getItem('fj-intro')||location.hash||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('no-intro');else document.documentElement.classList.add('intro-on')}catch(e){document.documentElement.classList.add('no-intro')}</script>
   <script data-goatcounter="https://fayekportfolio.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -52,15 +52,15 @@
 
   <main>
     <!-- ══════════ MATCHDAY: the opening game ══════════ -->
-    <section class="game" id="matchday" aria-label="Opening game: your eleven studies against eleven rivals">
-      <canvas id="pitch" aria-label="Football pitch, eleven against eleven. Tap a teammate to pass, tap the goal to shoot, tap a defender to close down."></canvas>
-      <div class="g-hud" aria-live="off"><button class="t" type="button" data-card aria-label="Open my player card" title="Open my player card">FJ</button><span class="sc" id="g-score">0</span><small>FJ XI</small><span class="sc op" id="g-opp">0</span><small>RIVALS</small><span class="cl" id="g-clock">KO</span><small><b id="g-unl">0/11</b> SIGNED</small></div>
+    <section class="game" id="matchday" aria-label="Opening game: a kickabout with my eleven studies">
+      <canvas id="pitch" aria-label="Football pitch, a relaxed kickabout. Tap a teammate to pass, tap grass to dribble, tap the goal to shoot."></canvas>
+      <div class="g-hud" aria-live="off"><button class="t" type="button" data-card aria-label="Open my player card" title="Open my player card">FJ</button><span class="sc" id="g-score">0</span><small>GOALS</small><span class="cl"><b id="g-unl">0/11</b></span><small>TEAMMATES MET</small></div>
       <div class="g-title">
         <div class="kicker">Matchday · Season 2026 · Independent research</div>
         <h1 class="display">Reading the game<span>beyond the pitch.</span></h1>
         <p class="g-who"><b>Md Fayek Mubarrat Jamee</b> · Football analytics | Data &amp; research | Technology</p>
         <p class="g-cta"><a class="btn lime" href="#season">Explore the eleven matches ↓</a><a class="btn ghost-btn" href="matches/01-match-emotion-leeds">Start with Match 01</a></p>
-        <p class="g-how"><span class="lng">Your eleven players are my eleven studies. <b>Tap a teammate</b> to pass, <b>tap open grass</b> to dribble. Every first touch signs that player and unlocks their match. The rivals press, so move it quickly. In range, <b>tap the goal</b>: every shot is priced by the real shot model from Match 09. When they break, tap a defender to close them down.</span><span class="sht"><b>Tap a teammate</b> to pass, <b>tap grass</b> to dribble, <b>tap the goal</b> to shoot.</span></p>
+        <p class="g-how"><span class="lng">A relaxed kickabout: no clock, no tackles, no conceding. My eleven players are my eleven studies. <b>Tap a teammate</b> to pass (lime lanes are safe), <b>tap grass</b> to dribble. Each new teammate introduces their study. Near their goal the pitch <b>glows</b> where the real shot model from Match 09 rates chances highest: get in the glow and <b>tap the goal</b>.</span><span class="sht">No clock, no tackles. <b>Tap a teammate</b> to pass, <b>tap grass</b> to dribble, shoot from the <b>glow</b>.</span></p>
       </div>
       <div class="g-card" id="g-card" role="dialog" aria-live="polite" aria-label="Signed player">
         <button class="x" aria-label="Close" onclick="gameCloseCard()">✕</button>
@@ -71,7 +71,7 @@
       <div class="g-pick"><span>Or pick a match</span>
         <button data-no="01">01</button><button data-no="02">02</button><button data-no="03">03</button><button data-no="04">04</button><button data-no="05">05</button><button data-no="06">06</button><button data-no="07">07</button><button data-no="08">08</button><button data-no="09">09</button><button data-no="10">10</button><button data-no="11">11</button>
         <a href="#season">Skip the game ↓</a></div>
-      <div class="g-ticker"><b id="g-min">KO</b><span id="g-say">Your kick-off. Tap a teammate to pass.</span></div>
+      <div class="g-ticker"><b id="g-min">COACH</b><span id="g-say">Your ball. Tap a teammate to pass.</span></div>
     </section>
 
     <!-- ══════════ THE SEASON ══════════ -->
@@ -222,14 +222,14 @@
     </div>
   </footer>
 
-  <script src="data/season.js?v=20261210d"></script>
-  <script src="assets/js/charts.js?v=20261210d"></script>
-  <script src="assets/js/season.js?v=20261210d"></script>
-  <script src="assets/js/main.js?v=20261210d"></script>
-  <script src="assets/js/sound.js?v=20261210d"></script>
-  <script src="assets/js/card.js?v=20261210d"></script>
-  <script src="assets/js/home.js?v=20261210d"></script>
-  <script src="assets/js/game.js?v=20261210d"></script>
-  <script src="assets/js/trailer.js?v=20261210d"></script>
+  <script src="data/season.js?v=20261211a"></script>
+  <script src="assets/js/charts.js?v=20261211a"></script>
+  <script src="assets/js/season.js?v=20261211a"></script>
+  <script src="assets/js/main.js?v=20261211a"></script>
+  <script src="assets/js/sound.js?v=20261211a"></script>
+  <script src="assets/js/card.js?v=20261211a"></script>
+  <script src="assets/js/home.js?v=20261211a"></script>
+  <script src="assets/js/game.js?v=20261211a"></script>
+  <script src="assets/js/trailer.js?v=20261211a"></script>
 </body>
 </html>
