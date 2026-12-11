@@ -8,22 +8,32 @@
   <meta property="og:title" content="Reading the game beyond the pitch · Fayek Jamee">
   <meta property="og:description" content="Eleven football analytics studies: supporter sentiment, match emotion, attendance, ticket pricing, privacy-safe fan data, workload, substitutes, goalkeepers, penalties and technique.">
   <meta name="theme-color" content="#040806">
-  <link rel="icon" href="assets/img/crest.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/crest.svg?v=2" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/site.css?v=20261211a">
+  <link rel="stylesheet" href="assets/css/tv.css?v=20261211b">
   <script>try{if(sessionStorage.getItem('fj-intro')||location.hash||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('no-intro');else document.documentElement.classList.add('intro-on')}catch(e){document.documentElement.classList.add('no-intro')}</script>
   <script data-goatcounter="https://fayekportfolio.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
-  <div class="trailer" id="trailer">
+  <div class="trailer tv-intro" id="trailer" role="dialog" aria-label="Intro: Season 2026, eleven research projects as eleven players">
     <div class="tr-beams" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <div class="tr-card c1"><small>An independent research season</small><b>Season 2026</b></div>
-    <div class="tr-card c2"><b>Eleven matches.</b></div>
-    <div class="tr-card c3"><b>One question.</b></div>
-    <div class="tr-card c4"><b>What is the game<br><em>telling us?</em></b></div>
-    <div class="tr-card c5"><b><em>Kick-off</em></b><small>Md Fayek Mubarrat Jamee · Football analytics</small></div>
+    <div class="tr-card c1" aria-hidden="true"><small>An independent research season</small><b>Season 2026</b></div>
+    <div class="tr-card c3 tr-cap"><div class="fit">
+      <div class="ph"><img src="assets/img/fayek.jpg?v=3" alt="Md Fayek Mubarrat Jamee" width="800" height="811"><span class="arm" aria-hidden="true">C</span></div>
+      <div class="tx"><small>Captain and manager</small><b>Md Fayek<br>Mubarrat <em>Jamee</em></b><span class="role">Football analytics researcher</span>
+        <dl><div><dt>In industry</dt><dd>7+ yrs</dd></div><div><dt>Studies</dt><dd>11</dd></div><div><dt>Day job</dt><dd>EY</dd></div></dl></div>
+    </div></div>
+    <div class="tr-card c4 tr-sheet"><div class="fit">
+      <small>The team</small>
+      <b>Eleven research projects.<br><em>Eleven players.</em></b>
+      <p class="xi-say">Every player in my team is one of my research projects. Pass them the ball to see what each one found.</p>
+      <ol id="tr-xi" class="xi"></ol>
+      <div class="xi-mgr"><img src="assets/img/coach-fayek.png" width="230" height="370" alt=""><div><small>Manager</small><b>Fayek</b><span>Coaching all eleven</span></div></div>
+    </div></div>
+    <div class="tr-card c5" aria-hidden="true"><b><em>Kick-off</em></b><small>Tap a teammate to see their result</small></div>
     <svg class="tr-crowd" aria-hidden="true" viewBox="0 0 1600 240" preserveAspectRatio="xMidYMax slice"></svg>
     <div class="tr-lb t" aria-hidden="true"></div><div class="tr-lb b" aria-hidden="true"><span class="tr-prog"></span></div>
     <button class="tr-skip" type="button">Skip intro →</button>
@@ -34,7 +44,7 @@
   <header class="nav">
     <div class="wrap">
       <a class="crest-link" href="#matchday" aria-label="Fayek Jamee, football analytics, home">
-        <img class="crest" src="assets/img/crest.svg" alt="">
+        <img class="crest" src="assets/img/crest.svg?v=2" alt="">
         <span><b>Fayek Jamee</b><small>FOOTBALL ANALYTICS</small></span>
       </a>
       <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">☰</button>
@@ -52,15 +62,13 @@
 
   <main>
     <!-- ══════════ MATCHDAY: the opening game ══════════ -->
-    <section class="game" id="matchday" aria-label="Opening game: a kickabout with my eleven studies">
-      <canvas id="pitch" aria-label="Football pitch, a relaxed kickabout. Tap a teammate to pass, tap grass to dribble, tap the goal to shoot."></canvas>
-      <div class="g-hud" aria-live="off"><button class="t" type="button" data-card aria-label="Open my player card" title="Open my player card">FJ</button><span class="sc" id="g-score">0</span><small>GOALS</small><span class="cl"><b id="g-unl">0/11</b></span><small>TEAMMATES MET</small></div>
-      <div class="g-title">
-        <div class="kicker">Matchday · Season 2026 · Independent research</div>
+    <section class="game tv" id="matchday" aria-label="Opening game: a kickabout with my eleven studies">
+      <canvas id="pitch" tabindex="0" role="application" aria-roledescription="game" aria-label="Football pitch, a relaxed kickabout with my eleven studies. Mouse or touch: tap a teammate to pass, tap the grass to dribble, tap the goal to shoot, tap Coach Fayek for my player card. Keyboard: arrow keys choose a teammate, Enter passes, Space shoots, C opens my player card."></canvas>
+      <div class="g-hud" aria-live="off"><button class="t" type="button" data-card aria-label="Open my player card" title="Open my player card">Fayek</button><span class="sc" id="g-score">0</span><small>GOALS</small><span class="cl"><b id="g-unl">0/11</b></span><small>TEAMMATES MET</small></div>
+      <div class="g-title tvt">
         <h1 class="display">Reading the game <span>beyond the pitch.</span></h1>
-        <button class="g-me" type="button" data-card aria-label="Open my player card"><span class="b">FJ</span><span class="t"><b>Md Fayek Mubarrat Jamee</b><small>Football analytics researcher</small></span><span class="go">Player card ↗</span></button>
-        <p class="g-cta"><a class="btn lime" href="#season">Explore the eleven matches ↓</a><a class="btn ghost-btn" href="matches/01-match-emotion-leeds">Start with Match 01</a></p>
-        <ol class="g-steps" aria-label="How to play"><li><b>Tap a teammate</b> to pass</li><li><b>Tap the grass</b> to dribble</li><li><b>Shoot from the glow</b>: the real xG map</li></ol>
+        <button class="g-by" type="button" data-card aria-label="Open my player card"><span><b>Md Fayek Mubarrat Jamee</b><small>Football analytics researcher · my card ↗</small></span></button>
+        <a class="g-link" href="#season">Or skip the game: see all eleven projects ↓</a>
       </div>
       <div class="g-card" id="g-card" role="region" aria-live="polite" aria-label="Study on the ball">
         <button class="x" type="button" aria-label="Close" onclick="gameCloseCard()">✕</button>
@@ -68,10 +76,11 @@
         <div class="row"><span id="gc-s" class="pill"></span><a class="btn lime" id="gc-a" href="#">Watch the match →</a></div>
       </div>
       <div class="g-goal" id="g-goal" aria-hidden="true">GOAL!</div>
-      <div class="g-pick"><span>Or pick a match</span>
+      <div class="g-rp" aria-hidden="true">REPLAY</div>
+      <div class="g-pick"><span>Or pick a project</span>
         <button data-no="01">01</button><button data-no="02">02</button><button data-no="03">03</button><button data-no="04">04</button><button data-no="05">05</button><button data-no="06">06</button><button data-no="07">07</button><button data-no="08">08</button><button data-no="09">09</button><button data-no="10">10</button><button data-no="11">11</button>
         <a href="#season">Skip the game ↓</a></div>
-      <div class="g-ticker"><b id="g-min">FJ SAYS</b><span id="g-say">Your ball. Tap a teammate to pass.</span></div>
+      <div class="g-ticker" role="status" aria-live="polite"><b id="g-min"><span class="g-cn">COACH FAYEK</span></b><span id="g-say">Your ball. Tap a teammate to pass.</span></div>
     </section>
 
     <!-- ══════════ THE SEASON ══════════ -->
@@ -180,7 +189,7 @@
         </div>
         <div class="profile rv">
           <div class="card-player">
-            <div class="top"><button class="mono-big" type="button" data-card aria-label="Open my player card" title="Open my player card">FJ</button><div class="pos">INDEPENDENT FOOTBALL ANALYTICS RESEARCHER</div></div>
+            <div class="top"><button class="mono-big" type="button" data-card aria-label="Open my player card" title="Open my player card"><img src="assets/img/fayek.jpg?v=3" alt="Md Fayek Mubarrat Jamee" width="64" height="64" style="width:100%;height:100%;object-fit:cover;object-position:50% 22%;border-radius:inherit;display:block"></button><div class="pos">INDEPENDENT FOOTBALL ANALYTICS RESEARCHER</div></div>
             <div class="nm"><b>Md Fayek Mubarrat Jamee</b><span>Dhaka, Bangladesh</span></div>
             <dl>
               <div><dt>Industry</dt><dd>7+ years</dd></div>
@@ -222,14 +231,14 @@
     </div>
   </footer>
 
-  <script src="data/season.js?v=20261211a"></script>
+  <script src="data/season.js?v=20261211b"></script>
   <script src="assets/js/charts.js?v=20261211a"></script>
-  <script src="assets/js/season.js?v=20261211a"></script>
+  <script src="assets/js/season.js?v=20261211b"></script>
   <script src="assets/js/main.js?v=20261211a"></script>
   <script src="assets/js/sound.js?v=20261211a"></script>
-  <script src="assets/js/card.js?v=20261211a"></script>
+  <script src="assets/js/card.js?v=20261211b"></script>
   <script src="assets/js/home.js?v=20261211a"></script>
-  <script src="assets/js/game.js?v=20261211a"></script>
-  <script src="assets/js/trailer.js?v=20261211a"></script>
+  <script src="assets/js/game-tv.js?v=20261211b"></script>
+  <script src="assets/js/trailer-tv.js?v=20261211b"></script>
 </body>
 </html>

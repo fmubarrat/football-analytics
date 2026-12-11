@@ -34,7 +34,7 @@
     <div class="pcard">
       <div class="pc-top">
         <div class="pc-rt"><b>${ids.length || 6}</b><span>Matches</span><em>Bangladesh</em></div>
-        <img src="${up}assets/img/fj.jpg" alt="Portrait of Md Fayek Mubarrat Jamee" width="520" height="412">
+        <img src="${up}assets/img/fayek.jpg?v=3" alt="Portrait of Md Fayek Mubarrat Jamee" width="800" height="811">
       </div>
       <div class="pc-name"><b>FAYEK JAMEE</b><span>Md Fayek Mubarrat Jamee</span></div>
       <div class="pc-pos">Analytics · NLP · Data</div>

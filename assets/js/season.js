@@ -398,5 +398,21 @@
     const res = ids.filter(k => CALLS[k].ans != null);
     return { made: ids.length, decided: res.length, right: res.filter(k => m[k] === CALLS[k].ans).length, locked: ids.length - res.length }; };
 
-  window.Season = { P, S, STATUS, FAN_IDS, pill, VIS, n, esc, await_, fmtDate, CALLS, myCalls, callTally, goalMouth };
+  // one-line headline per study, from the same results the match pages show (falls back to the subtitle)
+  const HEADS = {
+    "02": () => { const r = S.p2.results; return `Thread volume peaks ${r.lag_minutes.for} minutes after a goal, at ${r.study.for.vol.mean[12 + r.lag_minutes.for].toFixed(1)}× its normal rate`; },
+    "01": () => { const r = S.p1.results.sentiment, b = Object.keys(r).filter(k => k !== "AI-drafted labels").sort((x, y) => r[y].macro_f1 - r[x].macro_f1)[0]; const pil = S.p1.results.pilot ? `In a ${S.p1.results.n_human}-label pilot, ` : ""; return `${pil}${b} reads supporters best: macro-F1 ${r[b].macro_f1.toFixed(2)}`; },
+    "03": () => { if (!S.p3.results) throw 0; return "Pre-match mood adds nothing to crowd forecasts once form and fixture are known"; },
+    "04": () => { const e = S.p4.results.events.E1; return `After the £66 statement, pricing talk ran ×${e.relative_week1.toFixed(1)} the forecast; anger stayed flat`; },
+    "05": () => `${S.p5.data.alerts.length} negative-mood alerts across one Leeds season, week by week`,
+    "06": () => `${Math.round(Object.values(S.p6.results.risk)[1].unique_pct)}% of supporters stay unique after coarsening: release segments only`,
+    "07": () => { const b = S.p7.results.blocks; return `High-speed running falls to ${Math.round(b.hsr.relative[5] * 100)}% of the opening 15 minutes`; },
+    "08": () => { const x = S.p8.results.late_75_90.pressures; return `Fresh substitutes press ${x.pct_vs_starter.toFixed(0)}% more in the last 15 minutes`; },
+    "09": () => { const r = S.p9.results.all_shots; return `Adding the keeper's position lifts shot-model AUC from ${r.base.auc.toFixed(3)} to ${r.with_gk.auc.toFixed(3)}`; },
+    "10": () => { const r = S.p10.results; return `Shoot-out penalties: ${Math.round(r.shootout.rate * 100)}% scored, against ${Math.round(r.in_game.rate * 100)}% during matches`; },
+    "11": () => { const w = S.p11.results.full_match.window_vs_first[4]; return `Late in matches, passing is ${(w.coef * 100).toFixed(1)} points above the first 15 minutes: technique holds`; }
+  };
+  const HEAD = p => { try { return HEADS[p.id]() || p.sub; } catch (e) { return p.sub; } };
+
+  window.Season = { P, S, STATUS, FAN_IDS, pill, VIS, n, esc, await_, fmtDate, CALLS, myCalls, callTally, goalMouth, HEAD };
 })();
