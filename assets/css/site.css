@@ -768,3 +768,9 @@ button.mono-big:hover { text-shadow: 0 0 24px rgba(200,255,62,.5); }
 @media (max-width: 900px) { .g-me .t small, .g-me .go { display: none; } .g-me { margin-top: 6px; } .g-steps { display: none; } }
 @media (min-width: 960px) and (min-aspect-ratio: 20/21) and (max-width: 1499px), (min-width: 960px) and (min-aspect-ratio: 20/21) and (max-height: 760px) { .g-cta .ghost-btn { display: none; } }
 @media (min-width: 960px) and (max-width: 1299px) and (min-aspect-ratio: 20/21) { .g-me .go { display: none; } .g-me .t small { white-space: normal; } }
+
+/* the card always fits the window: the photo gives up height first, then the dialog scrolls */
+@media (min-width: 901px) {
+  .pc-top, .pc-top img { height: clamp(150px, calc(100vh - 510px), 300px); }
+  .pc-wrap { overflow-y: auto; overscroll-behavior: contain; }
+}

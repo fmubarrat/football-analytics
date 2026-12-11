@@ -570,7 +570,7 @@
       }
     }
     // far advertising boards
-    { const segs = ["READING THE GAME", "FAYEK JAMEE", "ELEVEN STUDIES", "OPEN DATA", "FAYEK JAMEE", "MATCHDAY 2026"];
+    { const segs = ["READING THE GAME", "FAYEK MUBARRAT", "ELEVEN STUDIES", "OPEN DATA", "FAYEK MUBARRAT", "MATCHDAY 2026"];
       for (let k = 0; k < 7; k++) { const x0 = -6 + k * 19.5, [l, top] = proj(x0, -2.6, 1), [r, bot] = proj(x0 + 19.2, -2.6, 0); if (r < 0 || l > W) continue;
         cx.fillStyle = k % 2 ? "#c8ff3a" : "#0d2216"; cx.fillRect(l, top, r - l, bot - top);
         cx.fillStyle = k % 2 ? "#061006" : "#c8ff3a"; cx.font = `900 ${Math.max(7, Math.round((bot - top) * .62))}px "Big Shoulders Display", sans-serif`; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(segs[k % 6], (l + r) / 2, (top + bot) / 2 + 1); } }

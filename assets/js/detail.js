@@ -224,7 +224,7 @@
     ? `<a class="nu" href="${next.slug}"><span class="kicker">Next match · ${next.no}</span><b>${next.title}</b><span class="arrow">Walk out →</span></a>`
     : `<a class="nu" href="../#season"><span class="kicker">Season over</span><b>Back to the fixtures</b><span class="arrow">→</span></a>`;
   root.innerHTML = `
-    <div class="bug"><button class="b-fj" type="button" data-card aria-label="Open Fayek Jamee's player card" title="Open my player card">FJ</button><span class="b-m">Match ${p.no}</span><b class="b-t" id="mclock">PRE</b><span class="b-s ${done ? "ft" : "live"}">${done ? "FT" : "● LIVE"}</span></div>
+    <div class="bug"><button class="b-fj" type="button" data-card aria-label="Open Fayek Mubarrat's player card" title="Open my player card">Fayek</button><span class="b-m">Match ${p.no}</span><b class="b-t" id="mclock">PRE</b><span class="b-s ${done ? "ft" : "live"}">${done ? "FT" : "● LIVE"}</span></div>
     <div class="l3" id="l3" role="status"><b id="l3k">Pre-match</b><span id="mlabel">The tunnel. Scroll to walk out.</span></div>
     <section class="opener" id="opener" aria-label="Match ${p.no} introduction">
       <div class="op-lights" aria-hidden="true"></div>

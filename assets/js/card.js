@@ -36,7 +36,7 @@
         <div class="pc-rt"><b>${ids.length || 6}</b><span>Matches</span><em>Bangladesh</em></div>
         <img src="${up}assets/img/fayek.jpg?v=3" alt="Portrait of Md Fayek Mubarrat Jamee" width="800" height="811">
       </div>
-      <div class="pc-name"><b>FAYEK JAMEE</b><span>Md Fayek Mubarrat Jamee</span></div>
+      <div class="pc-name"><b>FAYEK MUBARRAT</b><span>Md Fayek Mubarrat Jamee</span></div>
       <div class="pc-pos">Analytics · NLP · Data</div>
       <dl class="pc-stats">${stats.map(([v, a]) => `<div><dd>${v}</dd><dt>${a}</dt></div>`).join("")}</dl>
       <div class="pc-foot"><span>Club</span><b>EY · Dhaka</b><span>Status</span><b class="lime">Open to MSc / PhD 2027</b></div>
