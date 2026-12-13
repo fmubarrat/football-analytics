@@ -1,3 +1,4 @@
+/* © 2026 Md Fayek Mubarrat Jamee. All rights reserved. Not licensed for reuse; see LICENSE. */
 /* Tiny theme-aware SVG charts for the research pages. Colours come from CSS variables. */
 (function () {
   const NS = "http://www.w3.org/2000/svg";

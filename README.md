@@ -1,6 +1,6 @@
 # Football Analytics Portfolio
 
-A separate site for Md Fayek Mubarrat Jamee's football analytics research: six projects presented as a season.
+A separate site for Md Fayek Mubarrat Jamee's football analytics research: eleven projects presented as a season (01 to 06 on supporters, 07 to 11 on players).
 It is independent of the main portfolio (https://fmubarrat.github.io/portfolio/), which is not modified.
 
 ## Structure
@@ -41,3 +41,7 @@ The site is plain HTML, CSS and JavaScript with no build step.
 - The Leeds working paper is shown first. Each project keeps an internal `id` (which links it to its data, `p1` to `p6`)
   and has a display number `no`; pages, fixtures and the game show `no`. Old URLs for the first two reports redirect.
 - Sound plays only during the home-page intro (after a tap). When the intro ends it fades out; the rest of the site is silent.
+
+## Copyright
+
+© 2026 Md Fayek Mubarrat Jamee. All rights reserved. This is not open-source software: no licence is granted to copy, modify or republish the code, design, text or analyses. See [LICENSE](LICENSE). Third-party data keeps its own terms.

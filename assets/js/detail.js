@@ -1,3 +1,4 @@
+/* © 2026 Md Fayek Mubarrat Jamee. All rights reserved. Not licensed for reuse; see LICENSE. */
 /* Match report pages. The page's <body data-id="NN"> picks the project; content comes from season.js. */
 (function () {
   const { P, S, pill, VIS, n, esc, await_, fmtDate, CALLS, myCalls, callTally } = window.Season;
@@ -230,7 +231,7 @@
       <div class="op-lights" aria-hidden="true"></div>
       ${opArt()}
       <div class="wrap op-txt">
-        <a class="back" href="../#season">← The Season</a>
+        <a class="back" href="../#season">← All 11 projects</a>
         <div class="op-strip"><b>Match ${p.no}</b><span>${STORY[id]}</span></div>
         <h1>${p.title}</h1>
         <p class="op-q">${p.q}</p>

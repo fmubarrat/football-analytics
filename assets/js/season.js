@@ -1,3 +1,4 @@
+/* © 2026 Md Fayek Mubarrat Jamee. All rights reserved. Not licensed for reuse; see LICENSE. */
 /* ==========================================================================
    The Season: content for the eleven projects and the visual for each one.
    Numbers come only from window.SEASON (data/season.js, built by tools/build_data.py).

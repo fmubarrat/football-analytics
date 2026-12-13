@@ -1,4 +1,5 @@
-/* Home page: scoreboard, fixtures, six match reports, the 4-3-3 analytics lab. */
+/* © 2026 Md Fayek Mubarrat Jamee. All rights reserved. Not licensed for reuse; see LICENSE. */
+/* Home page: scoreboard, fixtures, eleven project reports, the 4-3-3 analytics lab. */
 (function () {
   const { P, S, STATUS, FAN_IDS, pill, VIS, n, CALLS, myCalls, callTally } = window.Season;
   const calls = myCalls();
@@ -9,7 +10,7 @@
   // how many matches have results, from the data itself
   { const ids = FAN_IDS, ft = ids.filter(k => STATUS[k][0] === "ft").length, w = ["None", "One", "Two", "Three", "Four", "Five", "Six"];
     const el = document.getElementById("season-state");
-    if (el) el.textContent = `${w[ft]} ${ft === 1 ? "has" : "have"} results; ${w[ids.length - ft].toLowerCase()} ${ids.length - ft === 1 ? "is" : "are"} still in play. Each page says exactly what is done, what was tested and what cannot be claimed yet.` + (callTally().made ? ` Your calls so far: ${callTally().right} of ${callTally().decided} right.` : " Each match lets you call the result before you see it."); }
+    if (el) el.textContent = `Of these six supporter projects, ${w[ft].toLowerCase()} ${ft === 1 ? "has" : "have"} results; ${w[ids.length - ft].toLowerCase()} ${ids.length - ft === 1 ? "is" : "are"} still in play. Each page says exactly what is done, what was tested and what cannot be claimed yet.` + (callTally().made ? ` Your calls so far: ${callTally().right} of ${callTally().decided} right.` : " Each match lets you call the result before you see it."); }
   // fixtures
   const fx = list => list.map(p => `
     <a class="fx" href="matches/${p.slug}">

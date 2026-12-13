@@ -1,3 +1,4 @@
+/* © 2026 Md Fayek Mubarrat Jamee. All rights reserved. Not licensed for reuse; see LICENSE. */
 /* In-match games for the player research matches (07 to 11). Every number a game uses comes from window.SEASON,
    the same results shown on the page. Best scores are kept in localStorage ("fj-games") for the season view. */
 (function () {

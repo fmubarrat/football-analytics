@@ -1,3 +1,4 @@
+/* © 2026 Md Fayek Mubarrat Jamee. All rights reserved. Not licensed for reuse; see LICENSE. */
 /* Fayek's player card + scouting report. Opens from any [data-card] trigger (the FJ in the score bug, the About section)
    and from the FJ player in the opening game (window.FJCard.open). Season stats come from the data; the rest is from the CV. */
 (function () {
@@ -6,7 +7,7 @@
   const kfmt = v => v >= 1000 ? Math.round(v / 1000) + "K" : String(v);
   const n = v => Number(v).toLocaleString("en-GB");
   const up = location.pathname.indexOf("/matches/") >= 0 ? "../" : "";
-  const stats = [[ids.length || 6, "Studies"], [ft, "Finished"], [kfmt(C.total_texts || 0), "Comments &amp; posts"],
+  const stats = [[ids.length || 11, "Projects"], [ft, "Finished"], [kfmt(C.total_texts || 0), "Comments &amp; posts"],
                  [C.subreddits || 15, "Fan communities"], [1, "Paper published"], [2, "Talks"]];
 
   // one headline per study, from the results where they exist
@@ -20,7 +21,9 @@
     "07": S.p7 && S.p7.results ? `High-speed running in the last 15 minutes: ${Math.round(S.p7.results.blocks.hsr.relative[5] * 100)}% of the first 15.` : "Running output across a match.",
     "08": S.p8 && S.p8.results ? `Same player, last 15 minutes: +${S.p8.results.late_75_90.pressures.pct_vs_starter.toFixed(0)}% pressures when fresh.` : "Fresh substitutes vs tired starters.",
     "09": S.p9 && S.p9.results ? `Keeper position lifts goal prediction from ${S.p9.results.all_shots.base.auc.toFixed(2)} to ${S.p9.results.all_shots.with_gk.auc.toFixed(2)} AUC.` : "Goalkeeper position and goals.",
-    "06": r6 ? "Pseudonyms, k-anonymity and suppression; effects survive protection." : "Privacy-safe linkage template.",
+    "06": r6 ? "Simulated supporters (20,000): pseudonyms, k-anonymity and suppression; effects survive protection." : "Privacy-safe linkage template.",
+    "10": S.p10 && S.p10.results && Sn.HEAD ? Sn.HEAD({ id: "10" }) + "." : "Penalties under pressure.",
+    "11": S.p11 && S.p11.results && Sn.HEAD ? Sn.HEAD({ id: "11" }) + "." : "Technique late in matches.",
   };
   const season = PR.map(p => `<li><a href="${up}matches/${p.slug}"><b>${p.no}</b><span><em>${p.short}</em>${LINE[p.id] || ""}</span><i class="${(ST[p.id] || ["live"])[0]}">${(ST[p.id] || ["", ""])[0] === "ft" ? "FT" : "LIVE"}</i></a></li>`).join("");
 
@@ -33,13 +36,13 @@
     <button class="pc-x" type="button" aria-label="Close card">✕</button>
     <div class="pcard">
       <div class="pc-top">
-        <div class="pc-rt"><b>${ids.length || 6}</b><span>Matches</span><em>Bangladesh</em></div>
-        <img src="${up}assets/img/fayek.jpg?v=3" alt="Portrait of Md Fayek Mubarrat Jamee" width="800" height="811">
+        <div class="pc-rt"><b>${ids.length || 11}</b><span>Projects</span><em>Bangladesh</em></div>
+        <img src="${up}assets/img/fayek.jpg?v=4" alt="Portrait of Md Fayek Mubarrat Jamee" width="800" height="800">
       </div>
       <div class="pc-name"><b>FAYEK MUBARRAT</b><span>Md Fayek Mubarrat Jamee</span></div>
       <div class="pc-pos">Analytics · NLP · Data</div>
       <dl class="pc-stats">${stats.map(([v, a]) => `<div><dd>${v}</dd><dt>${a}</dt></div>`).join("")}</dl>
-      <div class="pc-foot"><span>Club</span><b>EY · Dhaka</b><span>Status</span><b class="lime">Open to MSc / PhD 2027</b></div>
+      <div class="pc-foot"><span>Club</span><b>EY · Dhaka</b><span>Status</span><b class="lime">Open to research collaborations</b></div>
       <div class="pc-links">
         <a href="https://fmubarrat.github.io/portfolio/" target="_blank" rel="noopener">Portfolio</a>
         <a href="https://github.com/fmubarrat" target="_blank" rel="noopener">GitHub</a>
@@ -53,9 +56,8 @@
       ${sec("Profile", rows([
         ["Position", "Football analytics researcher · text mining &amp; NLP · data engineering"],
         ["Based", "Dhaka, Bangladesh"],
-        ["Languages", "English, Bengali"],
-        ["Seeking", "Funded MSc or PhD research position, 2027 intake: sentiment, text mining, sports and health analytics"]]))}
-      ${sec("This season · six studies", `<ul class="sr-season">${season}</ul><p class="sr-note">${n(C.total_texts || 0)} comments and posts from ${C.subreddits || 15} supporter communities, linked to match times, goals and attendances. No usernames stored.</p>`)}
+        ["Languages", "English, Bengali"]]))}
+      ${sec("This season · eleven projects", `<ul class="sr-season">${season}</ul><p class="sr-note">${n(C.total_texts || 0)} comments and posts from ${C.subreddits || 15} supporter communities, linked to match times, goals and attendances (projects 01 to 06). No usernames stored. Player projects 07 to 11 use public SkillCorner tracking and StatsBomb event data.</p>`)}
       ${sec("Career", rows([
         ["2024 – now", "<b>Senior Technology Consultant</b>, Ernst &amp; Young (EY), Dhaka. Leads data-driven enterprise applications; builds data-processing and visualisation pipelines for decision support."],
         ["2022 – 2024", "<b>Senior Software Engineer</b>, EY. High-performance Java Spring Boot back ends, optimised SQL pipelines for large-scale data, API specifications."],

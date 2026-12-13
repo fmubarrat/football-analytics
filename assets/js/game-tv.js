@@ -1,3 +1,4 @@
+/* © 2026 Md Fayek Mubarrat Jamee. All rights reserved. Not licensed for reuse; see LICENSE. */
 /* Opening game, broadcast edition: a relaxed kickabout filmed like a TV match.
    The camera sits high behind the near touchline and follows the ball; the pitch is drawn in perspective.
    Your eleven players are the eleven studies: every touch puts that study's real headline result in a TV caption.

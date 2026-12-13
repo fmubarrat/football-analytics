@@ -1,3 +1,4 @@
+/* © 2026 Md Fayek Mubarrat Jamee. All rights reserved. Not licensed for reuse; see LICENSE. */
 /* Opening game: a relaxed training session with FJ XI, eleven a side.
    Your eleven players are the eleven studies. Tap a teammate to pass, tap grass to dribble, tap the goal to shoot.
    Nobody tackles you, there is no clock and you cannot concede: the rivals only stand in passing lanes.

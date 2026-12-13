@@ -1,3 +1,4 @@
+/* © 2026 Md Fayek Mubarrat Jamee. All rights reserved. Not licensed for reuse; see LICENSE. */
 /* Broadcast edition of the opening trailer (index.html), about 11 seconds.
    Floodlights snap on, "Season 2026", I lead the team out as captain, then the team: eleven studies as eleven players,
    so visitors know that every player on the pitch is one of my research projects. Then the kick-off whistle.
@@ -48,13 +49,13 @@
     window.fjEvent && fjEvent(auto ? "intro-auto" : withSound ? "intro-sound" : "intro-quiet");
     if (S) {   // the score is always scheduled; it is silent until sound is unlocked
       S.ambience(0, .05);
-      [.1, .22, .34, .46].forEach(s => at(s, () => S.play("flood")));        // the four floodlight banks, in quick succession
-      at(.6, () => { S.play("boom"); S.ambience(.03, 1.5); });                   // Season 2026
-      at(2.1, () => { S.play("boom"); S.play("claps", .3); S.ambience(.06, 1.2); });   // the captain leads out
-      at(5.4, () => { S.play("boom"); S.play("swell"); S.ambience(.1, .8); });   // the team; the crowd rises into shot
-      at(9.4, () => { S.play("whistle"); S.play("roar", .15); });                // Kick-off
+      [.15, .45, .75, 1.05].forEach(s => at(s, () => S.play("flood")));     // the four floodlight banks, one by one, each with its beam
+      at(1.1, () => { S.play("boom"); S.ambience(.03, 1.5); });                   // Season 2026
+      at(2.6, () => { S.play("boom"); S.play("claps", .3); S.ambience(.06, 1.2); });   // the captain leads out
+      at(5.9, () => { S.play("boom"); S.play("swell"); S.ambience(.1, .8); });   // the team; the crowd rises into shot
+      at(9.9, () => { S.play("whistle"); S.play("roar", .15); });                // Kick-off
     }
-    at(11, end);
+    at(11.5, end);
   }
   function soundNow() {   // a tap during a silent intro: sound starts from this moment
     const S = SND(); if (!S || heard) return; heard = true; S.unlock(true); S.ambience(.07, .8); S.play("swell"); pill.remove();

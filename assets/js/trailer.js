@@ -1,3 +1,4 @@
+/* © 2026 Md Fayek Mubarrat Jamee. All rights reserved. Not licensed for reuse; see LICENSE. */
 /* Opening trailer: plays straight away, silently (browsers allow sound only after a tap); a tap turns the sound on.
    The sound stops when the trailer ends: the rest of the site has none.
    About ten seconds of title cards under floodlights, scored: each floodlight clunks on, the crowd builds,

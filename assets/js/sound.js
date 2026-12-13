@@ -1,3 +1,4 @@
+/* © 2026 Md Fayek Mubarrat Jamee. All rights reserved. Not licensed for reuse; see LICENSE. */
 /* Intro sound only. Everything is synthesised with Web Audio (no files).
    Browsers allow audio only after the visitor's first tap, so the home-page intro asks for that tap with a pill.
    When the intro ends, the sound fades out and the rest of the site stays silent: there is no toggle,
