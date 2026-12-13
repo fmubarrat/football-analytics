@@ -42,7 +42,7 @@
       <div class="pc-name"><b>FAYEK MUBARRAT</b><span>Md Fayek Mubarrat Jamee</span></div>
       <div class="pc-pos">Analytics · NLP · Data</div>
       <dl class="pc-stats">${stats.map(([v, a]) => `<div><dd>${v}</dd><dt>${a}</dt></div>`).join("")}</dl>
-      <div class="pc-foot"><span>Club</span><b>EY · Dhaka</b><span>Status</span><b class="lime">Open to research collaborations</b></div>
+      <div class="pc-foot"><span>Club</span><b>Senior Tech Consultant, Ernst &amp; Young · Dhaka</b><span>Status</span><b class="lime">Open to research collaborations</b></div>
       <div class="pc-links">
         <a href="https://fmubarrat.github.io/portfolio/" target="_blank" rel="noopener">Portfolio</a>
         <a href="https://github.com/fmubarrat" target="_blank" rel="noopener">GitHub</a>
@@ -60,7 +60,7 @@
       ${sec("This season · eleven projects", `<ul class="sr-season">${season}</ul><p class="sr-note">${n(C.total_texts || 0)} comments and posts from ${C.subreddits || 15} supporter communities, linked to match times, goals and attendances (projects 01 to 06). No usernames stored. Player projects 07 to 11 use public SkillCorner tracking and StatsBomb event data.</p>`)}
       ${sec("Career", rows([
         ["2024 – now", "<b>Senior Technology Consultant</b>, Ernst &amp; Young (EY), Dhaka. Leads data-driven enterprise applications; builds data-processing and visualisation pipelines for decision support."],
-        ["2022 – 2024", "<b>Senior Software Engineer</b>, EY. High-performance Java Spring Boot back ends, optimised SQL pipelines for large-scale data, API specifications."],
+        ["2022 – 2024", "<b>Senior Software Engineer</b>, Ernst &amp; Young. High-performance Java Spring Boot back ends, optimised SQL pipelines for large-scale data, API specifications."],
         ["2019 – 2022", "<b>Software Developer</b>, Southtech Group, Dhaka. Core business applications in Java and Spring MVC."]]))}
       ${sec("Academy", rows([
         ["2015 – 2019", "<b>B.Sc. Information &amp; Communication Engineering</b>, Bangladesh University of Professionals."],

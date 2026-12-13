@@ -62,7 +62,7 @@ T = """<!DOCTYPE html>
   <script src="../assets/js/season.js?v=20261211a"></script>
   <script src="../assets/js/main.js?v=20261211a"></script>
   <script src="../assets/js/sound.js?v=20261211a"></script>
-  <script src="../assets/js/card.js?v=20261213a"></script>
+  <script src="../assets/js/card.js?v=20261213b"></script>
   <script src="../assets/js/detail.js?v=20261213a"></script>
   <script src="../assets/js/games.js?v=20261211a"></script>
 </body>
